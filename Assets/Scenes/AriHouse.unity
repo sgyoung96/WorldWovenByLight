@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 306455685}
   - component: {fileID: 306455686}
   - component: {fileID: 306455684}
+  - component: {fileID: 306455687}
   m_Layer: 0
   m_Name: Player_Ari
   m_TagString: Untagged
@@ -231,6 +232,19 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   animator: {fileID: 860289276}
   moveSpeed: 3
+--- !u!114 &306455687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 306455682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08a01ad1ecd5470686a9a093c84fdef6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  font: {fileID: 12800000, guid: 43c28444ee344121a3d20f48b03b146d, type: 3}
 --- !u!1 &860289275
 GameObject:
   m_ObjectHideFlags: 0
@@ -513,6 +527,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1835271011}
+  - {fileID: 1835271081}
+  - {fileID: 1835271083}
+  - {fileID: 1835271085}
+  - {fileID: 1835271087}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1835271002
@@ -2707,6 +2725,142 @@ EdgeCollider2D:
   m_AdjacentEndPoint: {x: 6.792500, y: 0.024492}
   m_UseAdjacentStartPoint: 1
   m_UseAdjacentEndPoint: 1
+--- !u!1001 &1835271080
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1835271001}
+    m_Modifications:
+    - target: {fileID: 7105162966014001000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_Name
+      value: Prism (Left Desk)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: proximityText
+      value: 아리의 수첩
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.261641
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.681797
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+--- !u!4 &1835271081 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+  m_PrefabInstance: {fileID: 1835271080}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271082
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1835271001}
+    m_Modifications:
+    - target: {fileID: 7105162966014001000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_Name
+      value: Prism (Dining Table)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: proximityText
+      value: 하나뿐인 식기
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.743125
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.081641
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+--- !u!4 &1835271083 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+  m_PrefabInstance: {fileID: 1835271082}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271084
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1835271001}
+    m_Modifications:
+    - target: {fileID: 7105162966014001000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_Name
+      value: Prism (Family Photo)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: proximityText
+      value: 가족사진
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.016328
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.612500
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+--- !u!4 &1835271085 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+  m_PrefabInstance: {fileID: 1835271084}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271086
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1835271001}
+    m_Modifications:
+    - target: {fileID: 7105162966014001000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_Name
+      value: Prism (Right Desk)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: proximityText
+      value: 엄마의 일기장
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.400625
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.979687
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+--- !u!4 &1835271087 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+  m_PrefabInstance: {fileID: 1835271086}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
