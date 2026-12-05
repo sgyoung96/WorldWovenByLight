@@ -1,0 +1,528 @@
+fileFormatVersion: 2
+guid: d01405384c5e4ef6896e4fced9199a60
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1984890855227640853
+    second: Ari_Right_0
+  - first:
+      213: -6121954120015551396
+    second: Ari_Right_1
+  - first:
+      213: 4715756239959508232
+    second: Ari_Right_2
+  - first:
+      213: 3984412898538946697
+    second: Ari_Right_3
+  - first:
+      213: 4976891936315914288
+    second: Ari_Right_4
+  - first:
+      213: -370702979769332242
+    second: Ari_Right_5
+  - first:
+      213: -6630327494986383118
+    second: Ari_Right_6
+  - first:
+      213: -4891341885523380731
+    second: Ari_Right_7
+  - first:
+      213: 3976631383183098533
+    second: Ari_Right_8
+  - first:
+      213: 751462959347874030
+    second: Ari_Right_9
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 150
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ari_Sprite_Down_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 759
+        width: 256
+        height: 265
+      alignment: 9
+      pivot: {x: 0.51562500, y: 0.05660377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e9c6104536040020800000000000000
+      internalID: 162235496257395742
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Down_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 759
+        width: 256
+        height: 265
+      alignment: 9
+      pivot: {x: 0.51562500, y: 0.05660377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3be4717077948e90800000000000000
+      internalID: -1636925393186865469
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Down_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 759
+        width: 256
+        height: 265
+      alignment: 9
+      pivot: {x: 0.51562500, y: 0.05660377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0453a49dbebc440f0800000000000000
+      internalID: 1100211735859843844
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Down_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 759
+        width: 256
+        height: 265
+      alignment: 9
+      pivot: {x: 0.51562500, y: 0.05660377}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a709d5bb3ae040650800000000000000
+      internalID: 7296077939204229543
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Right_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 523
+        width: 256
+        height: 236
+      alignment: 9
+      pivot: {x: 0.53125000, y: 0.10169492}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85c0b7cf9e4a4c9e0800000000000000
+      internalID: -7040170071536713595
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Right_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 523
+        width: 256
+        height: 236
+      alignment: 9
+      pivot: {x: 0.53125000, y: 0.10169492}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5004b78fa4b74c780800000000000000
+      internalID: 8668505300195017808
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Right_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 523
+        width: 256
+        height: 236
+      alignment: 9
+      pivot: {x: 0.53125000, y: 0.10169492}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57dda4aa2f724d5c0800000000000000
+      internalID: 6651097773748051287
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Right_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 523
+        width: 256
+        height: 236
+      alignment: 9
+      pivot: {x: 0.53125000, y: 0.10169492}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08c4237406b940740800000000000000
+      internalID: 8376898744278565896
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Left_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 279
+        width: 256
+        height: 244
+      alignment: 9
+      pivot: {x: 0.48828125, y: 0.13114754}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec2aa616d08748190800000000000000
+      internalID: 1821855377074301676
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Left_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 279
+        width: 256
+        height: 244
+      alignment: 9
+      pivot: {x: 0.48828125, y: 0.13114754}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb9fb702296945000800000000000000
+      internalID: 19537398253199339
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Left_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 279
+        width: 256
+        height: 244
+      alignment: 9
+      pivot: {x: 0.48828125, y: 0.13114754}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e30768209a94fd70800000000000000
+      internalID: -2931938974086320066
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Left_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 279
+        width: 256
+        height: 244
+      alignment: 9
+      pivot: {x: 0.48828125, y: 0.13114754}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e56a823cf1a4ad10800000000000000
+      internalID: -3365848294547237314
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 279
+      alignment: 9
+      pivot: {x: 0.51171875, y: 0.24014337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce0cf458d42342540800000000000000
+      internalID: 6071454642581277902
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 279
+      alignment: 9
+      pivot: {x: 0.51171875, y: 0.24014337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f69f547f15cb403f0800000000000000
+      internalID: 4557866116089946102
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 279
+      alignment: 9
+      pivot: {x: 0.51171875, y: 0.24014337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d56e462b6ad64e590800000000000000
+      internalID: 6435316669039931093
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 279
+      alignment: 9
+      pivot: {x: 0.51171875, y: 0.24014337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e5d0eb713c1473f0800000000000000
+      internalID: 4559825438155627790
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ed873358d88b4451839d12f1a24eaa1a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ari_Sprite_Down_0: 162235496257395742
+      Ari_Sprite_Down_1: -1636925393186865469
+      Ari_Sprite_Down_2: 1100211735859843844
+      Ari_Sprite_Down_3: 7296077939204229543
+      Ari_Sprite_Right_0: -7040170071536713595
+      Ari_Sprite_Right_1: 8668505300195017808
+      Ari_Sprite_Right_2: 6651097773748051287
+      Ari_Sprite_Right_3: 8376898744278565896
+      Ari_Sprite_Left_0: 1821855377074301676
+      Ari_Sprite_Left_1: 19537398253199339
+      Ari_Sprite_Left_2: -2931938974086320066
+      Ari_Sprite_Left_3: -3365848294547237314
+      Ari_Sprite_Up_0: 6071454642581277902
+      Ari_Sprite_Up_1: 4557866116089946102
+      Ari_Sprite_Up_2: 6435316669039931093
+      Ari_Sprite_Up_3: 4559825438155627790
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

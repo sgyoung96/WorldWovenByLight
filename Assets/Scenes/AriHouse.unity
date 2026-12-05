@@ -128,6 +128,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 306455683}
+  - component: {fileID: 306455685}
+  - component: {fileID: 306455686}
   - component: {fileID: 306455684}
   m_Layer: 0
   m_Name: Player_Ari
@@ -152,6 +154,69 @@ Transform:
   - {fileID: 860289278}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!50 &306455685
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 306455682}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 1
+  m_Constraints: 4
+--- !u!58 &306455686
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 306455682}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Radius: 0.17
 --- !u!114 &306455684
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -255,12 +320,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -243079436985912145, guid: 05e0acec661074a0daf2c796b4091057, type: 3}
+  m_Sprite: {fileID: 162235496257395742, guid: d01405384c5e4ef6896e4fced9199a60, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 5.43, y: 7.243535}
+  m_Size: {x: 1.7066667, y: 1.7666667}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -446,7 +511,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1835271011}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1835271002
@@ -498,16 +564,2149 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -100
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 234feb69d7c446bc97708b019cd6509e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c06aa29459304ee0ab02f7f7de0b3c7a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 16.72, y: 9.41}
+  m_Size: {x: 16.72, y: 16.72}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1835271010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1835271011}
+  - component: {fileID: 1835271012}
+  - component: {fileID: 1835271013}
+  - component: {fileID: 1835271014}
+  - component: {fileID: 1835271015}
+  - component: {fileID: 1835271016}
+  - component: {fileID: 1835271017}
+  - component: {fileID: 1835271018}
+  - component: {fileID: 1835271019}
+  - component: {fileID: 1835271020}
+  - component: {fileID: 1835271021}
+  - component: {fileID: 1835271022}
+  - component: {fileID: 1835271023}
+  - component: {fileID: 1835271024}
+  - component: {fileID: 1835271025}
+  - component: {fileID: 1835271026}
+  - component: {fileID: 1835271027}
+  - component: {fileID: 1835271028}
+  - component: {fileID: 1835271029}
+  - component: {fileID: 1835271030}
+  - component: {fileID: 1835271031}
+  - component: {fileID: 1835271032}
+  - component: {fileID: 1835271033}
+  - component: {fileID: 1835271034}
+  - component: {fileID: 1835271035}
+  - component: {fileID: 1835271036}
+  - component: {fileID: 1835271037}
+  - component: {fileID: 1835271038}
+  - component: {fileID: 1835271039}
+  - component: {fileID: 1835271040}
+  - component: {fileID: 1835271041}
+  - component: {fileID: 1835271042}
+  - component: {fileID: 1835271043}
+  - component: {fileID: 1835271044}
+  - component: {fileID: 1835271045}
+  - component: {fileID: 1835271046}
+  - component: {fileID: 1835271047}
+  m_Layer: 0
+  m_Name: Collision
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1835271011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1835271001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!68 &1835271012
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -7.412969, y: -3.690156}
+  - {x: -7.363984, y: -3.649336}
+  - {x: -6.808828, y: -3.649336}
+  - {x: -6.808828, y: -3.143164}
+  - {x: -6.841484, y: -3.061523}
+  - {x: -6.816992, y: -1.028672}
+  - {x: -6.833320, y: -0.791914}
+  - {x: -6.816992, y: -0.783750}
+  - {x: -6.792500, y: 0.595977}
+  - {x: -6.792500, y: 0.734766}
+  - {x: -6.816992, y: 0.759258}
+  - {x: -6.816992, y: 0.808242}
+  - {x: -6.776172, y: 0.857227}
+  - {x: -6.735352, y: 0.873555}
+  - {x: -6.702695, y: 0.857227}
+  - {x: -6.400625, y: 0.873555}
+  - {x: -6.392461, y: 1.763437}
+  - {x: -6.376133, y: 2.130820}
+  - {x: -6.359805, y: 2.155312}
+  - {x: -6.318984, y: 2.138984}
+  - {x: -6.310820, y: 2.041016}
+  - {x: -6.286328, y: 0.922539}
+  - {x: -6.278164, y: 0.873555}
+  - {x: -6.204687, y: 0.881719}
+  - {x: -6.147539, y: 0.840898}
+  - {x: -6.147539, y: 0.800078}
+  - {x: -6.180195, y: 0.759258}
+  - {x: -6.278164, y: 0.751094}
+  - {x: -6.270000, y: -0.253086}
+  - {x: -5.829141, y: -0.277578}
+  - {x: -4.694336, y: -0.310234}
+  - {x: -4.710664, y: 2.318594}
+  - {x: -4.661680, y: 2.359414}
+  - {x: -4.620859, y: 2.351250}
+  - {x: -4.596367, y: 2.318594}
+  - {x: -4.588203, y: 1.722617}
+  - {x: -3.951406, y: 1.722617}
+  - {x: -3.943242, y: 1.967539}
+  - {x: -3.984062, y: 1.992031}
+  - {x: -3.984062, y: 2.024687}
+  - {x: -3.943242, y: 2.041016}
+  - {x: -3.943242, y: 2.441055}
+  - {x: -3.902422, y: 2.490039}
+  - {x: -3.853437, y: 2.490039}
+  - {x: -3.820781, y: 2.457383}
+  - {x: -3.828945, y: 2.065508}
+  - {x: -3.779961, y: 2.090000}
+  - {x: -3.396250, y: 2.081836}
+  - {x: -3.363594, y: 2.147148}
+  - {x: -3.314609, y: 2.130820}
+  - {x: -3.306445, y: 2.081836}
+  - {x: -1.110312, y: 2.057344}
+  - {x: -1.085820, y: 2.024687}
+  - {x: -1.036836, y: 2.024687}
+  - {x: 4.547383, y: 2.130820}
+  - {x: 4.963750, y: 2.155312}
+  - {x: 4.980078, y: 2.138984}
+  - {x: 5.045391, y: 2.138984}
+  - {x: 5.094375, y: 2.090000}
+  - {x: 5.086211, y: 2.024687}
+  - {x: 5.020898, y: 1.983867}
+  - {x: 5.020898, y: 1.494023}
+  - {x: 6.131211, y: 1.510352}
+  - {x: 7.045586, y: 1.510352}
+  - {x: 7.086406, y: 1.494023}
+  - {x: 7.086406, y: 1.559336}
+  - {x: 7.119062, y: 1.608320}
+  - {x: 7.208867, y: 1.616484}
+  - {x: 7.249687, y: 1.575664}
+  - {x: 7.274180, y: 1.208281}
+  - {x: 7.298672, y: -0.130625}
+  - {x: 7.339492, y: -0.163281}
+  - {x: 7.355820, y: -0.253086}
+  - {x: 7.412969, y: -3.575859}
+  - {x: 7.421133, y: -3.690156}
+  - {x: 7.494609, y: -3.690156}
+  - {x: 7.551758, y: -3.739141}
+  - {x: 7.551758, y: -3.796289}
+  - {x: 7.510937, y: -3.845273}
+  - {x: 7.421133, y: -3.853437}
+  - {x: 7.421133, y: -4.000391}
+  - {x: 7.372148, y: -4.049375}
+  - {x: 7.323164, y: -4.049375}
+  - {x: 7.290508, y: -4.024883}
+  - {x: 7.274180, y: -3.869766}
+  - {x: 6.735352, y: -3.910586}
+  - {x: 6.490430, y: -3.910586}
+  - {x: 6.465937, y: -3.926914}
+  - {x: 0.898047, y: -3.886094}
+  - {x: 0.938867, y: -4.204492}
+  - {x: 0.963359, y: -4.620859}
+  - {x: 0.881719, y: -4.718828}
+  - {x: 0.832734, y: -4.726992}
+  - {x: 0.767422, y: -4.694336}
+  - {x: -0.824570, y: -4.686172}
+  - {x: -0.857227, y: -4.726992}
+  - {x: -0.914375, y: -4.726992}
+  - {x: -0.996016, y: -4.645352}
+  - {x: -1.012344, y: -4.604531}
+  - {x: -1.004180, y: -4.563711}
+  - {x: -0.947031, y: -4.506562}
+  - {x: -0.930703, y: -3.820781}
+  - {x: -1.583828, y: -3.796289}
+  - {x: -1.665469, y: -3.771797}
+  - {x: -1.681797, y: -3.730977}
+  - {x: -1.779766, y: -3.714648}
+  - {x: -6.735352, y: -3.747305}
+  - {x: -6.735352, y: -3.975898}
+  - {x: -6.751680, y: -4.008555}
+  - {x: -6.800664, y: -4.008555}
+  - {x: -6.816992, y: -3.975898}
+  - {x: -6.816992, y: -3.747305}
+  - {x: -7.347656, y: -3.763633}
+  - {x: -7.404805, y: -3.739141}
+  - {x: -7.412969, y: -3.690156}
+  m_AdjacentStartPoint: {x: -7.404805, y: -3.739141}
+  m_AdjacentEndPoint: {x: -7.363984, y: -3.649336}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271013
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.743516, y: -3.118672}
+  - {x: -6.743516, y: -3.649336}
+  - {x: -6.416953, y: -3.657500}
+  - {x: -6.416953, y: -3.012539}
+  - {x: -6.702695, y: -3.012539}
+  - {x: -6.702695, y: -3.077852}
+  - {x: -6.743516, y: -3.118672}
+  m_AdjacentStartPoint: {x: -6.702695, y: -3.077852}
+  m_AdjacentEndPoint: {x: -6.743516, y: -3.649336}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271014
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.694531, y: -2.318594}
+  - {x: -6.694531, y: -2.898242}
+  - {x: -6.416953, y: -2.898242}
+  - {x: -6.416953, y: -2.179805}
+  - {x: -6.670039, y: -2.163477}
+  - {x: -6.686367, y: -2.171641}
+  - {x: -6.694531, y: -2.318594}
+  m_AdjacentStartPoint: {x: -6.686367, y: -2.171641}
+  m_AdjacentEndPoint: {x: -6.694531, y: -2.898242}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271015
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.686367, y: -1.379727}
+  - {x: -6.686367, y: -2.049180}
+  - {x: -6.408789, y: -2.065508}
+  - {x: -6.408789, y: -1.591992}
+  - {x: -6.457773, y: -1.600156}
+  - {x: -6.490430, y: -1.534844}
+  - {x: -6.498594, y: -1.102148}
+  - {x: -6.465937, y: -0.898047}
+  - {x: -6.621055, y: -0.849062}
+  - {x: -6.678203, y: -0.849062}
+  - {x: -6.686367, y: -1.379727}
+  m_AdjacentStartPoint: {x: -6.678203, y: -0.849062}
+  m_AdjacentEndPoint: {x: -6.686367, y: -2.049180}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271016
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.678203, y: -0.114297}
+  - {x: -6.678203, y: -0.726602}
+  - {x: -6.604727, y: -0.726602}
+  - {x: -6.384297, y: -0.783750}
+  - {x: -6.384297, y: -0.555156}
+  - {x: -6.441445, y: -0.538828}
+  - {x: -6.465937, y: -0.498008}
+  - {x: -6.457773, y: -0.457187}
+  - {x: -6.392461, y: -0.424531}
+  - {x: -6.408789, y: -0.342891}
+  - {x: -6.400625, y: 0.742930}
+  - {x: -6.670039, y: 0.726602}
+  - {x: -6.678203, y: -0.114297}
+  m_AdjacentStartPoint: {x: -6.670039, y: 0.726602}
+  m_AdjacentEndPoint: {x: -6.678203, y: -0.726602}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271017
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.310820, y: -1.322578}
+  - {x: -6.270000, y: -2.898242}
+  - {x: -4.155508, y: -2.890078}
+  - {x: -4.131016, y: -1.306250}
+  - {x: -6.310820, y: -1.322578}
+  m_AdjacentStartPoint: {x: -4.131016, y: -1.306250}
+  m_AdjacentEndPoint: {x: -6.270000, y: -2.898242}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271018
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.286328, y: -0.375547}
+  - {x: -6.278164, y: -0.416367}
+  - {x: -4.816797, y: -0.432695}
+  - {x: -5.518906, y: -0.391875}
+  - {x: -6.286328, y: -0.375547}
+  m_AdjacentStartPoint: {x: -5.518906, y: -0.391875}
+  m_AdjacentEndPoint: {x: -6.278164, y: -0.416367}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271019
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.278164, y: -1.110312}
+  - {x: -6.278164, y: -1.167461}
+  - {x: -5.927109, y: -1.167461}
+  - {x: -5.935273, y: -1.061328}
+  - {x: -5.976094, y: -0.971523}
+  - {x: -6.016914, y: -0.938867}
+  - {x: -6.098555, y: -0.914375}
+  - {x: -6.204687, y: -0.922539}
+  - {x: -6.261836, y: -0.955195}
+  - {x: -6.278164, y: -1.110312}
+  m_AdjacentStartPoint: {x: -6.261836, y: -0.955195}
+  m_AdjacentEndPoint: {x: -6.278164, y: -1.167461}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271020
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.270000, y: -3.012539}
+  - {x: -6.253672, y: -3.657500}
+  - {x: -2.073672, y: -3.641172}
+  - {x: -1.763437, y: -3.633008}
+  - {x: -1.730781, y: -3.608516}
+  - {x: -1.583828, y: -3.608516}
+  - {x: -0.930703, y: -3.665664}
+  - {x: -0.922539, y: -3.633008}
+  - {x: -0.922539, y: -3.363594}
+  - {x: -0.955195, y: -3.135000}
+  - {x: -1.045000, y: -3.020703}
+  - {x: -1.126641, y: -2.971719}
+  - {x: -1.240937, y: -2.996211}
+  - {x: -1.591992, y: -3.004375}
+  - {x: -3.902422, y: -3.012539}
+  - {x: -3.943242, y: -3.086016}
+  - {x: -4.000391, y: -3.077852}
+  - {x: -4.016719, y: -3.012539}
+  - {x: -4.065703, y: -3.077852}
+  - {x: -4.122852, y: -3.069687}
+  - {x: -4.147344, y: -3.012539}
+  - {x: -6.270000, y: -3.012539}
+  m_AdjacentStartPoint: {x: -4.147344, y: -3.012539}
+  m_AdjacentEndPoint: {x: -6.253672, y: -3.657500}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271021
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -6.261836, y: -0.530664}
+  - {x: -6.261836, y: -0.767422}
+  - {x: -6.074062, y: -0.759258}
+  - {x: -5.992422, y: -0.775586}
+  - {x: -5.927109, y: -0.832734}
+  - {x: -5.910781, y: -0.873555}
+  - {x: -5.886289, y: -0.865391}
+  - {x: -5.869961, y: -0.816406}
+  - {x: -5.829141, y: -0.775586}
+  - {x: -5.739336, y: -0.751094}
+  - {x: -5.714844, y: -0.693945}
+  - {x: -5.641367, y: -0.693945}
+  - {x: -5.633203, y: -0.775586}
+  - {x: -5.584219, y: -0.800078}
+  - {x: -5.502578, y: -0.898047}
+  - {x: -5.461758, y: -1.036836}
+  - {x: -5.453594, y: -1.167461}
+  - {x: -5.339297, y: -1.167461}
+  - {x: -5.347461, y: -1.061328}
+  - {x: -5.298477, y: -1.004180}
+  - {x: -5.192344, y: -0.971523}
+  - {x: -5.069883, y: -0.963359}
+  - {x: -4.775977, y: -0.987852}
+  - {x: -4.726992, y: -1.045000}
+  - {x: -4.694336, y: -1.167461}
+  - {x: -4.424922, y: -1.167461}
+  - {x: -4.294297, y: -0.889883}
+  - {x: -4.171836, y: -0.800078}
+  - {x: -4.082031, y: -0.800078}
+  - {x: -3.975898, y: -0.987852}
+  - {x: -3.902422, y: -1.363398}
+  - {x: -3.886094, y: -1.722617}
+  - {x: -3.902422, y: -2.890078}
+  - {x: -1.485859, y: -2.890078}
+  - {x: -1.216445, y: -2.906406}
+  - {x: -1.085820, y: -2.890078}
+  - {x: -1.036836, y: -2.906406}
+  - {x: -0.971523, y: -2.947227}
+  - {x: -0.865391, y: -3.061523}
+  - {x: -0.800078, y: -3.314609}
+  - {x: -0.759258, y: -3.755469}
+  - {x: -0.751094, y: -4.514727}
+  - {x: 0.726602, y: -4.522891}
+  - {x: 0.742930, y: -3.657500}
+  - {x: 0.800078, y: -3.118672}
+  - {x: 0.849062, y: -3.028867}
+  - {x: 0.996016, y: -2.971719}
+  - {x: 1.069492, y: -2.922734}
+  - {x: 5.551562, y: -2.906406}
+  - {x: 5.559727, y: -2.294102}
+  - {x: 5.543398, y: -2.032852}
+  - {x: 5.347461, y: -2.024687}
+  - {x: 5.298477, y: -2.041016}
+  - {x: 5.273984, y: -2.016523}
+  - {x: 5.257656, y: -1.934883}
+  - {x: 5.233164, y: -1.649141}
+  - {x: 5.233164, y: -1.265430}
+  - {x: 5.200508, y: -1.191953}
+  - {x: 5.192344, y: -1.012344}
+  - {x: 5.192344, y: -0.089805}
+  - {x: 5.273984, y: -0.040820}
+  - {x: 5.600547, y: 0.008164}
+  - {x: 5.641367, y: 0.073477}
+  - {x: 5.739336, y: 0.155117}
+  - {x: 5.845469, y: 0.163281}
+  - {x: 6.139375, y: 0.114297}
+  - {x: 6.612891, y: 0.114297}
+  - {x: 6.596562, y: 1.175625}
+  - {x: 6.563906, y: 1.338906}
+  - {x: 5.127031, y: 1.322578}
+  - {x: 4.906602, y: 1.338906}
+  - {x: 4.865781, y: 1.387891}
+  - {x: 4.865781, y: 1.445039}
+  - {x: 4.841289, y: 1.485859}
+  - {x: 4.841289, y: 1.943047}
+  - {x: 4.775977, y: 1.706289}
+  - {x: 4.702500, y: 1.591992}
+  - {x: 4.580039, y: 1.518516}
+  - {x: 4.441250, y: 1.510352}
+  - {x: 4.253477, y: 1.551172}
+  - {x: 4.131016, y: 1.632812}
+  - {x: 4.073867, y: 1.730781}
+  - {x: 4.033047, y: 1.967539}
+  - {x: 1.706289, y: 1.934883}
+  - {x: 1.698125, y: 1.771602}
+  - {x: 1.673633, y: 1.738945}
+  - {x: 1.379727, y: 1.714453}
+  - {x: 1.216445, y: 1.755273}
+  - {x: 1.208281, y: 1.673633}
+  - {x: 1.159297, y: 1.632812}
+  - {x: 0.514336, y: 1.632812}
+  - {x: 0.465352, y: 1.649141}
+  - {x: -1.102148, y: 1.632812}
+  - {x: -1.183789, y: 1.665469}
+  - {x: -1.208281, y: 1.755273}
+  - {x: -1.567500, y: 1.730781}
+  - {x: -1.755273, y: 1.738945}
+  - {x: -1.787930, y: 1.763437}
+  - {x: -1.787930, y: 1.943047}
+  - {x: -3.281953, y: 1.959375}
+  - {x: -3.281953, y: 1.877734}
+  - {x: -3.306445, y: 1.845078}
+  - {x: -3.502383, y: 1.820586}
+  - {x: -3.592187, y: 1.845078}
+  - {x: -3.600352, y: 1.959375}
+  - {x: -3.828945, y: 1.967539}
+  - {x: -3.828945, y: 1.657305}
+  - {x: -3.853437, y: 1.608320}
+  - {x: -4.482070, y: 1.600156}
+  - {x: -4.457578, y: 1.371562}
+  - {x: -4.473906, y: 0.571484}
+  - {x: -4.433086, y: -0.342891}
+  - {x: -4.449414, y: -0.473516}
+  - {x: -4.522891, y: -0.506172}
+  - {x: -4.890273, y: -0.546992}
+  - {x: -6.261836, y: -0.530664}
+  m_AdjacentStartPoint: {x: -4.890273, y: -0.546992}
+  m_AdjacentEndPoint: {x: -6.261836, y: -0.767422}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271022
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -5.829141, y: -0.963359}
+  - {x: -5.780156, y: -1.167461}
+  - {x: -5.616875, y: -1.167461}
+  - {x: -5.625039, y: -0.996016}
+  - {x: -5.674023, y: -0.906211}
+  - {x: -5.698516, y: -0.922539}
+  - {x: -5.731172, y: -0.873555}
+  - {x: -5.755664, y: -0.873555}
+  - {x: -5.829141, y: -0.963359}
+  m_AdjacentStartPoint: {x: -5.755664, y: -0.873555}
+  m_AdjacentEndPoint: {x: -5.780156, y: -1.167461}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271023
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -5.257656, y: -1.118477}
+  - {x: -5.249492, y: -1.167461}
+  - {x: -4.841289, y: -1.159297}
+  - {x: -4.849453, y: -1.102148}
+  - {x: -4.922930, y: -1.093984}
+  - {x: -5.176016, y: -1.093984}
+  - {x: -5.257656, y: -1.118477}
+  m_AdjacentStartPoint: {x: -5.176016, y: -1.093984}
+  m_AdjacentEndPoint: {x: -5.249492, y: -1.167461}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271024
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -4.588203, y: 1.600156}
+  - {x: -4.571875, y: -0.408203}
+  - {x: -4.547383, y: -0.408203}
+  - {x: -4.522891, y: -0.400039}
+  - {x: -4.555547, y: 0.130625}
+  - {x: -4.539219, y: 1.428711}
+  - {x: -4.555547, y: 1.600156}
+  - {x: -4.588203, y: 1.600156}
+  m_AdjacentStartPoint: {x: -4.555547, y: 1.600156}
+  m_AdjacentEndPoint: {x: -4.571875, y: -0.408203}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271025
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -4.155508, y: -1.151133}
+  - {x: -4.155508, y: -1.167461}
+  - {x: -4.041211, y: -1.175625}
+  - {x: -4.073867, y: -1.028672}
+  - {x: -4.155508, y: -1.151133}
+  m_AdjacentStartPoint: {x: -4.073867, y: -1.028672}
+  m_AdjacentEndPoint: {x: -4.155508, y: -1.167461}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271026
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -3.543203, y: 1.959375}
+  - {x: -3.535039, y: 1.918555}
+  - {x: -3.388086, y: 1.926719}
+  - {x: -3.388086, y: 1.959375}
+  - {x: -3.543203, y: 1.959375}
+  m_AdjacentStartPoint: {x: -3.388086, y: 1.959375}
+  m_AdjacentEndPoint: {x: -3.535039, y: 1.918555}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271027
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -1.722617, y: 1.943047}
+  - {x: -1.714453, y: 1.820586}
+  - {x: -1.200117, y: 1.845078}
+  - {x: -1.191953, y: 1.894062}
+  - {x: -1.191953, y: 1.934883}
+  - {x: -1.722617, y: 1.943047}
+  m_AdjacentStartPoint: {x: -1.191953, y: 1.934883}
+  m_AdjacentEndPoint: {x: -1.714453, y: 1.820586}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271028
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -1.053164, y: 1.894062}
+  - {x: -1.045000, y: 1.747109}
+  - {x: -0.938867, y: 1.747109}
+  - {x: 1.069492, y: 1.804258}
+  - {x: 1.077656, y: 1.926719}
+  - {x: -1.053164, y: 1.894062}
+  m_AdjacentStartPoint: {x: 1.077656, y: 1.926719}
+  m_AdjacentEndPoint: {x: -1.045000, y: 1.747109}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271029
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 0.898047, y: -3.673828}
+  - {x: 0.898047, y: -3.730977}
+  - {x: 5.943437, y: -3.755469}
+  - {x: 6.465937, y: -3.771797}
+  - {x: 6.808828, y: -3.730977}
+  - {x: 7.266016, y: -3.706484}
+  - {x: 7.257852, y: -2.996211}
+  - {x: 7.127227, y: -3.004375}
+  - {x: 7.102734, y: -3.020703}
+  - {x: 5.984258, y: -3.037031}
+  - {x: 5.723008, y: -3.020703}
+  - {x: 5.633203, y: -3.020703}
+  - {x: 5.616875, y: -3.037031}
+  - {x: 5.567891, y: -3.020703}
+  - {x: 1.110312, y: -3.028867}
+  - {x: 0.979687, y: -3.135000}
+  - {x: 0.922539, y: -3.224805}
+  - {x: 0.898047, y: -3.673828}
+  m_AdjacentStartPoint: {x: 0.922539, y: -3.224805}
+  m_AdjacentEndPoint: {x: 0.898047, y: -3.730977}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271030
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 1.208281, y: 1.926719}
+  - {x: 1.216445, y: 1.836914}
+  - {x: 1.298086, y: 1.812422}
+  - {x: 1.453203, y: 1.804258}
+  - {x: 1.616484, y: 1.828750}
+  - {x: 1.608320, y: 1.934883}
+  - {x: 1.208281, y: 1.926719}
+  m_AdjacentStartPoint: {x: 1.608320, y: 1.934883}
+  m_AdjacentEndPoint: {x: 1.216445, y: 1.836914}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271031
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.090000, y: 0.318398}
+  - {x: 2.106328, y: 0.506172}
+  - {x: 2.138984, y: 0.604141}
+  - {x: 2.220625, y: 0.677617}
+  - {x: 2.294102, y: 0.702109}
+  - {x: 2.261445, y: 0.816406}
+  - {x: 2.277773, y: 1.045000}
+  - {x: 2.318594, y: 1.134805}
+  - {x: 2.408398, y: 1.224609}
+  - {x: 2.514531, y: 1.273594}
+  - {x: 2.620664, y: 1.281758}
+  - {x: 2.718633, y: 1.257266}
+  - {x: 2.849258, y: 1.167461}
+  - {x: 2.865586, y: 1.208281}
+  - {x: 2.922734, y: 1.249102}
+  - {x: 3.232969, y: 1.298086}
+  - {x: 3.575859, y: 1.265430}
+  - {x: 3.649336, y: 1.232773}
+  - {x: 3.698320, y: 1.183789}
+  - {x: 3.755469, y: 1.036836}
+  - {x: 3.763633, y: 0.726602}
+  - {x: 4.171836, y: 0.718437}
+  - {x: 4.253477, y: 0.653125}
+  - {x: 4.310625, y: 0.498008}
+  - {x: 4.326953, y: 0.367383}
+  - {x: 4.318789, y: -0.130625}
+  - {x: 4.286133, y: -0.302070}
+  - {x: 4.286133, y: -0.432695}
+  - {x: 4.269805, y: -0.473516}
+  - {x: 4.220820, y: -0.514336}
+  - {x: 4.204492, y: -1.004180}
+  - {x: 4.180000, y: -1.036836}
+  - {x: 4.131016, y: -1.045000}
+  - {x: 4.073867, y: -1.085820}
+  - {x: 3.681992, y: -1.085820}
+  - {x: 3.698320, y: -1.404219}
+  - {x: 3.690156, y: -1.445039}
+  - {x: 3.641172, y: -1.494023}
+  - {x: 3.232969, y: -1.494023}
+  - {x: 2.930898, y: -1.534844}
+  - {x: 2.800273, y: -1.518516}
+  - {x: 2.767617, y: -1.469531}
+  - {x: 2.767617, y: -1.020508}
+  - {x: 2.326758, y: -1.028672}
+  - {x: 2.236953, y: -0.979687}
+  - {x: 2.253281, y: -0.473516}
+  - {x: 2.179805, y: -0.465352}
+  - {x: 2.138984, y: -0.400039}
+  - {x: 2.090000, y: 0.122461}
+  - {x: 2.090000, y: 0.318398}
+  m_AdjacentStartPoint: {x: 2.090000, y: 0.122461}
+  m_AdjacentEndPoint: {x: 2.106328, y: 0.506172}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271032
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.130820, y: 1.787930}
+  - {x: 2.171641, y: 1.804258}
+  - {x: 2.179805, y: 1.771602}
+  - {x: 2.147148, y: 1.755273}
+  - {x: 2.130820, y: 1.787930}
+  m_AdjacentStartPoint: {x: 2.147148, y: 1.755273}
+  m_AdjacentEndPoint: {x: 2.171641, y: 1.804258}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271033
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.212461, y: 0.318398}
+  - {x: 2.212461, y: 0.277578}
+  - {x: 2.245117, y: 0.277578}
+  - {x: 2.269609, y: 0.302070}
+  - {x: 2.351250, y: 0.318398}
+  - {x: 2.865586, y: 0.326562}
+  - {x: 2.849258, y: 0.449023}
+  - {x: 2.857422, y: 0.644961}
+  - {x: 2.783945, y: 0.612305}
+  - {x: 2.539023, y: 0.612305}
+  - {x: 2.416562, y: 0.644961}
+  - {x: 2.302266, y: 0.595977}
+  - {x: 2.228789, y: 0.522500}
+  - {x: 2.212461, y: 0.318398}
+  m_AdjacentStartPoint: {x: 2.228789, y: 0.522500}
+  m_AdjacentEndPoint: {x: 2.212461, y: 0.277578}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271034
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.326758, y: 0.187773}
+  - {x: 2.343086, y: -0.155117}
+  - {x: 4.008555, y: -0.163281}
+  - {x: 4.016719, y: 0.220430}
+  - {x: 3.714648, y: 0.212266}
+  - {x: 3.706484, y: 0.179609}
+  - {x: 3.657500, y: 0.146953}
+  - {x: 3.600352, y: 0.155117}
+  - {x: 3.567695, y: 0.204102}
+  - {x: 2.326758, y: 0.187773}
+  m_AdjacentStartPoint: {x: 3.567695, y: 0.204102}
+  m_AdjacentEndPoint: {x: 2.343086, y: -0.155117}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271035
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.375742, y: -0.873555}
+  - {x: 2.375742, y: -0.906211}
+  - {x: 3.241133, y: -0.898047}
+  - {x: 3.363594, y: -0.873555}
+  - {x: 3.486055, y: -0.889883}
+  - {x: 4.049375, y: -0.881719}
+  - {x: 3.984062, y: -0.351055}
+  - {x: 2.392070, y: -0.334727}
+  - {x: 2.392070, y: -0.791914}
+  - {x: 2.375742, y: -0.873555}
+  m_AdjacentStartPoint: {x: 2.392070, y: -0.791914}
+  m_AdjacentEndPoint: {x: 2.375742, y: -0.906211}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271036
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.449219, y: 0.987852}
+  - {x: 2.457383, y: 0.759258}
+  - {x: 2.759453, y: 0.783750}
+  - {x: 2.767617, y: 0.963359}
+  - {x: 2.751289, y: 1.028672}
+  - {x: 2.702305, y: 1.077656}
+  - {x: 2.636992, y: 1.102148}
+  - {x: 2.555352, y: 1.102148}
+  - {x: 2.473711, y: 1.045000}
+  - {x: 2.449219, y: 0.987852}
+  m_AdjacentStartPoint: {x: 2.473711, y: 1.045000}
+  m_AdjacentEndPoint: {x: 2.457383, y: 0.759258}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271037
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.971719, y: -1.134805}
+  - {x: 2.988047, y: -1.338906}
+  - {x: 3.135000, y: -1.322578}
+  - {x: 3.543203, y: -1.338906}
+  - {x: 3.535039, y: -1.110312}
+  - {x: 2.971719, y: -1.134805}
+  m_AdjacentStartPoint: {x: 3.535039, y: -1.110312}
+  m_AdjacentEndPoint: {x: 2.988047, y: -1.338906}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271038
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 2.988047, y: 0.661289}
+  - {x: 3.037031, y: 0.432695}
+  - {x: 3.037031, y: 0.334727}
+  - {x: 3.543203, y: 0.342891}
+  - {x: 3.559531, y: 0.644961}
+  - {x: 3.428906, y: 0.685781}
+  - {x: 3.379922, y: 0.677617}
+  - {x: 3.355430, y: 0.734766}
+  - {x: 3.371758, y: 0.759258}
+  - {x: 3.567695, y: 0.751094}
+  - {x: 3.551367, y: 1.069492}
+  - {x: 3.486055, y: 1.110312}
+  - {x: 3.379922, y: 1.134805}
+  - {x: 3.224805, y: 1.118477}
+  - {x: 3.028867, y: 1.069492}
+  - {x: 3.012539, y: 1.053164}
+  - {x: 3.020703, y: 0.734766}
+  - {x: 2.988047, y: 0.661289}
+  m_AdjacentStartPoint: {x: 3.020703, y: 0.734766}
+  m_AdjacentEndPoint: {x: 3.037031, y: 0.432695}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271039
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 3.722812, y: 0.465352}
+  - {x: 3.730977, y: 0.342891}
+  - {x: 4.163672, y: 0.342891}
+  - {x: 4.147344, y: 0.481680}
+  - {x: 4.114687, y: 0.546992}
+  - {x: 4.041211, y: 0.595977}
+  - {x: 3.763633, y: 0.628633}
+  - {x: 3.722812, y: 0.465352}
+  m_AdjacentStartPoint: {x: 3.763633, y: 0.628633}
+  m_AdjacentEndPoint: {x: 3.730977, y: 0.342891}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271040
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 4.131016, y: -0.155117}
+  - {x: 4.163672, y: -0.171445}
+  - {x: 4.163672, y: -0.024492}
+  - {x: 4.131016, y: -0.155117}
+  m_AdjacentStartPoint: {x: 4.163672, y: -0.024492}
+  m_AdjacentEndPoint: {x: 4.163672, y: -0.171445}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271041
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 4.155508, y: 1.967539}
+  - {x: 4.163672, y: 1.845078}
+  - {x: 4.196328, y: 1.755273}
+  - {x: 4.277969, y: 1.689961}
+  - {x: 4.457578, y: 1.657305}
+  - {x: 4.547383, y: 1.665469}
+  - {x: 4.596367, y: 1.698125}
+  - {x: 4.645352, y: 1.779766}
+  - {x: 4.686172, y: 1.918555}
+  - {x: 4.686172, y: 1.975703}
+  - {x: 4.155508, y: 1.967539}
+  m_AdjacentStartPoint: {x: 4.686172, y: 1.975703}
+  m_AdjacentEndPoint: {x: 4.163672, y: 1.845078}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271042
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 5.298477, y: -0.171445}
+  - {x: 5.314805, y: -0.791914}
+  - {x: 5.371953, y: -0.791914}
+  - {x: 5.380117, y: -0.808242}
+  - {x: 6.686367, y: -0.800078}
+  - {x: 6.629219, y: -0.073477}
+  - {x: 6.082227, y: -0.057148}
+  - {x: 5.657695, y: -0.097969}
+  - {x: 5.331133, y: -0.146953}
+  - {x: 5.331133, y: -0.171445}
+  - {x: 5.298477, y: -0.171445}
+  m_AdjacentStartPoint: {x: 5.331133, y: -0.171445}
+  m_AdjacentEndPoint: {x: 5.314805, y: -0.791914}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271043
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 5.412773, y: -0.963359}
+  - {x: 5.437266, y: -1.885898}
+  - {x: 6.727187, y: -1.853242}
+  - {x: 6.727187, y: -1.085820}
+  - {x: 6.702695, y: -0.947031}
+  - {x: 5.412773, y: -0.963359}
+  m_AdjacentStartPoint: {x: 6.702695, y: -0.947031}
+  m_AdjacentEndPoint: {x: 5.437266, y: -1.885898}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271044
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 5.641367, y: -2.032852}
+  - {x: 5.682187, y: -2.432891}
+  - {x: 6.041406, y: -2.465547}
+  - {x: 6.800664, y: -2.432891}
+  - {x: 7.078242, y: -2.441055}
+  - {x: 7.135391, y: -2.530859}
+  - {x: 7.151719, y: -2.906406}
+  - {x: 7.159883, y: -2.922734}
+  - {x: 7.257852, y: -2.922734}
+  - {x: 7.217031, y: -1.208281}
+  - {x: 7.078242, y: -1.191953}
+  - {x: 6.898633, y: -1.224609}
+  - {x: 6.906797, y: -1.934883}
+  - {x: 6.882305, y: -1.967539}
+  - {x: 6.833320, y: -1.983867}
+  - {x: 5.641367, y: -2.032852}
+  m_AdjacentStartPoint: {x: 6.833320, y: -1.983867}
+  m_AdjacentEndPoint: {x: 5.682187, y: -2.432891}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271045
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 5.747500, y: -2.588008}
+  - {x: 5.780156, y: -2.906406}
+  - {x: 7.021094, y: -2.898242}
+  - {x: 7.021094, y: -2.563516}
+  - {x: 6.980273, y: -2.579844}
+  - {x: 5.747500, y: -2.588008}
+  m_AdjacentStartPoint: {x: 6.980273, y: -2.579844}
+  m_AdjacentEndPoint: {x: 5.780156, y: -2.906406}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271046
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 6.686367, y: 1.338906}
+  - {x: 6.710859, y: 1.159297}
+  - {x: 6.727187, y: 0.726602}
+  - {x: 7.102734, y: 0.742930}
+  - {x: 7.086406, y: 1.371562}
+  - {x: 7.012930, y: 1.347070}
+  - {x: 6.686367, y: 1.338906}
+  m_AdjacentStartPoint: {x: 7.012930, y: 1.347070}
+  m_AdjacentEndPoint: {x: 6.710859, y: 1.159297}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
+--- !u!68 &1835271047
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: 6.735352, y: 0.579648}
+  - {x: 6.792500, y: 0.024492}
+  - {x: 6.923125, y: 0.024492}
+  - {x: 6.939453, y: 0.008164}
+  - {x: 6.939453, y: -0.040820}
+  - {x: 6.906797, y: -0.073477}
+  - {x: 6.808828, y: -0.097969}
+  - {x: 6.890469, y: -1.004180}
+  - {x: 6.898633, y: -1.020508}
+  - {x: 7.004766, y: -0.996016}
+  - {x: 7.208867, y: -1.004180}
+  - {x: 7.200703, y: -0.449023}
+  - {x: 7.159883, y: -0.391875}
+  - {x: 7.143555, y: -0.318398}
+  - {x: 7.110898, y: 0.563320}
+  - {x: 6.735352, y: 0.579648}
+  m_AdjacentStartPoint: {x: 7.110898, y: 0.563320}
+  m_AdjacentEndPoint: {x: 6.792500, y: 0.024492}
+  m_UseAdjacentStartPoint: 1
+  m_UseAdjacentEndPoint: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

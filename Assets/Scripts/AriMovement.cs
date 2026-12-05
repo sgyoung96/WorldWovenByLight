@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public sealed class AriMovement : MonoBehaviour
 {
     private static readonly int WalkUp = Animator.StringToHash("Base Layer.Walk_Up");
@@ -12,11 +13,14 @@ public sealed class AriMovement : MonoBehaviour
     [SerializeField, Min(0f)] private float moveSpeed = 3f;
 
     private InputAction moveAction;
+    private Rigidbody2D body;
+    private Vector2 movement;
     private int facingState;
     private bool isMoving;
 
     private void Awake()
     {
+        body = GetComponent<Rigidbody2D>();
         moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
         facingState = WalkDown;
     }
@@ -26,19 +30,25 @@ public sealed class AriMovement : MonoBehaviour
         StopWalking();
     }
 
+    private void OnDisable()
+    {
+        movement = Vector2.zero;
+        body.linearVelocity = Vector2.zero;
+    }
+
     private void Update()
     {
         Vector2 direction = moveAction.ReadValue<Vector2>();
         if (direction.sqrMagnitude < 0.01f)
         {
+            movement = Vector2.zero;
             if (isMoving)
                 StopWalking();
 
             return;
         }
 
-        Vector2 movement = Vector2.ClampMagnitude(direction, 1f);
-        transform.position += (Vector3)(movement * (moveSpeed * Time.deltaTime));
+        movement = Vector2.ClampMagnitude(direction, 1f);
 
         int nextState = FacingState(direction);
         if (!isMoving || nextState != facingState)
@@ -48,6 +58,11 @@ public sealed class AriMovement : MonoBehaviour
             animator.Play(facingState, 0, 0f);
             isMoving = true;
         }
+    }
+
+    private void FixedUpdate()
+    {
+        body.linearVelocity = movement * moveSpeed;
     }
 
     private void StopWalking()
