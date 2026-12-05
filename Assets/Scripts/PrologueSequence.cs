@@ -92,7 +92,7 @@ public sealed class PrologueSequence : MonoBehaviour
         if (endingTime >= endingPause)
         {
             loading = true;
-            SceneManager.LoadSceneAsync("AriHouse");
+            SceneManager.LoadSceneAsync("Chapter1Intro");
         }
     }
 
