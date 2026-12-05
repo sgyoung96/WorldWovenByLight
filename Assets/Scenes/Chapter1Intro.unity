@@ -194,12 +194,12 @@ MonoBehaviour:
   illustration: {fileID: 2800000, guid: ccba58eae2ed4968918c728502f7361b, type: 3}
   character: {fileID: 2800000, guid: 2c55b68b20274cc98353842576a993b7, type: 3}
   font: {fileID: 12800000, guid: 43c28444ee344121a3d20f48b03b146d, type: 3}
-  chapterTitle: Chapter 1. 가디언의 일상
+  chapterTitleKey: game.chapter1.title
   dialogueTexts: {fileID: 4900000, guid: 4627de10ba344ed7819d486607f39e05, type: 3}
   dialogueGraph: {fileID: 4900000, guid: 87d1b53bb704436f8fbaebefe17f97fb, type: 3}
-  lines:
-  - 내 이름은 강아리.
-  - 신에덴에 침투하는 사탄을 박멸하는 임무를 수행하는 가디언이다.
+  fallbackLineIds:
+  - chapter1.ari.intro.01
+  - chapter1.ari.intro.02
   nextScene: AriHouse
 --- !u!1 &2000
 GameObject:

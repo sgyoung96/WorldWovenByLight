@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 internal sealed class StoryPreviewSession
 {
@@ -38,7 +39,7 @@ internal sealed class StoryPreviewSession
 
         if (!string.IsNullOrWhiteSpace(choice.id) && !State.choices.Contains(choice.id))
             State.choices.Add(choice.id);
-        Log.Add($"선택: {choice.id}");
+        Log.Add(SystemText.Format("editor.preview.loggedChoice", choice.id));
         MoveTo(State.graphId, choice.nextNodeId);
     }
 
@@ -61,14 +62,14 @@ internal sealed class StoryPreviewSession
             var node = Current;
             if (node == null)
             {
-                Fail($"노드를 찾을 수 없습니다. {graphId} / {nodeId}");
+                Fail(SystemText.Format("editor.preview.nodeMissing", graphId, nodeId));
                 return;
             }
 
             if (node.type == "End")
             {
                 Status = State.outcome = StoryFlow.EndMode(node);
-                Log.Add($"종료: {Status}");
+                Log.Add(SystemText.Format("editor.preview.loggedOutcome", StoryFlow.EndModes.Contains(Status) ? SystemText.Get($"editor.endMode.{Status}") : Status));
                 return;
             }
             if (node.type == "Dialogue" || node.type == "Narration" || node.type == "Choice")
@@ -77,7 +78,7 @@ internal sealed class StoryPreviewSession
             string missionState = string.Join("|", State.missions.ConvertAll(item => item.id + "=" + item.value));
             if (!autoVisits.Add((graphId, nodeId, State.hp, State.exp, missionState)))
             {
-                Fail($"상태가 변하지 않는 자동 순환입니다. {graphId} / {nodeId}");
+                Fail(SystemText.Format("editor.preview.loop", graphId, nodeId));
                 return;
             }
 
@@ -87,16 +88,16 @@ internal sealed class StoryPreviewSession
                     bool? result = Evaluate(node);
                     if (!result.HasValue)
                     {
-                        Fail($"등록되지 않은 조건입니다. {node.conditionType}");
+                        Fail(SystemText.Format("editor.preview.missingCondition", node.conditionType));
                         return;
                     }
-                    Log.Add($"조건 {node.id}: {(result.Value ? "참" : "기본 경로")}");
+                    Log.Add(SystemText.Format("editor.preview.loggedCondition", node.id, (result.Value ? SystemText.Get("editor.preview.conditionTrue") : SystemText.Get("editor.graph.defaultBranch"))));
                     nodeId = result.Value ? node.trueNodeId : node.falseNodeId;
                     break;
                 case "Action":
                     if (!Apply(node))
                     {
-                        Fail($"액션을 실행할 수 없습니다. {node.actionType} ({node.id})");
+                        Fail(SystemText.Format("editor.preview.actionFailed", node.actionType, node.id));
                         return;
                     }
                     nodeId = node.nextNodeId;
@@ -105,11 +106,11 @@ internal sealed class StoryPreviewSession
                     (graphId, nodeId) = StoryFlow.JumpTarget(graphId, node);
                     break;
                 default:
-                    Fail($"등록되지 않은 노드 유형입니다. {node.type}");
+                    Fail(SystemText.Format("editor.preview.unknownNode", node.type));
                     return;
             }
         }
-        Fail("하나의 진행에서 자동 노드를 256개 초과했습니다.");
+        Fail(SystemText.Get("editor.preview.stepLimit"));
     }
 
     private bool? Evaluate(StoryDialogueNode node)
@@ -135,11 +136,11 @@ internal sealed class StoryPreviewSession
         {
             case "ChangeHp":
                 State.hp = (int)Math.Min(int.MaxValue, Math.Max(0L, (long)State.hp + node.actionAmount));
-                Log.Add($"HP {node.actionAmount:+0;-0;0} → {State.hp}");
+                Log.Add(SystemText.Format("editor.preview.hpChange", node.actionAmount, State.hp));
                 return true;
             case "ChangeExp":
                 State.exp = (int)Math.Min(int.MaxValue, Math.Max(0L, (long)State.exp + node.actionAmount));
-                Log.Add($"EXP {node.actionAmount:+0;-0;0} → {State.exp}");
+                Log.Add(SystemText.Format("editor.preview.expChange", node.actionAmount, State.exp));
                 return true;
             case "SetMissionStatus":
                 if (string.IsNullOrWhiteSpace(node.actionKey) || Array.IndexOf(StoryFlow.MissionStatuses, node.actionValue) < 0)
@@ -151,12 +152,12 @@ internal sealed class StoryPreviewSession
                     State.missions.Add(mission);
                 }
                 mission.value = node.actionValue;
-                Log.Add($"미션 {mission.id}: {mission.value}");
+                Log.Add(SystemText.Format("editor.preview.loggedMission", mission.id, SystemText.Get($"editor.missionStatus.{mission.value}")));
                 return true;
             case "GameEvent":
                 if (string.IsNullOrWhiteSpace(node.actionKey))
                     return false;
-                Log.Add($"게임 이벤트: {node.actionKey}");
+                Log.Add(SystemText.Format("editor.preview.loggedEvent", node.actionKey));
                 return true;
             default:
                 return false;

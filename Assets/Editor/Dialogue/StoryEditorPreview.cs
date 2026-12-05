@@ -25,13 +25,13 @@ internal sealed partial class StoryEditorWindow
     {
         if (graphs == null || graphs.Count == 0)
         {
-            EditorGUILayout.HelpBox("미리볼 그래프를 먼저 추가하세요.", MessageType.Info);
+            EditorGUILayout.HelpBox(SystemText.Get("editor.preview.needsGraph"), MessageType.Info);
             return;
         }
 
         preview ??= new StoryPreviewSession(graphs);
         previewGraph ??= CurrentGraph?.Id ?? graphs[0].Id;
-        string nextGraph = SelectValue("미리볼 그래프", previewGraph, graphs.Select(document => document.Id), false);
+        string nextGraph = SelectValue(SystemText.Get("editor.preview.graph"), previewGraph, graphs.Select(document => document.Id), false);
         if (nextGraph != previewGraph)
         {
             previewGraph = nextGraph;
@@ -42,14 +42,14 @@ internal sealed partial class StoryEditorWindow
         if (document == null)
             return;
 
-        previewNode = SelectValue("시작 노드", previewNode, document.graph.nodes.Select(node => node.id));
+        previewNode = SelectValue(SystemText.Get("editor.graph.startNode"), previewNode, document.graph.nodes.Select(node => node.id));
         using (new EditorGUILayout.HorizontalScope())
         {
-            if (GUILayout.Button("미리보기 시작"))
+            if (GUILayout.Button(SystemText.Get("editor.preview.start")))
                 preview.Start(document.Id, string.IsNullOrEmpty(previewNode) ? document.graph.startNodeId : previewNode);
-            if (GUILayout.Button("선택 기록 초기화"))
+            if (GUILayout.Button(SystemText.Get("editor.preview.clearChoices")))
                 preview.State.choices.Clear();
-            if (GUILayout.Button("시뮬레이션 초기화"))
+            if (GUILayout.Button(SystemText.Get("editor.preview.reset")))
                 preview = new StoryPreviewSession(graphs);
         }
 
@@ -57,8 +57,8 @@ internal sealed partial class StoryEditorWindow
         previewScroll = scroll.scrollPosition;
         using (new EditorGUILayout.HorizontalScope())
         {
-            preview.State.hp = Mathf.Max(0, EditorGUILayout.IntField("HP", preview.State.hp));
-            preview.State.exp = Mathf.Max(0, EditorGUILayout.IntField("EXP", preview.State.exp));
+            preview.State.hp = Mathf.Max(0, EditorGUILayout.IntField(SystemText.Get("editor.preview.hp"), preview.State.hp));
+            preview.State.exp = Mathf.Max(0, EditorGUILayout.IntField(SystemText.Get("editor.preview.exp"), preview.State.exp));
         }
 
         using (new EditorGUILayout.HorizontalScope())
@@ -66,23 +66,23 @@ internal sealed partial class StoryEditorWindow
             var choiceIds = graphs.SelectMany(graph => graph.graph.nodes)
                 .Where(node => node.type == "Choice" && node.choices != null)
                 .SelectMany(node => node.choices).Select(option => option.id);
-            previewChoice = SelectValue("과거 선택 기록", previewChoice, choiceIds);
+            previewChoice = SelectValue(SystemText.Get("editor.preview.pastChoices"), previewChoice, choiceIds);
             using (new EditorGUI.DisabledScope(string.IsNullOrEmpty(previewChoice) || preview.State.choices.Contains(previewChoice)))
             {
-                if (GUILayout.Button("기록 추가", GUILayout.ExpandWidth(false)))
+                if (GUILayout.Button(SystemText.Get("editor.preview.addRecord"), GUILayout.ExpandWidth(false)))
                     preview.State.choices.Add(previewChoice);
             }
         }
         if (preview.State.choices.Count > 0)
             EditorGUILayout.LabelField(string.Join(", ", preview.State.choices), EditorStyles.wordWrappedLabel);
         foreach (var mission in preview.State.missions)
-            EditorGUILayout.LabelField($"{mission.id}: {mission.value}");
+            EditorGUILayout.LabelField(SystemText.Format("editor.preview.missionSummary", mission.id, DisplayOption("editor.missionStatus", mission.value, StoryFlow.MissionStatuses)));
 
         var current = preview.Current;
         if (current != null)
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField($"{preview.State.graphId} / {current.id} · {current.type}", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(SystemText.Format("editor.preview.location", preview.State.graphId, current.id, DisplayOption("editor.nodeType", current.type, StoryFlow.NodeTypes)), EditorStyles.boldLabel);
             var speaker = characters?.characters.Find(item => item.id == current.characterId);
             if (speaker != null)
                 EditorGUILayout.LabelField(speaker.name, EditorStyles.boldLabel);
@@ -91,9 +91,9 @@ internal sealed partial class StoryEditorWindow
                 !string.IsNullOrEmpty(current.textId))
                 EditorGUILayout.LabelField(PreviewText(current.textId), EditorStyles.wordWrappedLabel);
 
-            if (preview.Status == "Pause" && GUILayout.Button("대화 재개"))
+            if (preview.Status == "Pause" && GUILayout.Button(SystemText.Get("editor.preview.resume")))
                 preview.Resume();
-            else if (preview.Status == null && (current.type == "Dialogue" || current.type == "Narration") && GUILayout.Button("다음"))
+            else if (preview.Status == null && (current.type == "Dialogue" || current.type == "Narration") && GUILayout.Button(SystemText.Get("editor.preview.next")))
                 preview.Continue();
             else if (preview.Status == null && current.type == "Choice" && current.choices != null)
             {
@@ -114,16 +114,18 @@ internal sealed partial class StoryEditorWindow
         }
 
         if (!string.IsNullOrEmpty(preview.Status))
-            EditorGUILayout.HelpBox(preview.Status, preview.Status == "Error" ? MessageType.Error : MessageType.Info);
+            EditorGUILayout.HelpBox(preview.Status == "Error" ? SystemText.Get("editor.endMode.Error") :
+                DisplayOption("editor.endMode", preview.Status, StoryFlow.EndModes),
+                preview.Status == "Error" ? MessageType.Error : MessageType.Info);
         if (preview.Log.Count > 0)
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("실행 로그", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(SystemText.Get("editor.preview.log"), EditorStyles.boldLabel);
             foreach (string line in preview.Log)
                 EditorGUILayout.LabelField(line, EditorStyles.wordWrappedLabel);
         }
     }
 
     private string PreviewText(string id) =>
-        table?.texts.Find(entry => entry.id == id)?.text ?? $"[대사 누락: {id}]";
+        table?.texts.Find(entry => entry.id == id)?.text ?? SystemText.Format("editor.preview.missingText", id);
 }

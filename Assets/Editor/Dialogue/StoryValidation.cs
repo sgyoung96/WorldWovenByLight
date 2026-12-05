@@ -17,39 +17,39 @@ internal static class StoryValidation
         IReadOnlyList<StoryGraphDocument> documents)
     {
         var result = new StoryValidationResult();
-        var textIds = CheckIds(texts.texts, entry => entry.id, "대사", result);
+        var textIds = CheckIds(texts.texts, entry => entry.id, SystemText.Get("editor.validation.text"), result);
         foreach (var line in texts.texts)
         {
             if (string.IsNullOrWhiteSpace(line.text))
-                result.Errors.Add($"대사 내용이 비어 있습니다. {line.id}");
+                result.Errors.Add(SystemText.Format("editor.validation.blankText", line.id));
         }
 
-        var characterIds = CheckIds(characters.characters, entry => entry.id, "캐릭터", result);
+        var characterIds = CheckIds(characters.characters, entry => entry.id, SystemText.Get("editor.label.character"), result);
         foreach (var character in characters.characters)
         {
             if (string.IsNullOrWhiteSpace(character.name))
-                result.Errors.Add($"캐릭터 이름이 비어 있습니다. {character.id}");
+                result.Errors.Add(SystemText.Format("editor.validation.blankCharacterName", character.id));
             if (character.defaultPosition != "Left" && character.defaultPosition != "Center" && character.defaultPosition != "Right")
-                result.Errors.Add($"대화창 위치가 올바르지 않습니다. {character.id}");
-            CheckImage(character.portraitGuid, $"{character.id} / 기본", result);
-            CheckImage(character.bodyGuid, $"{character.id} / 육체", result);
-            CheckImage(character.spiritGuid, $"{character.id} / 영체", result);
+                result.Errors.Add(SystemText.Format("editor.validation.invalidPosition", character.id));
+            CheckImage(character.portraitGuid, SystemText.Format("editor.validation.portrait", character.id), result);
+            CheckImage(character.bodyGuid, SystemText.Format("editor.validation.body", character.id), result);
+            CheckImage(character.spiritGuid, SystemText.Format("editor.validation.spirit", character.id), result);
             if (character.expressions == null)
                 continue;
-            CheckIds(character.expressions, expression => expression.id, $"{character.id}의 표정", result);
+            CheckIds(character.expressions, expression => expression.id, SystemText.Format("editor.validation.expressions", character.id), result);
             foreach (var expression in character.expressions)
-                CheckImage(expression.imageGuid, $"{character.id} / 표정 {expression.id}", result, true);
+                CheckImage(expression.imageGuid, SystemText.Format("editor.validation.expression", character.id, expression.id), result, true);
         }
 
-        CheckIds(documents, document => document.Id, "그래프", result, StringComparer.OrdinalIgnoreCase);
+        CheckIds(documents, document => document.Id, SystemText.Get("editor.label.graph"), result, StringComparer.OrdinalIgnoreCase);
         var nodes = new Dictionary<NodeKey, StoryDialogueNode>();
         var roots = new List<NodeKey>();
         var choices = new List<StoryDialogueChoice>();
         foreach (var document in documents)
         {
             if (string.IsNullOrWhiteSpace(document.graph.chapterId))
-                result.Errors.Add($"챕터 ID가 비어 있습니다. {document.Id}");
-            CheckIds(document.graph.nodes, node => node.id, $"{document.Id}의 노드", result);
+                result.Errors.Add(SystemText.Format("editor.validation.blankChapter", document.Id));
+            CheckIds(document.graph.nodes, node => node.id, SystemText.Format("editor.validation.nodes", document.Id), result);
             foreach (var node in document.graph.nodes)
             {
                 if (!string.IsNullOrWhiteSpace(node.id))
@@ -60,11 +60,11 @@ internal static class StoryValidation
             roots.Add((document.Id, document.graph.startNodeId));
         }
 
-        var choiceIds = CheckIds(choices, option => option.id, "선택 기록", result);
+        var choiceIds = CheckIds(choices, option => option.id, SystemText.Get("editor.validation.choiceRecord"), result);
         foreach (var root in roots)
         {
             if (!nodes.ContainsKey(root))
-                result.Errors.Add($"시작 노드 누락: {Format(root)}");
+                result.Errors.Add(SystemText.Format("editor.validation.missingStart", Format(root)));
         }
 
         var edges = new Dictionary<NodeKey, List<NodeKey>>();
@@ -79,7 +79,7 @@ internal static class StoryValidation
             foreach (var target in StoryFlow.Targets(key.Item1, node))
             {
                 if (!nodes.ContainsKey(target))
-                    result.Errors.Add($"노드 참조 누락: {location} → {Format(target)}");
+                    result.Errors.Add(SystemText.Format("editor.validation.missingNode", location, Format(target)));
                 else
                 {
                     targets.Add(target);
@@ -91,7 +91,7 @@ internal static class StoryValidation
 
         var reachable = Reach(roots.Where(nodes.ContainsKey), edges);
         foreach (var node in nodes.Keys.Where(key => !reachable.Contains(key)))
-            result.Warnings.Add($"도달 불가능한 노드: {Format(node)}");
+            result.Warnings.Add(SystemText.Format("editor.validation.unreachable", Format(node)));
 
         var terminal = nodes.Keys.Where(key => nodes[key].type == "End" && StoryFlow.EndMode(nodes[key]) != "Pause");
         var canFinish = Reach(terminal, reverse);
@@ -99,14 +99,14 @@ internal static class StoryValidation
         {
             string location = string.Join(", ", cycle.Select(Format));
             if (!canFinish.Contains(cycle[0]))
-                result.Errors.Add($"종료 경로가 없는 순환: {location}");
+                result.Errors.Add(SystemText.Format("editor.validation.closedLoop", location));
         }
 
         var automatic = reachable.Where(key => StoryFlow.IsAutomatic(nodes[key])).ToHashSet();
         foreach (var cycle in Cycles(edges, reverse, automatic))
         {
             if (canFinish.Contains(cycle[0]))
-                result.Warnings.Add($"조건에 따라 입력 없이 반복될 수 있는 자동 순환: {string.Join(", ", cycle.Select(Format))}");
+                result.Warnings.Add(SystemText.Format("editor.validation.automaticLoop", string.Join(", ", cycle.Select(Format))));
         }
 
         return result;
@@ -117,7 +117,7 @@ internal static class StoryValidation
     {
         if (!string.IsNullOrEmpty(node.characterId) && !characterIds.Contains(node.characterId) &&
             (node.type == "Dialogue" || node.type == "Narration" || node.type == "Choice"))
-            result.Errors.Add($"캐릭터 참조 누락: {location} → {node.characterId}");
+            result.Errors.Add(SystemText.Format("editor.validation.missingCharacter", location, node.characterId));
 
         switch (node.type)
         {
@@ -129,7 +129,7 @@ internal static class StoryValidation
                 if (!string.IsNullOrEmpty(node.textId))
                     CheckText(node.textId, location, textIds, result);
                 if (node.choices == null || node.choices.Count == 0)
-                    result.Errors.Add($"선택지가 없는 노드: {location}");
+                    result.Errors.Add(SystemText.Format("editor.validation.noChoices", location));
                 else
                 {
                     foreach (var choice in node.choices)
@@ -138,32 +138,32 @@ internal static class StoryValidation
                 break;
             case "Condition":
                 if (!StoryFlow.Conditions.Contains(node.conditionType))
-                    result.Errors.Add($"등록되지 않은 조건: {location} → {node.conditionType}");
+                    result.Errors.Add(SystemText.Format("editor.validation.unknownCondition", location, node.conditionType));
                 if (string.IsNullOrWhiteSpace(node.falseNodeId))
-                    result.Errors.Add($"조건 분기에 기본 경로가 없습니다. {location}");
+                    result.Errors.Add(SystemText.Format("editor.validation.noDefault", location));
                 if (node.conditionType == "ChoiceRecorded" && !choiceIds.Contains(node.conditionKey))
-                    result.Errors.Add($"선택 기록 ID 누락: {location} → {node.conditionKey}");
+                    result.Errors.Add(SystemText.Format("editor.validation.missingChoice", location, node.conditionKey));
                 if (node.conditionType == "MissionStatus" &&
                     (string.IsNullOrWhiteSpace(node.conditionKey) || !StoryFlow.MissionStatuses.Contains(node.conditionValue)))
-                    result.Errors.Add($"미션 조건에는 미션 ID와 등록된 상태가 필요합니다. {location}");
+                    result.Errors.Add(SystemText.Format("editor.validation.invalidMissionCondition", location));
                 break;
             case "Action":
                 if (!StoryFlow.Actions.Contains(node.actionType))
-                    result.Errors.Add($"등록되지 않은 Action Type: {location} → {node.actionType}");
+                    result.Errors.Add(SystemText.Format("editor.validation.unknownAction", location, node.actionType));
                 if ((node.actionType == "GameEvent" || node.actionType == "SetMissionStatus") &&
                     string.IsNullOrWhiteSpace(node.actionKey))
-                    result.Errors.Add($"미션/이벤트 ID가 비어 있습니다. {location}");
+                    result.Errors.Add(SystemText.Format("editor.validation.missingMissionEvent", location));
                 if (node.actionType == "SetMissionStatus" && !StoryFlow.MissionStatuses.Contains(node.actionValue))
-                    result.Errors.Add($"등록되지 않은 미션 상태: {location} → {node.actionValue}");
+                    result.Errors.Add(SystemText.Format("editor.validation.invalidMissionStatus", location, node.actionValue));
                 break;
             case "End":
                 if (!StoryFlow.EndModes.Contains(StoryFlow.EndMode(node)))
-                    result.Errors.Add($"등록되지 않은 종료 방식: {location} → {node.endMode}");
+                    result.Errors.Add(SystemText.Format("editor.validation.invalidEndMode", location, node.endMode));
                 break;
             case "Jump":
                 break;
             default:
-                result.Errors.Add($"등록되지 않은 노드 유형: {location} → {node.type}");
+                result.Errors.Add(SystemText.Format("editor.validation.unknownNode", location, node.type));
                 break;
         }
     }
@@ -171,7 +171,7 @@ internal static class StoryValidation
     private static void CheckText(string id, string location, HashSet<string> textIds, StoryValidationResult result)
     {
         if (!textIds.Contains(id))
-            result.Errors.Add($"대사 참조 누락: {location} → {id}");
+            result.Errors.Add(SystemText.Format("editor.validation.missingText", location, id));
     }
 
     private static void CheckImage(string guid, string location, StoryValidationResult result, bool required = false)
@@ -180,7 +180,7 @@ internal static class StoryValidation
             return;
         string path = string.IsNullOrEmpty(guid) ? "" : AssetDatabase.GUIDToAssetPath(guid);
         if (string.IsNullOrEmpty(path) || AssetDatabase.LoadAssetAtPath<Texture2D>(path) == null)
-            result.Errors.Add($"이미지 참조 누락: {location} → {guid}");
+            result.Errors.Add(SystemText.Format("editor.validation.missingImage", location, guid));
     }
 
     private static HashSet<string> CheckIds<T>(IEnumerable<T> entries, Func<T, string> readId, string category,
@@ -191,9 +191,9 @@ internal static class StoryValidation
         {
             string id = readId(entry);
             if (string.IsNullOrWhiteSpace(id) || id != id.Trim())
-                result.Errors.Add($"{category} ID가 비어 있거나 앞뒤 공백이 있습니다. {id}");
+                result.Errors.Add(SystemText.Format("editor.validation.badId", category, id));
             else if (!ids.Add(id))
-                result.Errors.Add($"중복 {category} ID: {id}");
+                result.Errors.Add(SystemText.Format("editor.validation.duplicateId", category, id));
         }
         return ids;
     }

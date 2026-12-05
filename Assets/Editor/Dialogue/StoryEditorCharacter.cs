@@ -6,6 +6,8 @@ using UnityEngine;
 
 internal sealed partial class StoryEditorWindow
 {
+    private static readonly string[] Positions = { "Left", "Center", "Right" };
+
     [SerializeField] private StoryCharacterTable characters;
     [SerializeField] private string characterSource;
     [SerializeField] private bool charactersDirty;
@@ -16,7 +18,7 @@ internal sealed partial class StoryEditorWindow
     {
         if (characters == null)
         {
-            if (GUILayout.Button("캐릭터 다시 불러오기"))
+            if (GUILayout.Button(SystemText.Get("editor.character.reload")))
                 TryOperation(LoadStoryDocuments);
             return;
         }
@@ -25,9 +27,9 @@ internal sealed partial class StoryEditorWindow
         characterScroll = scroll.scrollPosition;
         using (new EditorGUILayout.HorizontalScope())
         {
-            string[] options = new[] { "—" }.Concat(characters.characters.Select(item => $"{item.name} ({item.id})")).ToArray();
-            selectedCharacter = EditorGUILayout.Popup("캐릭터", selectedCharacter + 1, options) - 1;
-            if (GUILayout.Button("캐릭터 추가", GUILayout.ExpandWidth(false)))
+            string[] options = new[] { SystemText.Get("editor.common.empty") }.Concat(characters.characters.Select(item => SystemText.Format("editor.dialogue.namedId", item.name, item.id))).ToArray();
+            selectedCharacter = EditorGUILayout.Popup(SystemText.Get("editor.label.character"), selectedCharacter + 1, options) - 1;
+            if (GUILayout.Button(SystemText.Get("editor.character.add"), GUILayout.ExpandWidth(false)))
                 AddCharacter();
         }
 
@@ -35,18 +37,18 @@ internal sealed partial class StoryEditorWindow
             return;
 
         var current = characters.characters[selectedCharacter];
-        string proposedId = EditorGUILayout.DelayedTextField("캐릭터 ID", current.id ?? "");
+        string proposedId = EditorGUILayout.DelayedTextField(SystemText.Get("editor.character.id"), current.id ?? "");
         if (proposedId != current.id)
             TryOperation(() => RenameCharacter(current, proposedId));
 
         EditorGUI.BeginChangeCheck();
-        current.name = EditorGUILayout.TextField("이름", current.name ?? "");
-        current.defaultPosition = SelectValue("대화창 위치", current.defaultPosition, new[] { "Left", "Center", "Right" });
-        current.portraitGuid = DrawImage("기본 일러스트", current.portraitGuid);
-        current.bodyGuid = DrawImage("육체 이미지", current.bodyGuid);
-        current.spiritGuid = DrawImage("영체 이미지", current.spiritGuid);
+        current.name = EditorGUILayout.TextField(SystemText.Get("editor.character.name"), current.name ?? "");
+        current.defaultPosition = SelectValue(SystemText.Get("editor.character.position"), current.defaultPosition, Positions, display: value => DisplayOption("editor.position", value, Positions));
+        current.portraitGuid = DrawImage(SystemText.Get("editor.character.portrait"), current.portraitGuid);
+        current.bodyGuid = DrawImage(SystemText.Get("editor.character.body"), current.bodyGuid);
+        current.spiritGuid = DrawImage(SystemText.Get("editor.character.spirit"), current.spiritGuid);
 
-        EditorGUILayout.LabelField("표정별 이미지", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(SystemText.Get("editor.character.expressions"), EditorStyles.boldLabel);
         int delete = -1;
         if (current.expressions != null)
         {
@@ -54,9 +56,9 @@ internal sealed partial class StoryEditorWindow
             {
                 var expression = current.expressions[i];
                 using var box = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
-                expression.id = EditorGUILayout.DelayedTextField("표정 ID", expression.id ?? "");
-                expression.imageGuid = DrawImage("표정 이미지", expression.imageGuid);
-                if (GUILayout.Button("표정 삭제"))
+                expression.id = EditorGUILayout.DelayedTextField(SystemText.Get("editor.character.expressionId"), expression.id ?? "");
+                expression.imageGuid = DrawImage(SystemText.Get("editor.character.expressionImage"), expression.imageGuid);
+                if (GUILayout.Button(SystemText.Get("editor.character.removeExpression")))
                     delete = i;
             }
         }
@@ -67,7 +69,7 @@ internal sealed partial class StoryEditorWindow
             GUI.changed = true;
         }
 
-        if (GUILayout.Button("표정 추가"))
+        if (GUILayout.Button(SystemText.Get("editor.character.addExpression")))
         {
             current.expressions ??= new System.Collections.Generic.List<StoryPortrait>();
             current.expressions.Add(new StoryPortrait());
@@ -77,7 +79,7 @@ internal sealed partial class StoryEditorWindow
         if (EditorGUI.EndChangeCheck())
             MarkCharactersDirty();
 
-        if (GUILayout.Button("캐릭터 삭제"))
+        if (GUILayout.Button(SystemText.Get("editor.character.delete")))
             TryOperation(() => DeleteCharacter(current));
     }
 
@@ -94,7 +96,7 @@ internal sealed partial class StoryEditorWindow
     private void RenameCharacter(StoryCharacter characterData, string id)
     {
         if (string.IsNullOrWhiteSpace(id) || id != id.Trim() || characters.characters.Any(item => item.id == id))
-            throw new InvalidDataException("비어 있거나 이미 사용 중인 캐릭터 ID입니다.");
+            throw new InvalidDataException(SystemText.Get("editor.character.invalidId"));
 
         foreach (var graph in graphs)
         {
@@ -115,9 +117,9 @@ internal sealed partial class StoryEditorWindow
     private void DeleteCharacter(StoryCharacter characterData)
     {
         if (graphs.Any(graph => graph.graph.nodes.Any(node => node.characterId == characterData.id)))
-            throw new InvalidDataException("그래프에서 참조하는 캐릭터는 해당 참조를 해제한 뒤 삭제하세요.");
+            throw new InvalidDataException(SystemText.Get("editor.character.referenced"));
 
-        if (!EditorUtility.DisplayDialog("캐릭터 삭제", $"'{characterData.id}' 캐릭터를 삭제할까요?", "삭제", "취소"))
+        if (!EditorUtility.DisplayDialog(SystemText.Get("editor.character.delete"), SystemText.Format("editor.character.confirmDelete", characterData.id), SystemText.Get("editor.common.delete"), SystemText.Get("editor.common.cancel")))
             return;
 
         characters.characters.Remove(characterData);
@@ -152,8 +154,8 @@ internal sealed partial class StoryEditorWindow
         }
         else if (!string.IsNullOrEmpty(guid))
         {
-            EditorGUILayout.HelpBox($"프로젝트에서 이미지를 찾을 수 없습니다. {guid}", MessageType.Warning);
-            if (GUILayout.Button("깨진 이미지 참조 지우기"))
+            EditorGUILayout.HelpBox(SystemText.Format("editor.character.missingImage", guid), MessageType.Warning);
+            if (GUILayout.Button(SystemText.Get("editor.character.clearMissingImage")))
             {
                 guid = "";
                 GUI.changed = true;

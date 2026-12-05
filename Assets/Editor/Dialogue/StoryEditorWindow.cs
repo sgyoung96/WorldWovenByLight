@@ -9,7 +9,11 @@ using UnityEngine;
 internal sealed partial class StoryEditorWindow : EditorWindow
 {
     private static readonly string[] TypeIds = { "", "Dialogue", "Narration", "Choice", "Unassigned" };
-    private static readonly string[] TypeLabels = { "전체", "일반 대사", "내레이션", "선택지", "미참조" };
+    private static readonly string[] TypeLabelKeys =
+    {
+        "editor.common.all", "editor.dialogue.typeDialogue", "editor.dialogue.typeNarration",
+        "editor.dialogue.typeChoice", "editor.dialogue.typeUnassigned"
+    };
 
     [SerializeField] private DialogueTextTable table;
     [SerializeField] private string source;
@@ -17,7 +21,10 @@ internal sealed partial class StoryEditorWindow : EditorWindow
     [SerializeField] private int selected = -1;
     [SerializeField] private int activeTab;
 
-    private static readonly string[] Tabs = { "Dialogue", "Graph", "Character", "Preview", "Validation" };
+    private static readonly string[] TabKeys =
+    {
+        "editor.tab.dialogue", "editor.tab.graph", "editor.tab.character", "editor.tab.preview", "editor.tab.validation"
+    };
 
     private StoryDialogueFiles files;
     private StoryDialogueReferences references;
@@ -39,13 +46,13 @@ internal sealed partial class StoryEditorWindow : EditorWindow
     [MenuItem("World Woven by Light/Story Editor")]
     private static void Open()
     {
-        GetWindow<StoryEditorWindow>("Story Editor");
+        GetWindow<StoryEditorWindow>().RefreshSystemText();
     }
 
     private void OnEnable()
     {
         minSize = new Vector2(550, 360);
-        saveChangesMessage = "저장하지 않은 스토리 변경사항이 있습니다.";
+        RefreshSystemText();
         files = new StoryDialogueFiles(Path.GetDirectoryName(Application.dataPath));
         UpdateUnsavedState();
 
@@ -59,22 +66,29 @@ internal sealed partial class StoryEditorWindow : EditorWindow
             TryOperation(Reload);
     }
 
+    internal void RefreshSystemText()
+    {
+        titleContent = new GUIContent(SystemText.Get("editor.common.title"));
+        saveChangesMessage = SystemText.Get("editor.common.unsavedPrompt");
+        Repaint();
+    }
+
     private void OnGUI()
     {
-        activeTab = GUILayout.Toolbar(activeTab, Tabs);
+        activeTab = GUILayout.Toolbar(activeTab, TabKeys.Select(SystemText.Get).ToArray());
         using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
         {
             if (hasUnsavedChanges)
-                GUILayout.Label("● 미저장", EditorStyles.miniLabel);
+                GUILayout.Label(SystemText.Get("editor.common.unsaved"), EditorStyles.miniLabel);
 
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("JSON 불러오기", EditorStyles.toolbarButton) &&
-                (!hasUnsavedChanges || EditorUtility.DisplayDialog("JSON 불러오기", "저장하지 않은 변경사항을 버릴까요?", "다시 불러오기", "취소")))
+            if (GUILayout.Button(SystemText.Get("editor.common.load"), EditorStyles.toolbarButton) &&
+                (!hasUnsavedChanges || EditorUtility.DisplayDialog(SystemText.Get("editor.common.load"), SystemText.Get("editor.common.confirmReload"), SystemText.Get("editor.common.reload"), SystemText.Get("editor.common.cancel"))))
                 TryOperation(Reload);
 
             using (new EditorGUI.DisabledScope(table == null || characters == null || graphs == null))
             {
-                if (GUILayout.Button("검증", EditorStyles.toolbarButton))
+                if (GUILayout.Button(SystemText.Get("editor.common.validate"), EditorStyles.toolbarButton))
                 {
                     activeTab = 4;
                     TryOperation(RunFullValidation);
@@ -83,7 +97,7 @@ internal sealed partial class StoryEditorWindow : EditorWindow
 
             using (new EditorGUI.DisabledScope(!hasUnsavedChanges || table == null || characters == null || graphs == null))
             {
-                if (GUILayout.Button("JSON 저장", EditorStyles.toolbarButton))
+                if (GUILayout.Button(SystemText.Get("editor.common.save"), EditorStyles.toolbarButton))
                     SaveChanges();
             }
         }
@@ -134,19 +148,19 @@ internal sealed partial class StoryEditorWindow : EditorWindow
 
     private void DrawFilters()
     {
-        search = EditorGUILayout.TextField("ID 또는 내용 검색", search);
-        chapter = DrawFilter("챕터", chapter, references.Chapters.OrderBy(id => id, StringComparer.Ordinal), id => id);
-        character = DrawFilter("캐릭터", character,
+        search = EditorGUILayout.TextField(SystemText.Get("editor.dialogue.search"), search);
+        chapter = DrawFilter(SystemText.Get("editor.dialogue.chapter"), chapter, references.Chapters.OrderBy(id => id, StringComparer.Ordinal), id => id);
+        character = DrawFilter(SystemText.Get("editor.label.character"), character,
             references.CharacterNames.Keys.Concat(references.Items.Select(item => item.CharacterId))
                 .Where(id => id.Length > 0).Distinct().OrderBy(id => id, StringComparer.Ordinal),
-            id => references.CharacterNames.TryGetValue(id, out string name) ? $"{name} ({id})" : id);
-        typeIndex = EditorGUILayout.Popup("유형", typeIndex, TypeLabels);
+            id => references.CharacterNames.TryGetValue(id, out string name) ? SystemText.Format("editor.dialogue.namedId", name, id) : id);
+        typeIndex = EditorGUILayout.Popup(SystemText.Get("editor.label.type"), typeIndex, TypeLabelKeys.Select(SystemText.Get).ToArray());
     }
 
     private static string DrawFilter(string title, string current, IEnumerable<string> ids, Func<string, string> label)
     {
         var keys = new[] { "" }.Concat(ids).ToArray();
-        var options = new[] { "전체" }.Concat(keys.Skip(1).Select(label)).ToArray();
+        var options = new[] { SystemText.Get("editor.common.all") }.Concat(keys.Skip(1).Select(label)).ToArray();
         return keys[EditorGUILayout.Popup(title, Math.Max(0, Array.IndexOf(keys, current)), options)];
     }
 
@@ -170,7 +184,7 @@ internal sealed partial class StoryEditorWindow : EditorWindow
         const float scrollBarSpace = 24f;
         using (new EditorGUILayout.VerticalScope(GUILayout.Width(listWidth)))
         {
-            if (GUILayout.Button("대사 추가"))
+            if (GUILayout.Button(SystemText.Get("editor.dialogue.add")))
                 AddText();
 
             int matches = 0;
@@ -188,10 +202,10 @@ internal sealed partial class StoryEditorWindow : EditorWindow
                 }
 
                 if (matches == 0)
-                    GUILayout.Label("검색 결과가 없습니다.", EditorStyles.miniLabel);
+                    GUILayout.Label(SystemText.Get("editor.dialogue.noResults"), EditorStyles.miniLabel);
             }
 
-            GUILayout.Label($"표시 {matches} / 전체 {table.texts.Count}", EditorStyles.miniLabel);
+            GUILayout.Label(SystemText.Format("editor.dialogue.results", matches, table.texts.Count), EditorStyles.miniLabel);
         }
     }
 
@@ -234,7 +248,7 @@ internal sealed partial class StoryEditorWindow : EditorWindow
         {
             if (selected < 0 || selected >= table.texts.Count)
             {
-                EditorGUILayout.HelpBox("목록에서 대사를 선택하세요.", MessageType.Info);
+                EditorGUILayout.HelpBox(SystemText.Get("editor.dialogue.selectHint"), MessageType.Info);
                 return;
             }
 
@@ -246,34 +260,34 @@ internal sealed partial class StoryEditorWindow : EditorWindow
             detailScroll.x = 0f;
             EditorGUI.BeginChangeCheck();
             using (new EditorGUI.DisabledScope(requiredId))
-                entry.id = EditorGUILayout.TextField("대사 ID", entry.id);
+                entry.id = EditorGUILayout.TextField(SystemText.Get("editor.label.textId"), entry.id);
 
-            EditorGUILayout.LabelField("대사 내용", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(SystemText.Get("editor.dialogue.text"), EditorStyles.boldLabel);
             detailTextStyle ??= new GUIStyle(EditorStyles.textArea) { wordWrap = true };
             entry.text = EditorGUILayout.TextArea(entry.text, detailTextStyle, GUILayout.MinHeight(90));
 
             if (EditorGUI.EndChangeCheck())
                 SetDirty(true);
 
-            EditorGUILayout.LabelField($"그래프 참조 ({usage.Length})", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(SystemText.Format("editor.dialogue.usages", usage.Length), EditorStyles.boldLabel);
             foreach (var reference in usage)
             {
                 string speaker = references.CharacterNames.TryGetValue(reference.CharacterId, out string name)
                     ? name
                     : reference.CharacterId;
                 int labelIndex = Array.IndexOf(TypeIds, reference.Type);
-                string type = labelIndex > 0 ? TypeLabels[labelIndex] : reference.Type;
-                EditorGUILayout.LabelField($"{reference.Location}\n{type}  {speaker}", EditorStyles.wordWrappedLabel);
+                string type = labelIndex > 0 ? SystemText.Get(TypeLabelKeys[labelIndex]) : reference.Type;
+                EditorGUILayout.LabelField(SystemText.Format("editor.dialogue.usageSummary", reference.Location, type, speaker), EditorStyles.wordWrappedLabel);
             }
 
             if (requiredId)
-                EditorGUILayout.HelpBox("그래프에서 참조하는 ID는 수정하거나 삭제할 수 없습니다.", MessageType.Info);
+                EditorGUILayout.HelpBox(SystemText.Get("editor.dialogue.referenced"), MessageType.Info);
 
             GUILayout.EndScrollView();
 
             using (new EditorGUI.DisabledScope(requiredId))
             {
-                if (GUILayout.Button("선택 대사 삭제"))
+                if (GUILayout.Button(SystemText.Get("editor.dialogue.remove")))
                     TryOperation(DeleteSelected);
             }
         }
@@ -321,9 +335,9 @@ internal sealed partial class StoryEditorWindow : EditorWindow
         var entry = table.texts[selected];
         var usage = referencesByText[entry.id].Select(reference => reference.Location).ToArray();
         if (usage.Length > 0 && table.texts.Count(item => item.id == entry.id) == 1)
-            throw new InvalidDataException($"'{entry.id}'을 참조하는 그래프가 있습니다.\n{string.Join("\n", usage)}");
+            throw new InvalidDataException(SystemText.Format("editor.dialogue.referencedError", entry.id, string.Join("\n", usage)));
 
-        if (!EditorUtility.DisplayDialog("대사 삭제", $"'{entry.id}' 항목을 삭제할까요?", "삭제", "취소"))
+        if (!EditorUtility.DisplayDialog(SystemText.Get("editor.dialogue.delete"), SystemText.Format("editor.dialogue.confirmDelete", entry.id), SystemText.Get("editor.common.delete"), SystemText.Get("editor.common.cancel")))
             return;
 
         table.texts.RemoveAt(selected);
@@ -356,7 +370,7 @@ internal sealed partial class StoryEditorWindow : EditorWindow
         selected = -1;
         charactersDirty = false;
         SetDirty(false);
-        ShowMessage($"대사 {table.texts.Count}개를 불러왔습니다.", MessageType.Info);
+        ShowMessage(SystemText.Format("editor.dialogue.loaded", table.texts.Count), MessageType.Info);
     }
 
     private void RefreshReferences()
@@ -370,7 +384,7 @@ internal sealed partial class StoryEditorWindow : EditorWindow
     private void Save()
     {
         if (table == null || characters == null || graphs == null)
-            throw new InvalidDataException("스토리 데이터를 불러온 뒤 저장하세요.");
+            throw new InvalidDataException(SystemText.Get("editor.common.loadBeforeSave"));
 
         if (dirty || charactersDirty || graphs.Any(graph => graph.dirty))
         {
@@ -378,7 +392,7 @@ internal sealed partial class StoryEditorWindow : EditorWindow
             if (validation.Errors.Count > 0)
             {
                 activeTab = 4;
-                throw new InvalidDataException($"저장하기 전에 Validation 탭의 오류 {validation.Errors.Count}개를 수정하세요.");
+                throw new InvalidDataException(SystemText.Format("editor.common.validationBeforeSave", validation.Errors.Count));
             }
 
             files.SaveStory(table, ref source, dirty, characters, ref characterSource, charactersDirty, graphs);
@@ -403,7 +417,7 @@ internal sealed partial class StoryEditorWindow : EditorWindow
         }
 
         UpdateUnsavedState();
-        ShowMessage("스토리 데이터를 저장했습니다. 이전 JSON은 UserSettings/StoryBackups에 있습니다.", MessageType.Info);
+        ShowMessage(SystemText.Get("editor.common.saved"), MessageType.Info);
     }
 
     private bool TryOperation(Action operation)

@@ -24,14 +24,14 @@ internal sealed partial class StoryEditorWindow
     {
         if (graphs == null)
         {
-            if (GUILayout.Button("그래프 다시 불러오기"))
+            if (GUILayout.Button(SystemText.Get("editor.graph.reload")))
                 TryOperation(LoadStoryDocuments);
             return;
         }
 
         using (new EditorGUILayout.HorizontalScope())
         {
-            string nextGraph = SelectValue("그래프", graphId, graphs.Select(document => document.Id));
+            string nextGraph = SelectValue(SystemText.Get("editor.label.graph"), graphId, graphs.Select(document => document.Id));
             if (nextGraph != graphId)
             {
                 graphId = nextGraph;
@@ -42,10 +42,10 @@ internal sealed partial class StoryEditorWindow
 
         using (new EditorGUILayout.HorizontalScope())
         {
-            newGraphId = EditorGUILayout.TextField("새 그래프 ID", newGraphId);
+            newGraphId = EditorGUILayout.TextField(SystemText.Get("editor.graph.newId"), newGraphId);
             using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(newGraphId)))
             {
-                if (GUILayout.Button("그래프 추가", GUILayout.ExpandWidth(false)))
+                if (GUILayout.Button(SystemText.Get("editor.graph.add"), GUILayout.ExpandWidth(false)))
                     TryOperation(AddGraph);
             }
         }
@@ -65,8 +65,8 @@ internal sealed partial class StoryEditorWindow
         using (new EditorGUILayout.HorizontalScope())
         {
             EditorGUI.BeginChangeCheck();
-            graph.chapterId = EditorGUILayout.DelayedTextField("챕터 ID", graph.chapterId);
-            graph.startNodeId = SelectValue("시작 노드", graph.startNodeId, graph.nodes.Select(node => node.id));
+            graph.chapterId = EditorGUILayout.DelayedTextField(SystemText.Get("editor.graph.chapterId"), graph.chapterId);
+            graph.startNodeId = SelectValue(SystemText.Get("editor.graph.startNode"), graph.startNodeId, graph.nodes.Select(node => node.id));
             if (EditorGUI.EndChangeCheck())
                 MarkGraphDirty(document);
         }
@@ -93,9 +93,9 @@ internal sealed partial class StoryEditorWindow
     {
         string id = newGraphId.Trim();
         if (id.Length == 0 || id.Any(character => !char.IsLetterOrDigit(character) && character != '_' && character != '-'))
-            throw new InvalidDataException("그래프 ID에는 문자, 숫자, 밑줄, 하이픈을 사용할 수 있습니다.");
+            throw new InvalidDataException(SystemText.Get("editor.graph.invalidGraphId"));
         if (graphs.Any(document => string.Equals(document.Id, id, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidDataException($"이미 존재하는 그래프 ID입니다: {id}");
+            throw new InvalidDataException(SystemText.Format("editor.graph.duplicateGraphId", id));
 
         var node = new StoryDialogueNode { id = "end", type = "End", endMode = "Complete" };
         var document = new StoryGraphDocument
@@ -116,7 +116,7 @@ internal sealed partial class StoryEditorWindow
     private void DrawCanvas(StoryGraphDocument document, float width)
     {
         using var panel = new EditorGUILayout.VerticalScope(GUILayout.Width(width));
-        if (GUILayout.Button("노드 추가"))
+        if (GUILayout.Button(SystemText.Get("editor.graph.addNode")))
         {
             int suffix = document.graph.nodes.Count + 1;
             while (document.graph.nodes.Any(node => node.id == $"node_{suffix}"))
@@ -195,7 +195,9 @@ internal sealed partial class StoryEditorWindow
             GUI.Box(box, GUIContent.none, EditorStyles.helpBox);
             GUI.Label(new Rect(box.x + 7, box.y + 4, box.width - 14, 18), node.id, EditorStyles.boldLabel);
             GUI.Label(new Rect(box.x + 7, box.y + 23, box.width - 14, 18),
-                node.id == document.graph.startNodeId ? $"{node.type}  ·  시작" : node.type, EditorStyles.miniLabel);
+                node.id == document.graph.startNodeId
+                    ? SystemText.Format("editor.graph.startBadge", DisplayOption("editor.nodeType", node.type, StoryFlow.NodeTypes))
+                    : DisplayOption("editor.nodeType", node.type, StoryFlow.NodeTypes), EditorStyles.miniLabel);
         }
 
         GUI.EndScrollView();
@@ -255,69 +257,69 @@ internal sealed partial class StoryEditorWindow
             GUILayout.Width(width));
         nodeScroll = new Vector2(0f, scroll.scrollPosition.y);
         var graph = document.graph;
-        selectedNode = SelectValue("노드", selectedNode, graph.nodes.Select(node => node.id));
+        selectedNode = SelectValue(SystemText.Get("editor.graph.node"), selectedNode, graph.nodes.Select(node => node.id));
         var node = graph.nodes.Find(item => item.id == selectedNode);
         if (node == null)
             return;
 
-        string proposedId = EditorGUILayout.DelayedTextField("노드 ID", node.id);
+        string proposedId = EditorGUILayout.DelayedTextField(SystemText.Get("editor.graph.nodeId"), node.id);
         if (proposedId != node.id)
             TryOperation(() => RenameNode(document, node, proposedId));
 
         var nodeIds = graph.nodes.Select(item => item.id).ToArray();
         EditorGUI.BeginChangeCheck();
-        node.type = SelectValue("유형", node.type, StoryFlow.NodeTypes, false);
+        node.type = SelectValue(SystemText.Get("editor.label.type"), node.type, StoryFlow.NodeTypes, false, display: value => DisplayOption("editor.nodeType", value, StoryFlow.NodeTypes));
         switch (node.type)
         {
             case "Dialogue":
             case "Narration":
             case "Choice":
-                node.characterId = SelectValue("화자", node.characterId, characters?.characters.Select(item => item.id));
-                node.textId = SelectValue("대사 ID", node.textId, table?.texts.Select(item => item.id));
+                node.characterId = SelectValue(SystemText.Get("editor.graph.speaker"), node.characterId, characters?.characters.Select(item => item.id));
+                node.textId = SelectValue(SystemText.Get("editor.label.textId"), node.textId, table?.texts.Select(item => item.id));
                 if (node.type == "Choice")
                     DrawChoices(node, nodeIds);
                 else
-                    node.nextNodeId = SelectValue("다음 노드", node.nextNodeId, nodeIds);
+                    node.nextNodeId = SelectValue(SystemText.Get("editor.graph.nextNode"), node.nextNodeId, nodeIds);
                 break;
             case "Condition":
-                node.conditionType = SelectValue("조건", node.conditionType, StoryFlow.Conditions);
+                node.conditionType = SelectValue(SystemText.Get("editor.graph.condition"), node.conditionType, StoryFlow.Conditions, display: value => DisplayOption("editor.conditionType", value, StoryFlow.Conditions));
                 if (node.conditionType == "ChoiceRecorded" || node.conditionType == "MissionStatus")
-                    node.conditionKey = EditorGUILayout.TextField("기록 ID", node.conditionKey ?? "");
+                    node.conditionKey = EditorGUILayout.TextField(SystemText.Get("editor.graph.recordId"), node.conditionKey ?? "");
                 if (node.conditionType == "MissionStatus")
-                    node.conditionValue = SelectValue("미션 상태", node.conditionValue, StoryFlow.MissionStatuses);
+                    node.conditionValue = SelectValue(SystemText.Get("editor.graph.missionStatus"), node.conditionValue, StoryFlow.MissionStatuses, display: value => DisplayOption("editor.missionStatus", value, StoryFlow.MissionStatuses));
                 if (node.conditionType == "HpAtLeast" || node.conditionType == "ExpAtLeast")
-                    node.conditionAmount = EditorGUILayout.IntField("기준값", node.conditionAmount);
-                node.trueNodeId = SelectValue("참 경로", node.trueNodeId, nodeIds);
-                node.falseNodeId = SelectValue("기본 경로", node.falseNodeId, nodeIds);
+                    node.conditionAmount = EditorGUILayout.IntField(SystemText.Get("editor.graph.threshold"), node.conditionAmount);
+                node.trueNodeId = SelectValue(SystemText.Get("editor.graph.trueBranch"), node.trueNodeId, nodeIds);
+                node.falseNodeId = SelectValue(SystemText.Get("editor.graph.defaultBranch"), node.falseNodeId, nodeIds);
                 break;
             case "Action":
-                node.actionType = SelectValue("액션", node.actionType, StoryFlow.Actions);
+                node.actionType = SelectValue(SystemText.Get("editor.graph.action"), node.actionType, StoryFlow.Actions, display: value => DisplayOption("editor.actionType", value, StoryFlow.Actions));
                 if (node.actionType == "ChangeHp" || node.actionType == "ChangeExp")
-                    node.actionAmount = EditorGUILayout.IntField("변화량", node.actionAmount);
+                    node.actionAmount = EditorGUILayout.IntField(SystemText.Get("editor.graph.amount"), node.actionAmount);
                 if (node.actionType == "SetMissionStatus" || node.actionType == "GameEvent")
-                    node.actionKey = EditorGUILayout.TextField("미션/이벤트 ID", node.actionKey ?? "");
+                    node.actionKey = EditorGUILayout.TextField(SystemText.Get("editor.graph.missionEventId"), node.actionKey ?? "");
                 if (node.actionType == "SetMissionStatus")
-                    node.actionValue = SelectValue("미션 상태", node.actionValue, StoryFlow.MissionStatuses);
-                node.nextNodeId = SelectValue("다음 노드", node.nextNodeId, nodeIds);
+                    node.actionValue = SelectValue(SystemText.Get("editor.graph.missionStatus"), node.actionValue, StoryFlow.MissionStatuses, display: value => DisplayOption("editor.missionStatus", value, StoryFlow.MissionStatuses));
+                node.nextNodeId = SelectValue(SystemText.Get("editor.graph.nextNode"), node.nextNodeId, nodeIds);
                 break;
             case "Jump":
-                node.targetGraph = SelectValue("이동할 그래프", node.targetGraph, graphs.Select(item => item.Id));
+                node.targetGraph = SelectValue(SystemText.Get("editor.graph.jumpGraph"), node.targetGraph, graphs.Select(item => item.Id));
                 var destination = string.IsNullOrEmpty(node.targetGraph) ? document : graphs.Find(item => item.Id == node.targetGraph);
-                node.nextNodeId = SelectValue("이동할 노드", node.nextNodeId, destination?.graph.nodes.Select(item => item.id));
+                node.nextNodeId = SelectValue(SystemText.Get("editor.graph.jumpNode"), node.nextNodeId, destination?.graph.nodes.Select(item => item.id));
                 break;
             case "End":
-                node.endMode = SelectValue("종료 방식", StoryFlow.EndMode(node), StoryFlow.EndModes, false);
+                node.endMode = SelectValue(SystemText.Get("editor.graph.endMode"), StoryFlow.EndMode(node), StoryFlow.EndModes, false, display: value => DisplayOption("editor.endMode", value, StoryFlow.EndModes));
                 if (node.endMode == "Pause")
-                    node.nextNodeId = SelectValue("재개 노드", node.nextNodeId, nodeIds);
+                    node.nextNodeId = SelectValue(SystemText.Get("editor.graph.resumeNode"), node.nextNodeId, nodeIds);
                 break;
         }
         if (EditorGUI.EndChangeCheck())
             MarkGraphDirty(document);
 
-        if (GUILayout.Button("이 노드부터 미리보기"))
+        if (GUILayout.Button(SystemText.Get("editor.graph.previewFromNode")))
             StartPreviewFrom(document.Id, node.id);
 
-        if (GUILayout.Button("노드 삭제"))
+        if (GUILayout.Button(SystemText.Get("editor.graph.deleteNode")))
             TryOperation(() => DeleteNode(document, node));
     }
 
@@ -330,10 +332,10 @@ internal sealed partial class StoryEditorWindow
             {
                 var choice = node.choices[i];
                 using var box = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
-                choice.id = EditorGUILayout.DelayedTextField("선택 기록 ID", choice.id ?? "");
-                choice.textId = SelectValue("선택지 대사 ID", choice.textId, table?.texts.Select(item => item.id));
-                choice.nextNodeId = SelectValue("분기 노드", choice.nextNodeId, nodeIds);
-                if (GUILayout.Button("선택지 삭제"))
+                choice.id = EditorGUILayout.DelayedTextField(SystemText.Get("editor.graph.choiceRecordId"), choice.id ?? "");
+                choice.textId = SelectValue(SystemText.Get("editor.graph.choiceTextId"), choice.textId, table?.texts.Select(item => item.id));
+                choice.nextNodeId = SelectValue(SystemText.Get("editor.graph.choiceDestination"), choice.nextNodeId, nodeIds);
+                if (GUILayout.Button(SystemText.Get("editor.graph.deleteChoice")))
                     delete = i;
             }
         }
@@ -343,7 +345,7 @@ internal sealed partial class StoryEditorWindow
             node.choices.RemoveAt(delete);
             GUI.changed = true;
         }
-        if (GUILayout.Button("선택지 추가"))
+        if (GUILayout.Button(SystemText.Get("editor.graph.addChoice")))
         {
             node.choices ??= new List<StoryDialogueChoice>();
             node.choices.Add(new StoryDialogueChoice { id = Guid.NewGuid().ToString("N") });
@@ -354,7 +356,7 @@ internal sealed partial class StoryEditorWindow
     private void RenameNode(StoryGraphDocument document, StoryDialogueNode node, string id)
     {
         if (string.IsNullOrWhiteSpace(id) || id != id.Trim() || document.graph.nodes.Any(item => item.id == id))
-            throw new InvalidDataException("비어 있거나 이미 사용 중인 노드 ID입니다.");
+            throw new InvalidDataException(SystemText.Get("editor.graph.invalidNodeId"));
 
         string old = node.id;
         foreach (var candidate in graphs)
@@ -406,9 +408,9 @@ internal sealed partial class StoryEditorWindow
     {
         if (node.id == document.graph.startNodeId || graphs.Any(graph => graph.graph.nodes.Any(candidate =>
                 candidate != node && StoryFlow.Targets(graph.Id, candidate).Contains((document.Id, node.id)))))
-            throw new InvalidDataException("시작 노드 또는 다른 노드가 연결된 노드는 연결을 해제한 뒤 삭제하세요.");
+            throw new InvalidDataException(SystemText.Get("editor.graph.referencedNode"));
 
-        if (!EditorUtility.DisplayDialog("노드 삭제", $"'{node.id}' 노드를 삭제할까요?", "삭제", "취소"))
+        if (!EditorUtility.DisplayDialog(SystemText.Get("editor.graph.deleteNode"), SystemText.Format("editor.graph.confirmDeleteNode", node.id), SystemText.Get("editor.common.delete"), SystemText.Get("editor.common.cancel")))
             return;
 
         document.graph.nodes.Remove(node);
@@ -425,7 +427,11 @@ internal sealed partial class StoryEditorWindow
         TryOperation(RefreshReferences);
     }
 
-    private static string SelectValue(string label, string current, IEnumerable<string> values, bool allowEmpty = true)
+    private static string DisplayOption(string prefix, string value, IEnumerable<string> known) =>
+        known.Contains(value) ? SystemText.Get($"{prefix}.{value}") : value;
+
+    private static string SelectValue(string label, string current, IEnumerable<string> values,
+        bool allowEmpty = true, Func<string, string> display = null)
     {
         var choices = (values ?? Enumerable.Empty<string>()).Where(value => !string.IsNullOrEmpty(value)).Distinct().ToList();
         if (allowEmpty || string.IsNullOrEmpty(current))
@@ -433,7 +439,7 @@ internal sealed partial class StoryEditorWindow
         if (!string.IsNullOrEmpty(current) && !choices.Contains(current))
             choices.Insert(0, current);
 
-        string[] labels = choices.Select(value => value.Length == 0 ? "—" : value).ToArray();
+        string[] labels = choices.Select(value => value.Length == 0 ? SystemText.Get("editor.common.empty") : display?.Invoke(value) ?? value).ToArray();
         int index = Mathf.Max(0, choices.IndexOf(current ?? ""));
         int selectedIndex = EditorGUILayout.Popup(label, index, labels);
         return selectedIndex == index ? current : choices[selectedIndex];

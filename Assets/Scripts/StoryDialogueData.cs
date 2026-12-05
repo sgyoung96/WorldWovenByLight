@@ -47,6 +47,37 @@ public sealed class StoryDialogueGraph
     public string startNodeId;
     public List<StoryDialogueNode> nodes;
 
+    public static bool TryReadLines(TextAsset textsAsset, string[] ids, out string[] lines)
+    {
+        lines = Array.Empty<string>();
+        if (textsAsset == null || ids == null || ids.Length == 0)
+            return false;
+
+        try
+        {
+            var table = JsonUtility.FromJson<DialogueTextTable>(textsAsset.text);
+            if (table?.texts == null)
+                return false;
+
+            var resolved = new string[ids.Length];
+            for (int index = 0; index < ids.Length; index++)
+            {
+                string id = ids[index];
+                var entry = table.texts.Find(item => item?.id == id);
+                if (string.IsNullOrWhiteSpace(entry?.text))
+                    return false;
+                resolved[index] = entry.text;
+            }
+
+            lines = resolved;
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
     public static bool TryReadIntro(TextAsset textsAsset, TextAsset graphAsset, out string[] lines)
     {
         lines = Array.Empty<string>();

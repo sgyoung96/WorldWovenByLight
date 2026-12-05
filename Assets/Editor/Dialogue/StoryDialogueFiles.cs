@@ -31,7 +31,7 @@ internal sealed class StoryDialogueFiles
         {
             string id = ReadString(character, "id");
             if (string.IsNullOrWhiteSpace(id) || !result.CharacterNames.TryAdd(id, ReadString(character, "name")))
-                throw new InvalidDataException($"Characters.json: invalid or duplicate character ID '{id}'.");
+                throw new InvalidDataException(SystemText.Format("editor.files.invalidCharacterId", id));
         }
 
         string graphPath = Path.Combine(storyPath, "DialogueGraphs");
@@ -44,7 +44,7 @@ internal sealed class StoryDialogueFiles
             }
             catch (Exception error) when (error is JsonException || error is InvalidDataException)
             {
-                throw new InvalidDataException($"{file}: {error.Message}", error);
+                throw new InvalidDataException(SystemText.Format("editor.files.fileError", file, error.Message), error);
             }
         }
 
@@ -91,7 +91,7 @@ internal sealed class StoryDialogueFiles
                 }
                 catch (Exception error) when (error is JsonException || error is InvalidDataException)
                 {
-                    throw new InvalidDataException($"{assetPath}: {error.Message}", error);
+                    throw new InvalidDataException(SystemText.Format("editor.files.fileError", assetPath, error.Message), error);
                 }
             }).ToList();
     }
@@ -107,7 +107,7 @@ internal sealed class StoryDialogueFiles
         var found = Directory.GetFiles(Path.Combine(projectRoot, GraphsAssetPath), "*.json", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(projectRoot, path).Replace(Path.DirectorySeparatorChar, '/'));
         if (found.Any(path => !known.Contains(path)))
-            throw new InvalidDataException("다른 곳에서 추가된 그래프가 있습니다. JSON을 다시 불러오세요.");
+            throw new InvalidDataException(SystemText.Get("editor.files.graphsAdded"));
     }
 
     private void Verify(string assetPath, string expected)
@@ -115,7 +115,7 @@ internal sealed class StoryDialogueFiles
         string path = Path.Combine(projectRoot, assetPath);
         string actual = File.Exists(path) ? File.ReadAllText(path) : null;
         if (actual != (string.IsNullOrEmpty(expected) ? null : expected))
-            throw new InvalidDataException($"{assetPath}이 외부에서 변경되었습니다. 다시 불러온 뒤 저장하세요.");
+            throw new InvalidDataException(SystemText.Format("editor.files.externallyChanged", assetPath));
     }
 
     internal void SaveStory(DialogueTextTable texts, ref string textSource, bool textsDirty,
@@ -165,7 +165,7 @@ internal sealed class StoryDialogueFiles
             }
 
             if (failed.Count > 0)
-                throw new InvalidDataException($"{error.Message} 자동 복구 실패: {string.Join(", ", failed)}", error);
+                throw new InvalidDataException(SystemText.Format("editor.files.rollbackFailed", error.Message, string.Join(", ", failed)), error);
             throw;
         }
 
@@ -239,7 +239,7 @@ internal sealed class StoryDialogueFiles
             }
 
             if (!File.Exists(destination) || File.ReadAllText(destination) != expectedSource)
-                throw new InvalidDataException($"{assetPath}이 외부에서 변경되었습니다. 다시 불러온 뒤 저장하세요.");
+                throw new InvalidDataException(SystemText.Format("editor.files.externallyChanged", assetPath));
 
             Directory.CreateDirectory(backupDirectory);
             backupPath = Path.Combine(backupDirectory,
@@ -263,20 +263,20 @@ internal sealed class StoryDialogueFiles
         {
             var entry = table.texts[i];
             if (string.IsNullOrWhiteSpace(entry.id) || entry.id != entry.id.Trim())
-                errors.Add($"행 {i + 1}: 대사 ID가 비어 있거나 앞뒤 공백이 있습니다.");
+                errors.Add(SystemText.Format("editor.files.invalidTextId", i + 1));
             else if (!ids.Add(entry.id))
-                errors.Add($"중복 대사 ID: {entry.id}");
+                errors.Add(SystemText.Format("editor.files.duplicateTextId", entry.id));
 
             if (string.IsNullOrWhiteSpace(entry.text))
-                errors.Add($"행 {i + 1} ({entry.id}): 대사 내용이 비어 있습니다.");
+                errors.Add(SystemText.Format("editor.files.blankText", i + 1, entry.id));
         }
 
         foreach (var reference in references.Items)
         {
             if (!ids.Contains(reference.TextId))
-                errors.Add($"대사 참조 누락: {reference.TextId} ({reference.Location})");
+                errors.Add(SystemText.Format("editor.files.missingText", reference.TextId, reference.Location));
             if (reference.CharacterId.Length > 0 && !references.CharacterNames.ContainsKey(reference.CharacterId))
-                errors.Add($"캐릭터 참조 누락: {reference.CharacterId} ({reference.Location})");
+                errors.Add(SystemText.Format("editor.files.missingCharacter", reference.CharacterId, reference.Location));
         }
 
         if (errors.Count > 0)
@@ -287,13 +287,13 @@ internal sealed class StoryDialogueFiles
     {
         var root = ReadObject(source);
         if (root.Count != 1)
-            throw new InvalidDataException("DialogueTexts.json은 texts 배열 하나를 포함해야 합니다.");
+            throw new InvalidDataException(SystemText.Get("editor.files.textRoot"));
 
         var table = new DialogueTextTable();
         foreach (var entry in ReadObjects(root, "texts"))
         {
             if (entry.Count != 2)
-                throw new InvalidDataException("대사 항목에는 id와 text만 사용할 수 있습니다.");
+                throw new InvalidDataException(SystemText.Get("editor.files.textEntry"));
             table.texts.Add(new DialogueTextEntry { id = ReadString(entry, "id"), text = ReadString(entry, "text") });
         }
 
@@ -334,19 +334,19 @@ internal sealed class StoryDialogueFiles
         using var reader = new JsonTextReader(new StringReader(source)) { DateParseHandling = DateParseHandling.None };
         var result = JObject.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
         if (reader.Read())
-            throw new InvalidDataException("JSON 객체 뒤에 추가 내용이 있습니다.");
+            throw new InvalidDataException(SystemText.Get("editor.files.trailingJson"));
         return result;
     }
 
     private static IEnumerable<JObject> ReadObjects(JObject parent, string name)
     {
         if (!(parent[name] is JArray array))
-            throw new InvalidDataException($"'{name}' 배열이 필요합니다.");
+            throw new InvalidDataException(SystemText.Format("editor.files.expectedArray", name));
 
         foreach (var item in array)
         {
             if (!(item is JObject element))
-                throw new InvalidDataException($"'{name}' 배열의 항목은 JSON 객체여야 합니다.");
+                throw new InvalidDataException(SystemText.Format("editor.files.expectedObject", name));
             yield return element;
         }
     }
@@ -358,7 +358,7 @@ internal sealed class StoryDialogueFiles
     {
         var value = parent[name];
         if (value?.Type != JTokenType.String)
-            throw new InvalidDataException($"'{name}' 문자열이 필요합니다.");
+            throw new InvalidDataException(SystemText.Format("editor.files.expectedString", name));
         return (string)value;
     }
 }

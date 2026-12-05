@@ -51,7 +51,7 @@ public sealed class PrologueSequence : MonoBehaviour
 
         safeContent = CreateRect("Safe area", transform, Vector2.zero, Vector2.one);
         var title = CreateText("Title", safeContent, new Vector2(0.08f, 0.38f), new Vector2(0.92f, 0.46f), 30);
-        title.text = "에르나비엘의 예언";
+        title.text = SystemText.Get("game.prologue.title");
         title.color = new Color(1f, 0.86f, 0.59f);
 
         viewport = CreateRect("Scroll viewport", safeContent, new Vector2(0.10f, 0.08f), new Vector2(0.90f, 0.37f));

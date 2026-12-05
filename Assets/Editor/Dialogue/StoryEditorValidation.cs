@@ -10,19 +10,19 @@ internal sealed partial class StoryEditorWindow
     {
         using (new EditorGUI.DisabledScope(table == null || characters == null || graphs == null))
         {
-            if (GUILayout.Button("전체 스토리 검사"))
+            if (GUILayout.Button(SystemText.Get("editor.validation.run")))
                 TryOperation(RunFullValidation);
         }
 
         if (validation == null)
         {
-            EditorGUILayout.HelpBox("현재 편집 중인 대사, 캐릭터, 그래프를 검사합니다.", MessageType.Info);
+            EditorGUILayout.HelpBox(SystemText.Get("editor.validation.scope"), MessageType.Info);
             return;
         }
 
         using var scroll = new EditorGUILayout.ScrollViewScope(validationScroll);
         validationScroll = scroll.scrollPosition;
-        EditorGUILayout.LabelField($"오류 {validation.Errors.Count}개 · 경고 {validation.Warnings.Count}개",
+        EditorGUILayout.LabelField(SystemText.Format("editor.validation.totals", validation.Errors.Count, validation.Warnings.Count),
             EditorStyles.boldLabel);
         foreach (string error in validation.Errors)
             EditorGUILayout.HelpBox(error, MessageType.Error);

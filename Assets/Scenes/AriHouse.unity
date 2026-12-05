@@ -2362,8 +2362,8 @@ PrefabInstance:
       value: Prism (Left Desk)
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
-      propertyPath: proximityText
-      value: 아리의 수첩
+      propertyPath: proximityTextKey
+      value: game.prism.notebook
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2396,8 +2396,8 @@ PrefabInstance:
       value: Prism (Dining Table)
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
-      propertyPath: proximityText
-      value: 하나뿐인 식기
+      propertyPath: proximityTextKey
+      value: game.prism.tableware
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2430,8 +2430,8 @@ PrefabInstance:
       value: Prism (Family Photo)
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
-      propertyPath: proximityText
-      value: 가족사진
+      propertyPath: proximityTextKey
+      value: game.prism.familyPhoto
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2464,8 +2464,8 @@ PrefabInstance:
       value: Prism (Right Desk)
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
-      propertyPath: proximityText
-      value: 엄마의 일기장
+      propertyPath: proximityTextKey
+      value: game.prism.mothersDiary
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x

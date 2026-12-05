@@ -10,10 +10,12 @@ public sealed class ChapterIntro : MonoBehaviour
     [SerializeField] private Texture2D illustration;
     [SerializeField] private Texture2D character;
     [SerializeField] private Font font;
-    [SerializeField] private string chapterTitle;
+    [SerializeField] private string chapterTitleKey;
+    [SerializeField, HideInInspector] private string chapterTitle;
     [SerializeField] private TextAsset dialogueTexts;
     [SerializeField] private TextAsset dialogueGraph;
-    [SerializeField, TextArea] private string[] lines;
+    [SerializeField] private string[] fallbackLineIds;
+    [SerializeField, HideInInspector] private string[] lines;
     [SerializeField] private string nextScene;
 
     private GameObject titleScreen;
@@ -47,7 +49,7 @@ public sealed class ChapterIntro : MonoBehaviour
         var titleButton = CreateButton(titleOverlay, new Color(0.025f, 0.035f, 0.065f, 0.38f));
         titleButton.onClick.AddListener(ShowDialogue);
         var title = CreateText("Title", titleOverlay, new Vector2(0.06f, 0.35f), new Vector2(0.94f, 0.65f), 48);
-        title.text = chapterTitle;
+        title.text = string.IsNullOrEmpty(chapterTitleKey) ? chapterTitle : SystemText.Get(chapterTitleKey);
         title.fontStyle = FontStyle.Bold;
         var titleShadow = title.gameObject.AddComponent<Shadow>();
         titleShadow.effectColor = new Color(0.02f, 0.025f, 0.05f, 0.85f);
@@ -90,8 +92,9 @@ public sealed class ChapterIntro : MonoBehaviour
         if (!StoryDialogueGraph.TryReadIntro(dialogueTexts, dialogueGraph, out activeLines))
         {
             if (dialogueTexts != null || dialogueGraph != null)
-                Debug.LogWarning("Could not load the chapter intro from story JSON. Using scene dialogue.", this);
-            activeLines = lines;
+                Debug.LogWarning(SystemText.Get("game.dialogue.fallbackWarning"), this);
+            if (!StoryDialogueGraph.TryReadLines(dialogueTexts, fallbackLineIds, out activeLines))
+                activeLines = lines;
         }
 
         titleScreen.SetActive(false);

@@ -85,7 +85,7 @@ public sealed class AriTouchControls : MonoBehaviour
         backing.raycastTarget = false;
         inspectionTitle = CreateLabel("Title", panelRect, panelRect.sizeDelta, 30);
         inspectionPanel.SetActive(false);
-        actionLabel.text = "살펴보기";
+        actionLabel.text = SystemText.Get("game.action.inspect");
         SetActionAvailable(false);
     }
 
@@ -132,7 +132,7 @@ public sealed class AriTouchControls : MonoBehaviour
         proximityDisplay.SuppressHint = prism;
         inspectionPanel.SetActive(prism);
         inspectionTitle.text = prism ? prism.ProximityText : string.Empty;
-        actionLabel.text = prism ? "닫기" : "살펴보기";
+        actionLabel.text = prism ? SystemText.Get("game.action.close") : SystemText.Get("game.action.inspect");
     }
 
     private void OnApplicationFocus(bool hasFocus)
