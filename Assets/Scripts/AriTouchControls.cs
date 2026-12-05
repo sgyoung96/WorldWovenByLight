@@ -49,15 +49,10 @@ public sealed class AriTouchControls : MonoBehaviour
         safeArea = CreateRect("Safe Area", uiRoot.transform, Vector2.zero, Vector2.zero, Vector2.zero);
 
         var stick = CreateDiscImage("Joystick", safeArea, Vector2.zero, 112f,
-            new Vector2(86f, 86f), new Color(1f, 1f, 1f, 0.72f));
+            new Vector2(86f, 86f), Gold);
         stick.raycastTarget = true;
-        CreateDiscImage("Joystick Surface", stick.transform, Vector2.one * 0.5f, 108f,
-            Vector2.zero, new Color(0.48f, 0.49f, 0.53f, 0.43f));
-        var thumb = CreateDiscImage("Thumb", stick.transform, Vector2.one * 0.5f, 40f,
-            Vector2.zero, Color.white);
-        var thumbOutline = thumb.gameObject.AddComponent<Outline>();
-        thumbOutline.effectColor = new Color(0.16f, 0.17f, 0.20f, 0.35f);
-        thumbOutline.effectDistance = new Vector2(1f, -1f);
+        CreateDiscImage("Joystick Surface", stick.transform, Vector2.one * 0.5f, 108f, Vector2.zero, Ink);
+        var thumb = CreateDiscImage("Thumb", stick.transform, Vector2.one * 0.5f, 40f, Vector2.zero, Parchment);
         joystick = stick.gameObject.AddComponent<AriJoystick>();
         joystick.Initialize(thumb.rectTransform, 34f);
 
