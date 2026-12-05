@@ -19,6 +19,9 @@ public sealed class RoomCameraFollow : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (!target || !map)
+            return;
+
         Bounds spriteBounds = map.bounds;
         Vector2 visibleSize = Vector2.Scale(spriteBounds.size, mapContent.size);
         Vector2 visibleCenter = (Vector2)spriteBounds.min +
