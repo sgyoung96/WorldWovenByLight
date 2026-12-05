@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+[Serializable]
+public sealed class DialogueTextTable
+{
+    public List<DialogueTextEntry> texts = new List<DialogueTextEntry>();
+}
+
+[Serializable]
+public sealed class DialogueTextEntry
+{
+    public string id;
+    public string text;
+}
+
+[Serializable]
+public sealed class StoryCharacterTable
+{
+    public List<StoryCharacter> characters = new List<StoryCharacter>();
+}
+
+[Serializable]
+public sealed class StoryCharacter
+{
+    public string id;
+    public string name;
+    public string defaultPosition;
+    public string portraitGuid;
+    public string bodyGuid;
+    public string spiritGuid;
+    public List<StoryPortrait> expressions;
+}
+
+[Serializable]
+public sealed class StoryPortrait
+{
+    public string id;
+    public string imageGuid;
+}
+
+[Serializable]
+public sealed class StoryDialogueGraph
+{
+    public string chapterId;
+    public string startNodeId;
+    public List<StoryDialogueNode> nodes;
+
+    public static bool TryReadIntro(TextAsset textsAsset, TextAsset graphAsset, out string[] lines)
+    {
+        lines = Array.Empty<string>();
+        if (textsAsset == null || graphAsset == null)
+            return false;
+
+        try
+        {
+            var table = JsonUtility.FromJson<DialogueTextTable>(textsAsset.text);
+            var graph = JsonUtility.FromJson<StoryDialogueGraph>(graphAsset.text);
+            if (table?.texts == null || graph?.nodes == null)
+                return false;
+
+            var result = new List<string>();
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            string nodeId = graph.startNodeId;
+            while (!string.IsNullOrEmpty(nodeId) && visited.Add(nodeId))
+            {
+                var node = graph.nodes.Find(item => item?.id == nodeId);
+                if (node?.type == "End" && result.Count > 0)
+                {
+                    lines = result.ToArray();
+                    return true;
+                }
+
+                if (node?.type != "Dialogue" && node?.type != "Narration")
+                    return false;
+
+                var entry = table.texts.Find(item => item?.id == node.textId);
+                if (string.IsNullOrWhiteSpace(entry?.text))
+                    return false;
+
+                result.Add(entry.text);
+                nodeId = node.nextNodeId;
+            }
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+
+        return false;
+    }
+}
+
+[Serializable]
+public sealed class StoryDialogueNode
+{
+    public string id;
+    public string type;
+    public string characterId;
+    public string textId;
+    public string nextNodeId;
+    public List<StoryDialogueChoice> choices;
+    public string conditionType;
+    public string conditionKey;
+    public string conditionValue;
+    public int conditionAmount;
+    public string trueNodeId;
+    public string falseNodeId;
+    public string actionType;
+    public string actionKey;
+    public string actionValue;
+    public int actionAmount;
+    public string targetGraph;
+    public string endMode;
+}
+
+[Serializable]
+public sealed class StoryDialogueChoice
+{
+    public string id;
+    public string textId;
+    public string nextNodeId;
+}
+
+
+[Serializable]
+public sealed class PlayerSaveData
+{
+    public List<string> choices = new List<string>();
+    public List<StoryProgressValue> missions = new List<StoryProgressValue>();
+    public int hp = 100;
+    public int exp;
+    public string graphId;
+    public string nodeId;
+    public string outcome;
+}
+
+[Serializable]
+public sealed class StoryProgressValue
+{
+    public string id;
+    public string value;
+}

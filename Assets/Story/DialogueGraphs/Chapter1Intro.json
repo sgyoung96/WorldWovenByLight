@@ -1,0 +1,24 @@
+{
+  "chapterId": "chapter1",
+  "startNodeId": "intro_01",
+  "nodes": [
+    {
+      "id": "intro_01",
+      "type": "Dialogue",
+      "characterId": "ari",
+      "textId": "chapter1.ari.intro.01",
+      "nextNodeId": "intro_02"
+    },
+    {
+      "id": "intro_02",
+      "type": "Dialogue",
+      "characterId": "ari",
+      "textId": "chapter1.ari.intro.02",
+      "nextNodeId": "intro_end"
+    },
+    {
+      "id": "intro_end",
+      "type": "End"
+    }
+  ]
+}

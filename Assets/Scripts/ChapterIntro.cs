@@ -11,6 +11,8 @@ public sealed class ChapterIntro : MonoBehaviour
     [SerializeField] private Texture2D character;
     [SerializeField] private Font font;
     [SerializeField] private string chapterTitle;
+    [SerializeField] private TextAsset dialogueTexts;
+    [SerializeField] private TextAsset dialogueGraph;
     [SerializeField, TextArea] private string[] lines;
     [SerializeField] private string nextScene;
 
@@ -21,6 +23,7 @@ public sealed class ChapterIntro : MonoBehaviour
     private RectTransform safeContent;
     private Rect lastSafeArea;
     private Vector2Int lastScreenSize;
+    private string[] activeLines;
     private int lineIndex;
 
     private void Awake()
@@ -84,17 +87,31 @@ public sealed class ChapterIntro : MonoBehaviour
 
     private void ShowDialogue()
     {
+        if (!StoryDialogueGraph.TryReadIntro(dialogueTexts, dialogueGraph, out activeLines))
+        {
+            if (dialogueTexts != null || dialogueGraph != null)
+                Debug.LogWarning("Could not load the chapter intro from story JSON. Using scene dialogue.", this);
+            activeLines = lines;
+        }
+
         titleScreen.SetActive(false);
-        dialogue.text = lines[0];
+        if (activeLines == null || activeLines.Length == 0)
+        {
+            SceneManager.LoadSceneAsync(nextScene);
+            return;
+        }
+
+        lineIndex = 0;
+        dialogue.text = activeLines[lineIndex];
         dialogueScreen.SetActive(true);
     }
 
     private void AdvanceDialogue()
     {
         lineIndex++;
-        if (lineIndex < lines.Length)
+        if (lineIndex < activeLines.Length)
         {
-            dialogue.text = lines[lineIndex];
+            dialogue.text = activeLines[lineIndex];
             return;
         }
 
