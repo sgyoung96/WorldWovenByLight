@@ -2363,7 +2363,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: proximityTextKey
-      value: game.prism.notebook
+      value: game.prism.arisDiary
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.data[0]
+      value: game.prism.arisDiary.line1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.data[1]
+      value: game.prism.arisDiary.line2
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2399,6 +2411,14 @@ PrefabInstance:
       propertyPath: proximityTextKey
       value: game.prism.tableware
       objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.data[0]
+      value: game.prism.tableware.line1
+      objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.743125
@@ -2433,6 +2453,14 @@ PrefabInstance:
       propertyPath: proximityTextKey
       value: game.prism.familyPhoto
       objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.data[0]
+      value: game.prism.familyPhoto.line1
+      objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.016328
@@ -2465,7 +2493,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: proximityTextKey
-      value: game.prism.mothersDiary
+      value: game.prism.mothersNotebook
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.data[0]
+      value: game.prism.mothersNotebook.line1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.data[1]
+      value: game.prism.mothersNotebook.line2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7105162966014001004, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
+      propertyPath: inspectionTextKeys.Array.data[2]
+      value: game.prism.mothersNotebook.line3
       objectReference: {fileID: 0}
     - target: {fileID: 7105162966014001001, guid: b6ad5ffb3f3c46de9cb56cf4bd8037f3, type: 3}
       propertyPath: m_LocalPosition.x

@@ -4,7 +4,18 @@ using UnityEngine;
 public sealed class PrismProximity : MonoBehaviour
 {
     [SerializeField] private string proximityTextKey;
+    [SerializeField] private string[] inspectionTextKeys;
     [SerializeField, HideInInspector] private string proximityText;
+
+    public int InspectionPageCount => Mathf.Max(1, inspectionTextKeys?.Length ?? 0);
+
+    public string GetInspectionText(int page)
+    {
+        if (inspectionTextKeys == null || inspectionTextKeys.Length == 0)
+            return ProximityText;
+
+        return SystemText.Get(inspectionTextKeys[page]);
+    }
 
     public string ProximityText =>
         string.IsNullOrEmpty(proximityTextKey) ? proximityText : SystemText.Get(proximityTextKey);

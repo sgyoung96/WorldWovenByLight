@@ -21,8 +21,10 @@ public sealed class AriTouchControls : MonoBehaviour
     private Button actionButton;
     private Image actionRing;
     private Text actionLabel;
+    private GameObject inspectionTapArea;
     private GameObject inspectionPanel;
-    private Text inspectionTitle;
+    private Text inspectionText;
+    private int inspectionPage;
     private PrismProximity inspectedPrism;
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
@@ -56,6 +58,18 @@ public sealed class AriTouchControls : MonoBehaviour
         joystick = stick.gameObject.AddComponent<AriJoystick>();
         joystick.Initialize(thumb.rectTransform, 34f);
 
+        // The tap area sits above the joystick and beneath the action button.
+        var tapRect = CreateRect("Inspection Tap Area", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
+        tapRect.anchorMax = Vector2.one;
+        inspectionTapArea = tapRect.gameObject;
+        var tapImage = inspectionTapArea.AddComponent<Image>();
+        tapImage.color = new Color(0f, 0f, 0f, 0.18f);
+        var tapButton = inspectionTapArea.AddComponent<Button>();
+        tapButton.transition = Selectable.Transition.None;
+        tapButton.navigation = new Navigation { mode = Navigation.Mode.None };
+        tapButton.onClick.AddListener(AdvanceInspection);
+        inspectionTapArea.SetActive(false);
+
         actionRing = CreateDiscImage("Action Outline", safeArea, Vector2.right, 104f,
             new Vector2(-82f, 82f), Gold);
         var actionFace = CreateDiscImage("Inspect", actionRing.transform, Vector2.one * 0.5f,
@@ -74,16 +88,25 @@ public sealed class AriTouchControls : MonoBehaviour
             colorMultiplier = 1f,
             fadeDuration = 0.10f
         };
-        actionButton.onClick.AddListener(ToggleInspection);
+        actionButton.onClick.AddListener(PerformInspectionAction);
         actionLabel = CreateLabel("Action Label", actionFace.transform, new Vector2(96f, 96f), 18);
 
         var panelRect = CreateRect("Inspection", safeArea, Vector2.one * 0.5f,
-            new Vector2(360f, 94f), new Vector2(0f, 64f));
+            new Vector2(0f, 136f), new Vector2(0f, 64f));
+        panelRect.anchorMin = new Vector2(0.10f, 0.5f);
+        panelRect.anchorMax = new Vector2(0.90f, 0.5f);
         inspectionPanel = panelRect.gameObject;
         var backing = inspectionPanel.AddComponent<Image>();
         backing.color = Ink;
         backing.raycastTarget = false;
-        inspectionTitle = CreateLabel("Title", panelRect, panelRect.sizeDelta, 30);
+        inspectionText = CreateLabel("Body", panelRect, Vector2.zero, 30);
+        inspectionText.rectTransform.anchorMin = Vector2.zero;
+        inspectionText.rectTransform.anchorMax = Vector2.one;
+        inspectionText.rectTransform.offsetMin = new Vector2(18f, 12f);
+        inspectionText.rectTransform.offsetMax = new Vector2(-18f, -12f);
+        inspectionText.resizeTextForBestFit = true;
+        inspectionText.resizeTextMinSize = 16;
+        inspectionText.resizeTextMaxSize = 30;
         inspectionPanel.SetActive(false);
         actionLabel.text = SystemText.Get("game.action.inspect");
         SetActionAvailable(false);
@@ -121,18 +144,45 @@ public sealed class AriTouchControls : MonoBehaviour
         actionRing.color = available ? Gold : new Color(0.73f, 0.66f, 0.56f, 0.64f);
     }
 
-    private void ToggleInspection()
+    private void PerformInspectionAction()
     {
-        ShowInspection(inspectedPrism ? null : proximityDisplay.FindClosest());
+        if (inspectedPrism)
+            AdvanceInspection();
+        else
+            ShowInspection(proximityDisplay.FindClosest());
+    }
+
+    private void AdvanceInspection()
+    {
+        if (!proximityDisplay.CanInspect(inspectedPrism) || inspectionPage + 1 >= inspectedPrism.InspectionPageCount)
+        {
+            ShowInspection(null);
+            return;
+        }
+
+        inspectionPage++;
+        RefreshInspectionPage();
     }
 
     private void ShowInspection(PrismProximity prism)
     {
         inspectedPrism = prism;
+        inspectionPage = 0;
         proximityDisplay.SuppressHint = prism;
+        inspectionTapArea.SetActive(prism);
         inspectionPanel.SetActive(prism);
-        inspectionTitle.text = prism ? prism.ProximityText : string.Empty;
-        actionLabel.text = prism ? SystemText.Get("game.action.close") : SystemText.Get("game.action.inspect");
+        if (prism)
+            joystick.Release();
+
+        RefreshInspectionPage();
+    }
+
+    private void RefreshInspectionPage()
+    {
+        inspectionText.text = inspectedPrism ? inspectedPrism.GetInspectionText(inspectionPage) : string.Empty;
+        bool hasNextPage = inspectedPrism && inspectionPage + 1 < inspectedPrism.InspectionPageCount;
+        string actionKey = !inspectedPrism ? "game.action.inspect" : hasNextPage ? "game.action.next" : "game.action.close";
+        actionLabel.text = SystemText.Get(actionKey);
     }
 
     private void OnApplicationFocus(bool hasFocus)

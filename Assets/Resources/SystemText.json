@@ -829,6 +829,10 @@
       "text": "살펴보기"
     },
     {
+      "id": "game.action.next",
+      "text": "다음"
+    },
+    {
       "id": "game.chapter1.title",
       "text": "Chapter 1. 가디언의 일상"
     },
@@ -837,20 +841,48 @@
       "text": "Could not load the chapter intro graph. Using fallback dialogue IDs."
     },
     {
+      "id": "game.prism.arisDiary",
+      "text": "아리의 일기장"
+    },
+    {
+      "id": "game.prism.arisDiary.line1",
+      "text": "우리 가족을 빼앗아 간 사탄을 반드시 박멸한다."
+    },
+    {
+      "id": "game.prism.arisDiary.line2",
+      "text": "아셀루엔과 함께 가디언으로서 신에덴을 지켜낼 것이다."
+    },
+    {
       "id": "game.prism.familyPhoto",
       "text": "가족사진"
     },
     {
-      "id": "game.prism.mothersDiary",
-      "text": "엄마의 일기장"
+      "id": "game.prism.familyPhoto.line1",
+      "text": "가족사진에 세 식구가 있으나, 이 집에 아리만 살고 있는 이유가 뭘까?"
     },
     {
-      "id": "game.prism.notebook",
-      "text": "아리의 수첩"
+      "id": "game.prism.mothersNotebook",
+      "text": "엄마의 낡은 수첩"
+    },
+    {
+      "id": "game.prism.mothersNotebook.line1",
+      "text": "언제까지 신에덴은 사탄의 공격을 받아야 하는가?"
+    },
+    {
+      "id": "game.prism.mothersNotebook.line2",
+      "text": "정말로 아셀루엔이 신에덴을 고통에서 구원하러 올까?"
+    },
+    {
+      "id": "game.prism.mothersNotebook.line3",
+      "text": "우리 소중한 아리만큼은 예쁘게 지켜내고 싶다"
     },
     {
       "id": "game.prism.tableware",
-      "text": "하나뿐인 식기"
+      "text": "하나 뿐인 식기"
+    },
+    {
+      "id": "game.prism.tableware.line1",
+      "text": "식탁에는 갓 차린 듯한 식기가 놓여 있다. 수저는 한 벌 뿐이다."
     },
     {
       "id": "game.prologue.title",
