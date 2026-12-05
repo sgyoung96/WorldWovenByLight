@@ -1,0 +1,220 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+public sealed class AriTouchControls : MonoBehaviour
+{
+    [SerializeField] private PrismProximityDisplay proximityDisplay;
+    [SerializeField] private Font font;
+
+    private static readonly Color Ink = new(0.11f, 0.08f, 0.19f, 0.86f);
+    private static readonly Color Gold = new(0.96f, 0.81f, 0.52f, 0.92f);
+    private static readonly Color Parchment = new(1f, 0.95f, 0.82f);
+
+    private GameObject uiRoot;
+    private RectTransform safeArea;
+    private Rect lastSafeArea;
+    private Vector2Int lastScreenSize;
+    private Sprite disc;
+    private AriJoystick joystick;
+    private Button actionButton;
+    private Image actionRing;
+    private Text actionLabel;
+    private GameObject inspectionPanel;
+    private Text inspectionTitle;
+    private PrismProximity inspectedPrism;
+
+    public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
+
+    private void Awake()
+    {
+        if (!FindAnyObjectByType<EventSystem>())
+        {
+            var input = new GameObject("UI Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            input.transform.SetParent(transform, false);
+        }
+
+        disc = CreateDisc();
+        uiRoot = new GameObject("Touch HUD", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster));
+        uiRoot.transform.SetParent(transform, false);
+        var canvas = uiRoot.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = uiRoot.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1280f, 720f);
+        scaler.matchWidthOrHeight = 1f;
+
+        safeArea = CreateRect("Safe Area", uiRoot.transform, Vector2.zero, Vector2.zero, Vector2.zero);
+
+        var stick = CreateDiscImage("Joystick", safeArea, Vector2.zero, 112f,
+            new Vector2(86f, 86f), new Color(1f, 1f, 1f, 0.72f));
+        stick.raycastTarget = true;
+        CreateDiscImage("Joystick Surface", stick.transform, Vector2.one * 0.5f, 108f,
+            Vector2.zero, new Color(0.48f, 0.49f, 0.53f, 0.43f));
+        var thumb = CreateDiscImage("Thumb", stick.transform, Vector2.one * 0.5f, 40f,
+            Vector2.zero, Color.white);
+        var thumbOutline = thumb.gameObject.AddComponent<Outline>();
+        thumbOutline.effectColor = new Color(0.16f, 0.17f, 0.20f, 0.35f);
+        thumbOutline.effectDistance = new Vector2(1f, -1f);
+        joystick = stick.gameObject.AddComponent<AriJoystick>();
+        joystick.Initialize(thumb.rectTransform, 34f);
+
+        actionRing = CreateDiscImage("Action Outline", safeArea, Vector2.right, 104f,
+            new Vector2(-82f, 82f), Gold);
+        var actionFace = CreateDiscImage("Inspect", actionRing.transform, Vector2.one * 0.5f,
+            100f, Vector2.zero, Color.white);
+        actionFace.raycastTarget = true;
+        actionButton = actionFace.gameObject.AddComponent<Button>();
+        actionButton.targetGraphic = actionFace;
+        actionButton.navigation = new Navigation { mode = Navigation.Mode.None };
+        actionButton.colors = new ColorBlock
+        {
+            normalColor = Ink,
+            highlightedColor = new Color(0.27f, 0.17f, 0.34f, 0.96f),
+            pressedColor = new Color(0.42f, 0.27f, 0.42f, 1f),
+            selectedColor = Ink,
+            disabledColor = new Color(0.10f, 0.08f, 0.15f, 0.86f),
+            colorMultiplier = 1f,
+            fadeDuration = 0.10f
+        };
+        actionButton.onClick.AddListener(ToggleInspection);
+        actionLabel = CreateLabel("Action Label", actionFace.transform, new Vector2(96f, 96f), 18);
+
+        var panelRect = CreateRect("Inspection", safeArea, Vector2.one * 0.5f,
+            new Vector2(360f, 94f), new Vector2(0f, 64f));
+        inspectionPanel = panelRect.gameObject;
+        var backing = inspectionPanel.AddComponent<Image>();
+        backing.color = Ink;
+        backing.raycastTarget = false;
+        inspectionTitle = CreateLabel("Title", panelRect, panelRect.sizeDelta, 30);
+        inspectionPanel.SetActive(false);
+        actionLabel.text = "살펴보기";
+        SetActionAvailable(false);
+    }
+
+    private void OnEnable()
+    {
+        uiRoot.SetActive(true);
+    }
+
+    private void LateUpdate()
+    {
+        Rect area = Screen.safeArea;
+        var screenSize = new Vector2Int(Screen.width, Screen.height);
+        if (area != lastSafeArea || screenSize != lastScreenSize)
+        {
+            safeArea.anchorMin = new Vector2(area.xMin / screenSize.x, area.yMin / screenSize.y);
+            safeArea.anchorMax = new Vector2(area.xMax / screenSize.x, area.yMax / screenSize.y);
+            lastSafeArea = area;
+            lastScreenSize = screenSize;
+        }
+
+        if (inspectionPanel.activeSelf && !proximityDisplay.CanInspect(inspectedPrism))
+            ShowInspection(null);
+
+        bool available = inspectedPrism || proximityDisplay.FindClosest();
+        if (actionButton.interactable != available)
+            SetActionAvailable(available);
+    }
+
+    private void SetActionAvailable(bool available)
+    {
+        actionButton.interactable = available;
+        actionLabel.color = available ? Parchment : new Color(0.78f, 0.73f, 0.71f);
+        actionRing.color = available ? Gold : new Color(0.73f, 0.66f, 0.56f, 0.64f);
+    }
+
+    private void ToggleInspection()
+    {
+        ShowInspection(inspectedPrism ? null : proximityDisplay.FindClosest());
+    }
+
+    private void ShowInspection(PrismProximity prism)
+    {
+        inspectedPrism = prism;
+        proximityDisplay.SuppressHint = prism;
+        inspectionPanel.SetActive(prism);
+        inspectionTitle.text = prism ? prism.ProximityText : string.Empty;
+        actionLabel.text = prism ? "닫기" : "살펴보기";
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && joystick)
+            joystick.Release();
+    }
+
+    private void OnDisable()
+    {
+        ShowInspection(null);
+        uiRoot.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (disc)
+        {
+            Destroy(disc.texture);
+            Destroy(disc);
+        }
+    }
+
+    private Image CreateDiscImage(string objectName, Transform parent, Vector2 anchor,
+        float diameter, Vector2 position, Color color)
+    {
+        RectTransform rect = CreateRect(objectName, parent, anchor, Vector2.one * diameter, position);
+        var image = rect.gameObject.AddComponent<Image>();
+        image.sprite = disc;
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private Text CreateLabel(string objectName, Transform parent, Vector2 size, int fontSize)
+    {
+        RectTransform rect = CreateRect(objectName, parent, Vector2.one * 0.5f, size, Vector2.zero);
+        var label = rect.gameObject.AddComponent<Text>();
+        label.font = font;
+        label.fontSize = fontSize;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = Parchment;
+        label.raycastTarget = false;
+        return label;
+    }
+
+    private static RectTransform CreateRect(string objectName, Transform parent, Vector2 anchor,
+        Vector2 size, Vector2 position)
+    {
+        var rect = (RectTransform)new GameObject(objectName, typeof(RectTransform)).transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
+        return rect;
+    }
+
+    private static Sprite CreateDisc()
+    {
+        const int size = 128;
+        const float radius = (size - 2) * 0.5f;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color32[size * size];
+        Vector2 center = Vector2.one * ((size - 1) * 0.5f);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x, y), center);
+                byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(radius + 0.5f - distance) * 255f);
+                pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect);
+    }
+}

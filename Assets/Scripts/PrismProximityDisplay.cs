@@ -8,6 +8,8 @@ public sealed class PrismProximityDisplay : MonoBehaviour
     private readonly HashSet<PrismProximity> nearbyPrisms = new();
     private GUIStyle labelStyle;
 
+    public bool SuppressHint { get; set; }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.TryGetComponent(out PrismProximity prism))
@@ -25,11 +27,14 @@ public sealed class PrismProximityDisplay : MonoBehaviour
         nearbyPrisms.Clear();
     }
 
-    private void OnGUI()
+    public bool CanInspect(PrismProximity prism)
     {
-        if (Event.current.type != EventType.Repaint)
-            return;
+        return prism && prism.isActiveAndEnabled &&
+            !string.IsNullOrWhiteSpace(prism.ProximityText) && nearbyPrisms.Contains(prism);
+    }
 
+    public PrismProximity FindClosest()
+    {
         PrismProximity closest = null;
         float closestDistance = float.PositiveInfinity;
         foreach (PrismProximity prism in nearbyPrisms)
@@ -45,6 +50,15 @@ public sealed class PrismProximityDisplay : MonoBehaviour
             }
         }
 
+        return closest;
+    }
+
+    private void OnGUI()
+    {
+        if (SuppressHint || Event.current.type != EventType.Repaint)
+            return;
+
+        PrismProximity closest = FindClosest();
         if (!closest)
             return;
 

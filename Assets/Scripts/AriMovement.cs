@@ -10,6 +10,7 @@ public sealed class AriMovement : MonoBehaviour
     private static readonly int WalkRight = Animator.StringToHash("Base Layer.Walk_Right");
 
     [SerializeField] private Animator animator;
+    [SerializeField] private AriTouchControls touchControls;
     [SerializeField, Min(0f)] private float moveSpeed = 3f;
 
     private InputAction moveAction;
@@ -39,6 +40,8 @@ public sealed class AriMovement : MonoBehaviour
     private void Update()
     {
         Vector2 direction = moveAction.ReadValue<Vector2>();
+        if (touchControls && touchControls.Direction.sqrMagnitude >= 0.01f)
+            direction = touchControls.Direction;
         if (direction.sqrMagnitude < 0.01f)
         {
             movement = Vector2.zero;
