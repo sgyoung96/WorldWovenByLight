@@ -1,0 +1,16 @@
+{
+  "mainMissions": [
+    {
+      "id": "chapter1.arisPast",
+      "title": "아리의 과거",
+      "description": "조사 기록을 한 페이지씩 모두 열어보세요.",
+      "inspectionObjectives": [
+        "game.prism.familyPhoto",
+        "game.prism.tableware",
+        "game.prism.mothersNotebook",
+        "game.prism.arisDiary"
+      ]
+    }
+  ],
+  "subMissions": []
+}

@@ -841,6 +841,22 @@
       "text": "Could not load the chapter intro graph. Using fallback dialogue IDs."
     },
     {
+      "id": "game.mission.complete",
+      "text": "완료"
+    },
+    {
+      "id": "game.mission.main",
+      "text": "Main Mission"
+    },
+    {
+      "id": "game.mission.progress",
+      "text": "{0}/{1}"
+    },
+    {
+      "id": "game.mission.sub",
+      "text": "Sub Mission"
+    },
+    {
       "id": "game.prism.arisDiary",
       "text": "아리의 일기장"
     },

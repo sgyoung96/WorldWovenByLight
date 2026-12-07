@@ -7,6 +7,7 @@ public sealed class PrismProximity : MonoBehaviour
     [SerializeField] private string[] inspectionTextKeys;
     [SerializeField, HideInInspector] private string proximityText;
 
+    internal string InspectionId => proximityTextKey;
     public int InspectionPageCount => Mathf.Max(1, inspectionTextKeys?.Length ?? 0);
 
     public string GetInspectionText(int page)
@@ -16,6 +17,9 @@ public sealed class PrismProximity : MonoBehaviour
 
         return SystemText.Get(inspectionTextKeys[page]);
     }
+
+    public string GetInspectionPageKey(int page) =>
+        inspectionTextKeys == null || inspectionTextKeys.Length == 0 ? proximityTextKey : inspectionTextKeys[page];
 
     public string ProximityText =>
         string.IsNullOrEmpty(proximityTextKey) ? proximityText : SystemText.Get(proximityTextKey);
