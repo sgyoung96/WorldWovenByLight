@@ -10,6 +10,7 @@ public sealed class InspectionMission : MonoBehaviour
     private MissionCatalog.Definition definition;
     private PrismProximity[] objectives = Array.Empty<PrismProximity>();
 
+    internal string Id => missionId;
     public string Title => definition?.title ?? string.Empty;
     public string Description => definition?.description ?? string.Empty;
     internal MissionCatalog.Category Category => definition.MissionCategory;
@@ -65,13 +66,7 @@ public sealed class InspectionMission : MonoBehaviour
         if (Array.IndexOf(objectives, prism) < 0)
             return false;
 
-        string key = GetProgressKey(prism, page);
-        if (key == null || PlayerPrefs.HasKey(key))
-            return false;
-
-        PlayerPrefs.SetInt(key, 1);
-        PlayerPrefs.Save();
-        return true;
+        return MissionRepository.RecordPageOpened(missionId, prism.GetInspectionPageKey(page));
     }
 
     public int GetOpenedPageCount(PrismProximity prism)
@@ -79,17 +74,10 @@ public sealed class InspectionMission : MonoBehaviour
         int count = 0;
         for (int page = 0; page < prism.InspectionPageCount; page++)
         {
-            string key = GetProgressKey(prism, page);
-            if (key != null && PlayerPrefs.HasKey(key))
+            if (MissionRepository.HasOpenedPage(missionId, prism.GetInspectionPageKey(page)))
                 count++;
         }
 
         return count;
-    }
-
-    private string GetProgressKey(PrismProximity prism, int page)
-    {
-        string pageKey = prism.GetInspectionPageKey(page);
-        return string.IsNullOrWhiteSpace(pageKey) ? null : $"mission.{missionId}.opened.{pageKey}";
     }
 }

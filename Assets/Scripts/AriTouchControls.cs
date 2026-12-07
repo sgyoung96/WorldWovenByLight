@@ -2,16 +2,13 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+using static HudWidgets;
 
 public sealed class AriTouchControls : MonoBehaviour
 {
     [SerializeField] private PrismProximityDisplay proximityDisplay;
     [SerializeField] private Font font;
     [SerializeField] private InspectionMission inspectionMission;
-
-    private static readonly Color Ink = new(0.11f, 0.08f, 0.19f, 0.86f);
-    private static readonly Color Gold = new(0.96f, 0.81f, 0.52f, 0.92f);
-    private static readonly Color Parchment = new(1f, 0.95f, 0.82f);
 
     private GameObject uiRoot;
     private RectTransform safeArea;
@@ -27,10 +24,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private Text inspectionText;
     private int inspectionPage;
     private PrismProximity inspectedPrism;
-    private Button missionButton;
-    private RectTransform missionChecklist;
-    private Text missionStatus;
-    private Text[] missionObjectiveProgress;
+    private GameplayHud hud;
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
 
@@ -55,11 +49,11 @@ public sealed class AriTouchControls : MonoBehaviour
 
         safeArea = CreateRect("Safe Area", uiRoot.transform, Vector2.zero, Vector2.zero, Vector2.zero);
 
-        var stick = CreateDiscImage("Joystick", safeArea, Vector2.zero, 112f,
+        var stick = CreateDiscImage(disc, "Joystick", safeArea, Vector2.zero, 112f,
             new Vector2(86f, 86f), Gold);
         stick.raycastTarget = true;
-        CreateDiscImage("Joystick Surface", stick.transform, Vector2.one * 0.5f, 108f, Vector2.zero, Ink);
-        var thumb = CreateDiscImage("Thumb", stick.transform, Vector2.one * 0.5f, 40f, Vector2.zero, Parchment);
+        CreateDiscImage(disc, "Joystick Surface", stick.transform, Vector2.one * 0.5f, 108f, Vector2.zero, Ink);
+        var thumb = CreateDiscImage(disc, "Thumb", stick.transform, Vector2.one * 0.5f, 40f, Vector2.zero, Parchment);
         joystick = stick.gameObject.AddComponent<AriJoystick>();
         joystick.Initialize(thumb.rectTransform, 34f);
 
@@ -75,9 +69,9 @@ public sealed class AriTouchControls : MonoBehaviour
         tapButton.onClick.AddListener(AdvanceInspection);
         inspectionTapArea.SetActive(false);
 
-        actionRing = CreateDiscImage("Action Outline", safeArea, Vector2.right, 104f,
+        actionRing = CreateDiscImage(disc, "Action Outline", safeArea, Vector2.right, 104f,
             new Vector2(-82f, 82f), Gold);
-        var actionFace = CreateDiscImage("Inspect", actionRing.transform, Vector2.one * 0.5f,
+        var actionFace = CreateDiscImage(disc, "Inspect", actionRing.transform, Vector2.one * 0.5f,
             100f, Vector2.zero, Color.white);
         actionFace.raycastTarget = true;
         actionButton = actionFace.gameObject.AddComponent<Button>();
@@ -94,7 +88,7 @@ public sealed class AriTouchControls : MonoBehaviour
             fadeDuration = 0.10f
         };
         actionButton.onClick.AddListener(PerformInspectionAction);
-        actionLabel = CreateLabel("Action Label", actionFace.transform, new Vector2(96f, 96f), 18);
+        actionLabel = CreateLabel(font, "Action Label", actionFace.transform, new Vector2(96f, 96f), 18);
 
         var panelRect = CreateRect("Inspection", safeArea, Vector2.one * 0.5f,
             new Vector2(0f, 136f), new Vector2(0f, 64f));
@@ -104,7 +98,7 @@ public sealed class AriTouchControls : MonoBehaviour
         var backing = inspectionPanel.AddComponent<Image>();
         backing.color = Ink;
         backing.raycastTarget = false;
-        inspectionText = CreateLabel("Body", panelRect, Vector2.zero, 30);
+        inspectionText = CreateLabel(font, "Body", panelRect, Vector2.zero, 30);
         inspectionText.rectTransform.anchorMin = Vector2.zero;
         inspectionText.rectTransform.anchorMax = Vector2.one;
         inspectionText.rectTransform.offsetMin = new Vector2(18f, 12f);
@@ -116,13 +110,13 @@ public sealed class AriTouchControls : MonoBehaviour
         actionLabel.text = SystemText.Get("game.action.inspect");
         SetActionAvailable(false);
 
-        if (inspectionMission && inspectionMission.TryInitialize())
-            CreateMissionHud();
+        hud = new GameplayHud(safeArea, font, disc, inspectionMission);
     }
 
     private void OnEnable()
     {
         uiRoot.SetActive(true);
+        hud.Enable();
     }
 
     private void LateUpdate()
@@ -133,6 +127,7 @@ public sealed class AriTouchControls : MonoBehaviour
         {
             safeArea.anchorMin = new Vector2(area.xMin / screenSize.x, area.yMin / screenSize.y);
             safeArea.anchorMax = new Vector2(area.xMax / screenSize.x, area.yMax / screenSize.y);
+            hud.PositionMissionHud();
             lastSafeArea = area;
             lastScreenSize = screenSize;
         }
@@ -179,12 +174,7 @@ public sealed class AriTouchControls : MonoBehaviour
         proximityDisplay.SuppressHint = prism;
         inspectionTapArea.SetActive(prism);
         inspectionPanel.SetActive(prism);
-        if (missionButton)
-        {
-            missionButton.interactable = !prism;
-            if (prism)
-                missionChecklist.gameObject.SetActive(false);
-        }
+        hud.SetInspecting(prism);
 
         if (prism)
             joystick.Release();
@@ -199,104 +189,8 @@ public sealed class AriTouchControls : MonoBehaviour
         string actionKey = !inspectedPrism ? "game.action.inspect" : hasNextPage ? "game.action.next" : "game.action.close";
         actionLabel.text = SystemText.Get(actionKey);
 
-        if (inspectedPrism && inspectionMission && inspectionMission.RecordPageOpened(inspectedPrism, inspectionPage))
-            RefreshMissionHud();
-    }
-
-    private void CreateMissionHud()
-    {
-        var header = CreateRect("Mission", safeArea, Vector2.one, new Vector2(242f, 62f), Vector2.zero);
-        header.pivot = Vector2.one;
-        header.anchoredPosition = new Vector2(-18f, -18f);
-        var background = header.gameObject.AddComponent<Image>();
-        background.color = Ink;
-        missionButton = header.gameObject.AddComponent<Button>();
-        missionButton.targetGraphic = background;
-        missionButton.transition = Selectable.Transition.None;
-        missionButton.navigation = new Navigation { mode = Navigation.Mode.None };
-        missionButton.onClick.AddListener(() => missionChecklist.gameObject.SetActive(!missionChecklist.gameObject.activeSelf));
-
-        for (int line = 0; line < 3; line++)
-        {
-            float y = -21f - 8f * line;
-            CreateMissionMark(header, new Vector2(15f, y), new Vector2(4f, 4f));
-            CreateMissionMark(header, new Vector2(23f, y), new Vector2(15f, 4f));
-        }
-
-        string categoryKey = inspectionMission.Category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub";
-        var category = CreateMissionLabel(header, "Category", SystemText.Get(categoryKey),
-            new Vector2(51f, -8f), new Vector2(132f, 20f), 15);
-        category.color = Gold;
-        CreateMissionLabel(header, "Title", inspectionMission.Title,
-            new Vector2(51f, -29f), new Vector2(132f, 25f), 21).fontStyle = FontStyle.Bold;
-        missionStatus = CreateMissionLabel(header, "Status", string.Empty,
-            new Vector2(187f, 0f), new Vector2(41f, 62f), 17);
-
-        int count = inspectionMission.ObjectiveCount;
-        missionChecklist = CreateRect("Mission Checklist", safeArea, Vector2.one,
-            new Vector2(278f, 52f + 34f * count), Vector2.zero);
-        missionChecklist.pivot = Vector2.one;
-        missionChecklist.anchoredPosition = new Vector2(-18f, -87f);
-        missionChecklist.gameObject.AddComponent<Image>().color = Ink;
-        CreateMissionLabel(missionChecklist, "Instructions", inspectionMission.Description,
-            new Vector2(16f, -10f), new Vector2(246f, 30f), 16);
-
-        missionObjectiveProgress = new Text[count];
-        for (int index = 0; index < count; index++)
-        {
-            float y = -44f - 34f * index;
-            CreateMissionLabel(missionChecklist, "Objective", inspectionMission.GetObjective(index).ProximityText,
-                new Vector2(16f, y), new Vector2(193f, 34f), 18);
-            missionObjectiveProgress[index] = CreateMissionLabel(missionChecklist, "Pages Opened", string.Empty,
-                new Vector2(220f, y), new Vector2(42f, 34f), 17);
-        }
-
-        missionChecklist.gameObject.SetActive(false);
-        RefreshMissionHud();
-    }
-
-    private void RefreshMissionHud()
-    {
-        int completed = 0;
-        int objectiveCount = inspectionMission.ObjectiveCount;
-        for (int index = 0; index < objectiveCount; index++)
-        {
-            PrismProximity objective = inspectionMission.GetObjective(index);
-            int opened = inspectionMission.GetOpenedPageCount(objective);
-            bool objectiveComplete = opened == objective.InspectionPageCount;
-            if (objectiveComplete)
-                completed++;
-
-            missionObjectiveProgress[index].text = SystemText.Format("game.mission.progress", opened, objective.InspectionPageCount);
-            missionObjectiveProgress[index].color = objectiveComplete ? Gold : Parchment;
-        }
-
-        bool complete = completed == objectiveCount;
-        missionStatus.text = complete ? SystemText.Get("game.mission.complete") :
-            SystemText.Format("game.mission.progress", completed, objectiveCount);
-        missionStatus.color = complete ? Gold : Parchment;
-    }
-
-    private Text CreateMissionLabel(Transform parent, string name, string text, Vector2 position,
-        Vector2 size, int fontSize)
-    {
-        Text label = CreateLabel(name, parent, size, fontSize);
-        var rect = label.rectTransform;
-        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
-        rect.anchoredPosition = position;
-        label.alignment = TextAnchor.MiddleLeft;
-        label.text = text;
-        return label;
-    }
-
-    private static void CreateMissionMark(Transform parent, Vector2 position, Vector2 size)
-    {
-        var rect = CreateRect("Checklist Icon", parent, Vector2.up, size, Vector2.zero);
-        rect.pivot = Vector2.up;
-        rect.anchoredPosition = position;
-        var mark = rect.gameObject.AddComponent<Image>();
-        mark.color = Gold;
-        mark.raycastTarget = false;
+        if (inspectedPrism && inspectionMission)
+            inspectionMission.RecordPageOpened(inspectedPrism, inspectionPage);
     }
 
     private void OnApplicationFocus(bool hasFocus)
@@ -307,6 +201,7 @@ public sealed class AriTouchControls : MonoBehaviour
 
     private void OnDisable()
     {
+        hud.Disable();
         ShowInspection(null);
         uiRoot.SetActive(false);
     }
@@ -318,40 +213,6 @@ public sealed class AriTouchControls : MonoBehaviour
             Destroy(disc.texture);
             Destroy(disc);
         }
-    }
-
-    private Image CreateDiscImage(string objectName, Transform parent, Vector2 anchor,
-        float diameter, Vector2 position, Color color)
-    {
-        RectTransform rect = CreateRect(objectName, parent, anchor, Vector2.one * diameter, position);
-        var image = rect.gameObject.AddComponent<Image>();
-        image.sprite = disc;
-        image.color = color;
-        image.raycastTarget = false;
-        return image;
-    }
-
-    private Text CreateLabel(string objectName, Transform parent, Vector2 size, int fontSize)
-    {
-        RectTransform rect = CreateRect(objectName, parent, Vector2.one * 0.5f, size, Vector2.zero);
-        var label = rect.gameObject.AddComponent<Text>();
-        label.font = font;
-        label.fontSize = fontSize;
-        label.alignment = TextAnchor.MiddleCenter;
-        label.color = Parchment;
-        label.raycastTarget = false;
-        return label;
-    }
-
-    private static RectTransform CreateRect(string objectName, Transform parent, Vector2 anchor,
-        Vector2 size, Vector2 position)
-    {
-        var rect = (RectTransform)new GameObject(objectName, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false);
-        rect.anchorMin = rect.anchorMax = anchor;
-        rect.sizeDelta = size;
-        rect.anchoredPosition = position;
-        return rect;
     }
 
     private static Sprite CreateDisc()
