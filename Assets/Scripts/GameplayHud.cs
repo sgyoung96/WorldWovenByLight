@@ -17,10 +17,12 @@ internal sealed class GameplayHud
     private RectTransform missionChecklist;
     private Text missionStatus;
     private Text[] missionObjectiveProgress;
+    private GameObject missionDialogue;
+    private RectTransform dialogueSafeArea;
 
-    internal bool IsSettingsOpen => settingsMenu.IsOpen;
-    private string MissionCategoryText => SystemText.Get(
-        inspectionMission.Category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
+    internal bool IsModalOpen => settingsMenu.IsOpen || missionDialogue;
+    private static string GetMissionCategoryText(MissionCatalog.Category category) =>
+        SystemText.Get(category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
 
     internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, InspectionMission inspectionMission,
         Action releaseJoystick)
@@ -52,23 +54,96 @@ internal sealed class GameplayHud
 
         RefreshMissionHud();
         if (inspectionMission.TryStartIntro())
-            ShowMissionIntro();
+            ShowMissionIntro(inspectionMission.Category, inspectionMission.Title);
     }
 
-    private void ShowMissionIntro()
+    internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait)
     {
-        var title = CreateLabel(font, "Mission Intro", safeArea, new Vector2(0f, 104f), 40);
+        if (!string.IsNullOrWhiteSpace(mission.introDialogue))
+            ShowMissionDialogue(mission, portrait);
+
+        ShowMissionIntro(mission.MissionCategory, mission.title, safeArea.parent);
+    }
+
+    private void ShowMissionIntro(MissionCatalog.Category category, string missionTitle, Transform parent = null)
+    {
+        var title = CreateLabel(font, "Mission Intro", parent ?? safeArea, new Vector2(0f, 104f), 40);
         title.rectTransform.anchorMin = new Vector2(0.05f, 0.5f);
         title.rectTransform.anchorMax = new Vector2(0.95f, 0.5f);
         title.fontStyle = FontStyle.Bold;
         title.resizeTextForBestFit = true;
         title.resizeTextMinSize = 16;
         title.resizeTextMaxSize = 40;
-        title.text = $"{MissionCategoryText}. {inspectionMission.Title}";
+        title.text = $"{GetMissionCategoryText(category)}. {missionTitle}";
         var outline = title.gameObject.AddComponent<Outline>();
         outline.effectColor = Ink;
         outline.effectDistance = new Vector2(2f, -2f);
         title.gameObject.AddComponent<MissionIntroFade>();
+    }
+
+    private void ShowMissionDialogue(MissionCatalog.Definition mission, Texture2D portrait)
+    {
+        var overlay = CreateDialogueRect("Mission Dialogue", safeArea.parent, Vector2.zero, Vector2.one);
+        missionDialogue = overlay.gameObject;
+        overlay.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.28f);
+
+        if (portrait)
+        {
+            var frame = CreateDialogueRect("Portrait Frame", overlay, new Vector2(.38f, 0f), new Vector2(1f, .96f));
+            var portraitRect = CreateDialogueRect("Portrait", frame, Vector2.zero, Vector2.one);
+            portraitRect.pivot = Vector2.right;
+            var artwork = portraitRect.gameObject.AddComponent<RawImage>();
+            artwork.texture = portrait;
+            artwork.raycastTarget = false;
+            var fitter = portraitRect.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fitter.aspectRatio = (float)portrait.width / portrait.height;
+        }
+
+        dialogueSafeArea = CreateDialogueRect("Safe Area", overlay, safeArea.anchorMin, safeArea.anchorMax);
+        var panel = CreateDialogueRect("Dialogue Panel", dialogueSafeArea, new Vector2(.07f, .035f), new Vector2(.93f, .26f));
+        var surface = panel.gameObject.AddComponent<Image>();
+        surface.color = new Color(Ink.r, Ink.g, Ink.b, .94f);
+        panel.gameObject.AddComponent<Outline>().effectColor = Gold;
+
+        var speaker = CreateDialogueLabel(panel, "Speaker", mission.introSpeaker,
+            new Vector2(.06f, .63f), new Vector2(.94f, .9f), 24);
+        speaker.color = Gold;
+        speaker.fontStyle = FontStyle.Bold;
+        CreateDialogueLabel(panel, "Line", mission.introDialogue,
+            new Vector2(.06f, .12f), new Vector2(.94f, .64f), 30);
+
+        var dialogueButton = panel.gameObject.AddComponent<Button>();
+        dialogueButton.targetGraphic = surface;
+        dialogueButton.transition = Selectable.Transition.None;
+        dialogueButton.navigation = new Navigation { mode = Navigation.Mode.None };
+        dialogueButton.onClick.AddListener(() =>
+        {
+            overlay.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(overlay.gameObject);
+            missionDialogue = null;
+            dialogueSafeArea = null;
+        });
+    }
+
+    private Text CreateDialogueLabel(Transform parent, string name, string text, Vector2 min, Vector2 max, int size)
+    {
+        var label = CreateLabel(font, name, parent, Vector2.zero, size);
+        label.rectTransform.anchorMin = min;
+        label.rectTransform.anchorMax = max;
+        label.alignment = TextAnchor.MiddleLeft;
+        label.resizeTextForBestFit = true;
+        label.resizeTextMinSize = 14;
+        label.resizeTextMaxSize = size;
+        label.text = text;
+        return label;
+    }
+
+    private static RectTransform CreateDialogueRect(string name, Transform parent, Vector2 min, Vector2 max)
+    {
+        var rect = CreateRect(name, parent, min, Vector2.zero, Vector2.zero);
+        rect.anchorMax = max;
+        return rect;
     }
 
     internal void Disable()
@@ -112,7 +187,7 @@ internal sealed class GameplayHud
             CreateMissionMark(header, new Vector2(23f, y), new Vector2(15f, 4f));
         }
 
-        var category = CreateMissionLabel(header, "Category", MissionCategoryText,
+        var category = CreateMissionLabel(header, "Category", GetMissionCategoryText(inspectionMission.Category),
             new Vector2(51f, -8f), new Vector2(132f, 20f), 15);
         category.color = Gold;
         CreateMissionLabel(header, "Title", inspectionMission.Title,
@@ -169,6 +244,12 @@ internal sealed class GameplayHud
 
     internal void PositionMissionHud()
     {
+        if (dialogueSafeArea)
+        {
+            dialogueSafeArea.anchorMin = safeArea.anchorMin;
+            dialogueSafeArea.anchorMax = safeArea.anchorMax;
+        }
+
         if (!missionButton)
             return;
 

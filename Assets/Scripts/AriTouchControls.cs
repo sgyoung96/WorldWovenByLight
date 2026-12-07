@@ -27,7 +27,10 @@ public sealed class AriTouchControls : MonoBehaviour
     private GameplayHud hud;
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
-    internal bool IsSettingsOpen => hud != null && hud.IsSettingsOpen;
+    internal bool IsModalOpen => hud != null && hud.IsModalOpen;
+
+    internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait) =>
+        hud.ShowMissionIntro(mission, portrait);
 
     private void Awake()
     {

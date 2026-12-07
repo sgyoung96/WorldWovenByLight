@@ -10,6 +10,12 @@
         "game.prism.mothersNotebook",
         "game.prism.arisDiary"
       ]
+    },
+    {
+      "id": "chapter1.defeatSatan",
+      "title": "사탄을 멸하라",
+      "introSpeaker": "사탄",
+      "introDialogue": "크하하! 오늘은 네 영혼을 사냥하겠다!"
     }
   ],
   "subMissions": []

@@ -12,6 +12,8 @@ internal static class MissionCatalog
         public string id;
         public string title;
         public string description;
+        public string introSpeaker;
+        public string introDialogue;
         public string[] inspectionObjectives;
         internal Category MissionCategory { get; set; }
     }

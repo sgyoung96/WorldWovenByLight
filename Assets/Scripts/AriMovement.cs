@@ -39,9 +39,9 @@ public sealed class AriMovement : MonoBehaviour
 
     private void Update()
     {
-        bool settingsOpen = touchControls && touchControls.IsSettingsOpen;
-        Vector2 direction = settingsOpen ? Vector2.zero : moveAction.ReadValue<Vector2>();
-        if (!settingsOpen && touchControls && touchControls.Direction.sqrMagnitude >= 0.01f)
+        bool modalOpen = touchControls && touchControls.IsModalOpen;
+        Vector2 direction = modalOpen ? Vector2.zero : moveAction.ReadValue<Vector2>();
+        if (!modalOpen && touchControls && touchControls.Direction.sqrMagnitude >= 0.01f)
             direction = touchControls.Direction;
         if (direction.sqrMagnitude < 0.01f)
         {
