@@ -27,6 +27,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private GameplayHud hud;
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
+    internal bool IsSettingsOpen => hud != null && hud.IsSettingsOpen;
 
     private void Awake()
     {
@@ -110,7 +111,7 @@ public sealed class AriTouchControls : MonoBehaviour
         actionLabel.text = SystemText.Get("game.action.inspect");
         SetActionAvailable(false);
 
-        hud = new GameplayHud(safeArea, font, disc, inspectionMission);
+        hud = new GameplayHud(safeArea, font, disc, inspectionMission, joystick.Release);
     }
 
     private void OnEnable()

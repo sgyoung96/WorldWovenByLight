@@ -19,5 +19,11 @@ internal static class MissionRepository
         return true;
     }
 
+    internal static void ResetAllGameData()
+    {
+        PlayerPrefs.DeleteAll();
+        PlayerPrefs.Save();
+    }
+
     private static string PageKey(string missionId, string pageId) => $"mission.{missionId}.opened.{pageId}";
 }

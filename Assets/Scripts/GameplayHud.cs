@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using static HudWidgets;
@@ -8,6 +9,7 @@ internal sealed class GameplayHud
     private readonly Font font;
     private readonly Sprite disc;
     private readonly InspectionMission inspectionMission;
+    private readonly SettingsMenu settingsMenu;
     private const float HudInset = 18f;
     private const float SettingsIconSize = 48f;
 
@@ -16,15 +18,28 @@ internal sealed class GameplayHud
     private Text missionStatus;
     private Text[] missionObjectiveProgress;
 
-    internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, InspectionMission inspectionMission)
+    internal bool IsSettingsOpen => settingsMenu.IsOpen;
+
+    internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, InspectionMission inspectionMission,
+        Action releaseJoystick)
     {
         this.safeArea = safeArea;
         this.font = font;
         this.disc = disc;
         this.inspectionMission = inspectionMission;
-        CreateSettingsIcon();
+        Image settingsIcon = CreateSettingsIcon();
         if (inspectionMission && inspectionMission.TryInitialize())
             CreateMissionHud();
+        settingsMenu = new SettingsMenu(safeArea, font);
+        settingsIcon.raycastTarget = true;
+        var settingsButton = settingsIcon.gameObject.AddComponent<Button>();
+        settingsButton.targetGraphic = settingsIcon;
+        settingsButton.navigation = new Navigation { mode = Navigation.Mode.None };
+        settingsButton.onClick.AddListener(() =>
+        {
+            releaseJoystick();
+            settingsMenu.Open();
+        });
     }
 
     internal void Enable()
@@ -34,7 +49,11 @@ internal sealed class GameplayHud
             RefreshMissionHud();
     }
 
-    internal void Disable() => MissionRepository.ProgressSaved -= OnProgressSaved;
+    internal void Disable()
+    {
+        MissionRepository.ProgressSaved -= OnProgressSaved;
+        settingsMenu.Close();
+    }
 
     private void OnProgressSaved(string missionId)
     {
@@ -102,7 +121,7 @@ internal sealed class GameplayHud
         missionChecklist.gameObject.SetActive(false);
     }
 
-    private void CreateSettingsIcon()
+    private Image CreateSettingsIcon()
     {
         float inset = HudInset + SettingsIconSize * 0.5f;
         var outline = CreateDiscImage(disc, "Settings Icon", safeArea, Vector2.up, SettingsIconSize,
@@ -124,6 +143,7 @@ internal sealed class GameplayHud
 
         CreateDiscImage(disc, "Gear Body", icon, center, 24f, Vector2.zero, Parchment);
         CreateDiscImage(disc, "Gear Center", icon, center, 10f, Vector2.zero, surface);
+        return outline;
     }
 
     internal void PositionMissionHud()

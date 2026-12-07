@@ -857,6 +857,22 @@
       "text": "Sub Mission"
     },
     {
+      "id": "game.settings.title",
+      "text": "설정"
+    },
+    {
+      "id": "game.settings.resetGame",
+      "text": "게임 초기화"
+    },
+    {
+      "id": "game.settings.resetWarning",
+      "text": "저장된 데이터가 모두 삭제됩니다.\n게임을 처음부터 시작할까요?"
+    },
+    {
+      "id": "game.settings.cancel",
+      "text": "취소"
+    },
+    {
       "id": "game.prism.arisDiary",
       "text": "아리의 일기장"
     },
