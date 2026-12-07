@@ -2635,6 +2635,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   missionId: chapter1.arisPast
+  showIntroOnFirstEntry: 1
 --- !u!1001 &280000003
 PrefabInstance:
   m_ObjectHideFlags: 0

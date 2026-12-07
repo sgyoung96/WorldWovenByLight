@@ -25,5 +25,16 @@ internal static class MissionRepository
         PlayerPrefs.Save();
     }
 
+    internal static bool TryMarkIntroSeen(string missionId)
+    {
+        string key = $"mission.{missionId}.introSeen";
+        if (PlayerPrefs.HasKey(key))
+            return false;
+
+        PlayerPrefs.SetInt(key, 1);
+        PlayerPrefs.Save();
+        return true;
+    }
+
     private static string PageKey(string missionId, string pageId) => $"mission.{missionId}.opened.{pageId}";
 }

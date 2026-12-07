@@ -19,6 +19,8 @@ internal sealed class GameplayHud
     private Text[] missionObjectiveProgress;
 
     internal bool IsSettingsOpen => settingsMenu.IsOpen;
+    private string MissionCategoryText => SystemText.Get(
+        inspectionMission.Category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
 
     internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, InspectionMission inspectionMission,
         Action releaseJoystick)
@@ -45,8 +47,28 @@ internal sealed class GameplayHud
     internal void Enable()
     {
         MissionRepository.ProgressSaved += OnProgressSaved;
-        if (missionButton)
-            RefreshMissionHud();
+        if (!missionButton)
+            return;
+
+        RefreshMissionHud();
+        if (inspectionMission.TryStartIntro())
+            ShowMissionIntro();
+    }
+
+    private void ShowMissionIntro()
+    {
+        var title = CreateLabel(font, "Mission Intro", safeArea, new Vector2(0f, 104f), 40);
+        title.rectTransform.anchorMin = new Vector2(0.05f, 0.5f);
+        title.rectTransform.anchorMax = new Vector2(0.95f, 0.5f);
+        title.fontStyle = FontStyle.Bold;
+        title.resizeTextForBestFit = true;
+        title.resizeTextMinSize = 16;
+        title.resizeTextMaxSize = 40;
+        title.text = $"{MissionCategoryText}. {inspectionMission.Title}";
+        var outline = title.gameObject.AddComponent<Outline>();
+        outline.effectColor = Ink;
+        outline.effectDistance = new Vector2(2f, -2f);
+        title.gameObject.AddComponent<MissionIntroFade>();
     }
 
     internal void Disable()
@@ -90,8 +112,7 @@ internal sealed class GameplayHud
             CreateMissionMark(header, new Vector2(23f, y), new Vector2(15f, 4f));
         }
 
-        string categoryKey = inspectionMission.Category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub";
-        var category = CreateMissionLabel(header, "Category", SystemText.Get(categoryKey),
+        var category = CreateMissionLabel(header, "Category", MissionCategoryText,
             new Vector2(51f, -8f), new Vector2(132f, 20f), 15);
         category.color = Gold;
         CreateMissionLabel(header, "Title", inspectionMission.Title,

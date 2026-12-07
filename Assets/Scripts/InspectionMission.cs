@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class InspectionMission : MonoBehaviour
 {
     [SerializeField] private string missionId;
+    [SerializeField] private bool showIntroOnFirstEntry;
 
     private MissionCatalog.Definition definition;
     private PrismProximity[] objectives = Array.Empty<PrismProximity>();
@@ -17,6 +18,9 @@ public sealed class InspectionMission : MonoBehaviour
     public int ObjectiveCount => objectives.Length;
 
     public PrismProximity GetObjective(int index) => objectives[index];
+
+    internal bool TryStartIntro() =>
+        showIntroOnFirstEntry && MissionRepository.TryMarkIntroSeen(missionId);
 
     internal bool TryInitialize()
     {
