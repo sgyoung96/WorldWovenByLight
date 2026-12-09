@@ -91,8 +91,10 @@ internal sealed class GameplayHud
         missionDialogue = overlay.gameObject;
         overlay.gameObject.AddComponent<Image>().color = DialogueBackdrop;
 
-        var missionArtwork = CreateMissionPortrait(overlay, "Mission Portrait", portrait, false);
-        var ariArtwork = CreateMissionPortrait(overlay, "Ari Portrait", ariPortrait, true);
+        var missionArtwork = CreateDialoguePortrait(overlay, "Mission Portrait", portrait, left: false);
+        var ariArtwork = CreateDialoguePortrait(overlay, "Ari Portrait", ariPortrait, left: true);
+        if (ariArtwork)
+            ariArtwork.SetActive(false);
 
         dialogueSafeArea = CreateDialogueRect("Safe Area", overlay, safeArea.anchorMin, safeArea.anchorMax);
         RectTransform step = null;
@@ -139,25 +141,6 @@ internal sealed class GameplayHud
                     break;
             }
         }
-    }
-
-    private static GameObject CreateMissionPortrait(RectTransform overlay, string name, Texture2D texture, bool left)
-    {
-        if (!texture)
-            return null;
-
-        var frame = CreateDialogueRect(name, overlay,
-            new Vector2(left ? 0f : .38f, 0f), new Vector2(left ? .62f : 1f, .96f));
-        var rect = CreateDialogueRect("Portrait", frame, Vector2.zero, Vector2.one);
-        rect.pivot = left ? Vector2.zero : Vector2.right;
-        var artwork = rect.gameObject.AddComponent<RawImage>();
-        artwork.texture = texture;
-        artwork.raycastTarget = false;
-        var fitter = rect.gameObject.AddComponent<AspectRatioFitter>();
-        fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-        fitter.aspectRatio = (float)texture.width / texture.height;
-        frame.gameObject.SetActive(!left);
-        return frame.gameObject;
     }
 
     private RectTransform ShowMissionChoices(MissionDialogue dialogue, StoryDialogueNode node, Action<string> showNode)

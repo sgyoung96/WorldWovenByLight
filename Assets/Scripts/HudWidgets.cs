@@ -51,6 +51,24 @@ internal static class HudWidgets
         return button;
     }
 
+    internal static GameObject CreateDialoguePortrait(RectTransform overlay, string name, Texture2D texture, bool left)
+    {
+        if (!texture)
+            return null;
+
+        var frame = CreateDialogueRect(name, overlay,
+            new Vector2(left ? 0f : .38f, 0f), new Vector2(left ? .62f : 1f, .96f));
+        var rect = CreateDialogueRect("Portrait", frame, Vector2.zero, Vector2.one);
+        rect.pivot = left ? Vector2.zero : Vector2.right;
+        var artwork = rect.gameObject.AddComponent<RawImage>();
+        artwork.texture = texture;
+        artwork.raycastTarget = false;
+        var fitter = rect.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        fitter.aspectRatio = (float)texture.width / texture.height;
+        return frame.gameObject;
+    }
+
     internal static RectTransform CreateDialogueRect(string name, Transform parent, Vector2 min, Vector2 max)
     {
         var rect = CreateRect(name, parent, min, Vector2.zero, Vector2.zero);

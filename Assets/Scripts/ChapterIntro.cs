@@ -59,8 +59,7 @@ public sealed class ChapterIntro : MonoBehaviour
         var dialogueRoot = CreateRect("Dialogue", transform, Vector2.zero, Vector2.one);
         dialogueScreen = dialogueRoot.gameObject;
         dialogueRoot.gameObject.AddComponent<Image>().color = HudWidgets.DialogueBackdrop;
-        CreateArtwork("Character illustration", dialogueRoot, new Vector2(0f, 0.19f), new Vector2(0.62f, 0.96f),
-            character, AspectRatioFitter.AspectMode.FitInParent, new Vector2(0f, 0.5f));
+        HudWidgets.CreateDialoguePortrait(dialogueRoot, "Ari Portrait", character, left: true);
 
         safeContent = CreateRect("Safe area", dialogueRoot, Vector2.zero, Vector2.one);
         dialogueButton = HudWidgets.CreateDialoguePanel(safeContent, font, speakerName, out dialogue);
