@@ -1583,9 +1583,164 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 280000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
   m_PrefabInstance: {fileID: 280000003}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271202
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_Name
+      value: Satan (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+--- !u!4 &1835271203 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+  m_PrefabInstance: {fileID: 1835271202}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271204
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_Name
+      value: Satan (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.72
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+--- !u!4 &1835271205 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+  m_PrefabInstance: {fileID: 1835271204}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271206
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_Name
+      value: Satan (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.4
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+--- !u!4 &1835271207 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+  m_PrefabInstance: {fileID: 1835271206}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271208
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_Name
+      value: Satan (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.15
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+--- !u!4 &1835271209 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+  m_PrefabInstance: {fileID: 1835271208}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1835271210
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_Name
+      value: Satan (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5.35
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+--- !u!4 &1835271211 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
+  m_PrefabInstance: {fileID: 1835271210}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1835271001}
   - {fileID: 280000004}
+  - {fileID: 1835271203}
+  - {fileID: 1835271205}
+  - {fileID: 1835271207}
+  - {fileID: 1835271209}
+  - {fileID: 1835271211}

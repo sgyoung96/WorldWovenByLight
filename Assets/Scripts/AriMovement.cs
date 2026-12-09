@@ -32,6 +32,8 @@ public sealed class AriMovement : MonoBehaviour
     private bool attackRequested;
     private bool nextAttackIsSecond;
 
+    internal bool BlocksCombat => touchControls && touchControls.BlocksAttack;
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -63,7 +65,7 @@ public sealed class AriMovement : MonoBehaviour
             direction = touchControls.Direction;
 
         bool wasAttacking = attackState != 0;
-        if (touchControls && touchControls.BlocksAttack)
+        if (BlocksCombat)
         {
             attackRequested = false;
             attackState = 0;
@@ -115,7 +117,7 @@ public sealed class AriMovement : MonoBehaviour
 
     private void RequestAttack(InputAction.CallbackContext context)
     {
-        if (touchControls && touchControls.BlocksAttack)
+        if (BlocksCombat)
             return;
 
         // Check the current pointer position because the UI processes input after the action callback.
