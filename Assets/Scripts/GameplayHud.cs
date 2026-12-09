@@ -85,7 +85,7 @@ internal sealed class GameplayHud
     {
         var overlay = CreateDialogueRect("Mission Dialogue", safeArea.parent, Vector2.zero, Vector2.one);
         missionDialogue = overlay.gameObject;
-        overlay.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.28f);
+        overlay.gameObject.AddComponent<Image>().color = DialogueBackdrop;
 
         if (portrait)
         {
@@ -101,22 +101,9 @@ internal sealed class GameplayHud
         }
 
         dialogueSafeArea = CreateDialogueRect("Safe Area", overlay, safeArea.anchorMin, safeArea.anchorMax);
-        var panel = CreateDialogueRect("Dialogue Panel", dialogueSafeArea, new Vector2(.07f, .035f), new Vector2(.93f, .26f));
-        var surface = panel.gameObject.AddComponent<Image>();
-        surface.color = new Color(Ink.r, Ink.g, Ink.b, .94f);
-        panel.gameObject.AddComponent<Outline>().effectColor = Gold;
+        var dialogueButton = CreateDialoguePanel(dialogueSafeArea, font, mission.introSpeaker, out var line);
+        line.text = mission.introDialogue;
 
-        var speaker = CreateDialogueLabel(panel, "Speaker", mission.introSpeaker,
-            new Vector2(.06f, .63f), new Vector2(.94f, .9f), 24);
-        speaker.color = Gold;
-        speaker.fontStyle = FontStyle.Bold;
-        CreateDialogueLabel(panel, "Line", mission.introDialogue,
-            new Vector2(.06f, .12f), new Vector2(.94f, .64f), 30);
-
-        var dialogueButton = panel.gameObject.AddComponent<Button>();
-        dialogueButton.targetGraphic = surface;
-        dialogueButton.transition = Selectable.Transition.None;
-        dialogueButton.navigation = new Navigation { mode = Navigation.Mode.None };
         dialogueButton.onClick.AddListener(() =>
         {
             overlay.gameObject.SetActive(false);
@@ -124,26 +111,6 @@ internal sealed class GameplayHud
             missionDialogue = null;
             dialogueSafeArea = null;
         });
-    }
-
-    private Text CreateDialogueLabel(Transform parent, string name, string text, Vector2 min, Vector2 max, int size)
-    {
-        var label = CreateLabel(font, name, parent, Vector2.zero, size);
-        label.rectTransform.anchorMin = min;
-        label.rectTransform.anchorMax = max;
-        label.alignment = TextAnchor.MiddleLeft;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 14;
-        label.resizeTextMaxSize = size;
-        label.text = text;
-        return label;
-    }
-
-    private static RectTransform CreateDialogueRect(string name, Transform parent, Vector2 min, Vector2 max)
-    {
-        var rect = CreateRect(name, parent, min, Vector2.zero, Vector2.zero);
-        rect.anchorMax = max;
-        return rect;
     }
 
     internal void Disable()

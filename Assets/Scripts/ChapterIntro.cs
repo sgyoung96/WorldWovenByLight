@@ -10,6 +10,7 @@ public sealed class ChapterIntro : MonoBehaviour
     [SerializeField] private Texture2D illustration;
     [SerializeField] private Texture2D character;
     [SerializeField] private Font font;
+    [SerializeField] private string speakerName;
     [SerializeField] private string chapterTitleKey;
     [SerializeField, HideInInspector] private string chapterTitle;
     [SerializeField] private TextAsset dialogueTexts;
@@ -57,19 +58,13 @@ public sealed class ChapterIntro : MonoBehaviour
 
         var dialogueRoot = CreateRect("Dialogue", transform, Vector2.zero, Vector2.one);
         dialogueScreen = dialogueRoot.gameObject;
+        dialogueRoot.gameObject.AddComponent<Image>().color = HudWidgets.DialogueBackdrop;
         CreateArtwork("Character illustration", dialogueRoot, new Vector2(0f, 0.19f), new Vector2(0.62f, 0.96f),
             character, AspectRatioFitter.AspectMode.FitInParent, new Vector2(0f, 0.5f));
 
         safeContent = CreateRect("Safe area", dialogueRoot, Vector2.zero, Vector2.one);
-        var panel = CreateRect("Dialogue box", safeContent, new Vector2(0.07f, 0.035f), new Vector2(0.93f, 0.26f));
-        dialogueButton = CreateButton(panel, new Color(0.065f, 0.055f, 0.12f, 0.94f));
+        dialogueButton = HudWidgets.CreateDialoguePanel(safeContent, font, speakerName, out dialogue);
         dialogueButton.onClick.AddListener(AdvanceDialogue);
-        var border = panel.gameObject.AddComponent<Outline>();
-        border.effectColor = new Color(0.88f, 0.72f, 0.42f, 0.90f);
-        border.effectDistance = new Vector2(2f, 2f);
-
-        dialogue = CreateText("Line", panel, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.88f), 30);
-        dialogue.alignment = TextAnchor.MiddleLeft;
         dialogueScreen.SetActive(false);
     }
 

@@ -194,6 +194,7 @@ MonoBehaviour:
   illustration: {fileID: 2800000, guid: ccba58eae2ed4968918c728502f7361b, type: 3}
   character: {fileID: 2800000, guid: 2c55b68b20274cc98353842576a993b7, type: 3}
   font: {fileID: 12800000, guid: 43c28444ee344121a3d20f48b03b146d, type: 3}
+  speakerName: "\uC544\uB9AC"
   chapterTitleKey: game.chapter1.title
   dialogueTexts: {fileID: 4900000, guid: 4627de10ba344ed7819d486607f39e05, type: 3}
   dialogueGraph: {fileID: 4900000, guid: 87d1b53bb704436f8fbaebefe17f97fb, type: 3}

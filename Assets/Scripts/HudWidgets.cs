@@ -7,6 +7,48 @@ internal static class HudWidgets
     internal static readonly Color Gold = new(0.96f, 0.81f, 0.52f, 0.92f);
     internal static readonly Color Parchment = new(1f, 0.95f, 0.82f);
 
+    internal static readonly Color DialogueBackdrop = new(0f, 0f, 0f, 0.28f);
+
+    internal static Button CreateDialoguePanel(RectTransform safeArea, Font font, string speaker,
+        out Text line)
+    {
+        var panel = CreateDialogueRect("Dialogue Panel", safeArea, new Vector2(.07f, .035f), new Vector2(.93f, .26f));
+        var surface = panel.gameObject.AddComponent<Image>();
+        surface.color = new Color(Ink.r, Ink.g, Ink.b, .94f);
+        panel.gameObject.AddComponent<Outline>().effectColor = Gold;
+
+        var name = CreateDialogueLabel(font, "Speaker", panel, new Vector2(.06f, .63f), new Vector2(.94f, .9f), 24);
+        name.text = speaker;
+        name.color = Gold;
+        name.fontStyle = FontStyle.Bold;
+        line = CreateDialogueLabel(font, "Line", panel, new Vector2(.06f, .12f), new Vector2(.94f, .64f), 30);
+
+        var button = panel.gameObject.AddComponent<Button>();
+        button.targetGraphic = surface;
+        button.transition = Selectable.Transition.None;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        return button;
+    }
+
+    internal static RectTransform CreateDialogueRect(string name, Transform parent, Vector2 min, Vector2 max)
+    {
+        var rect = CreateRect(name, parent, min, Vector2.zero, Vector2.zero);
+        rect.anchorMax = max;
+        return rect;
+    }
+
+    private static Text CreateDialogueLabel(Font font, string name, Transform parent, Vector2 min, Vector2 max, int size)
+    {
+        var label = CreateLabel(font, name, parent, Vector2.zero, size);
+        label.rectTransform.anchorMin = min;
+        label.rectTransform.anchorMax = max;
+        label.alignment = TextAnchor.MiddleLeft;
+        label.resizeTextForBestFit = true;
+        label.resizeTextMinSize = 14;
+        label.resizeTextMaxSize = size;
+        return label;
+    }
+
     internal static Image CreateDiscImage(Sprite disc, string objectName, Transform parent, Vector2 anchor,
         float diameter, Vector2 position, Color color)
     {
