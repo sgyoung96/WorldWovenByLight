@@ -1,0 +1,360 @@
+fileFormatVersion: 2
+guid: 0f660db40e085d8b83c5cbaf354a559b
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 228
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ari_Attack_Left_1_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 382
+        width: 487
+        height: 342
+      alignment: 9
+      pivot: {x: 0.57289528, y: 0.03508772}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff740f6a5462504f9c9b5fb42db09af7
+      internalID: -39389547382812593
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_1_2
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 382
+        width: 404
+        height: 342
+      alignment: 9
+      pivot: {x: 0.51485149, y: 0.03508772}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d38565cbcb7151dca57ccc9fe7cf72d3
+      internalID: -3205043633838272036
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_1_3
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 382
+        width: 405
+        height: 342
+      alignment: 9
+      pivot: {x: 0.52345679, y: 0.03508772}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c5d76433b135f029fc05d7ac05c7b1e
+      internalID: 2043919837022084866
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_1_4
+      rect:
+        serializedVersion: 2
+        x: 1296
+        y: 382
+        width: 392
+        height: 342
+      alignment: 9
+      pivot: {x: 0.54591837, y: 0.03508772}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a59417e476ac5b1bad009045ef4fc2f0
+      internalID: -6515556490887275749
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_1_5
+      rect:
+        serializedVersion: 2
+        x: 1688
+        y: 382
+        width: 484
+        height: 342
+      alignment: 9
+      pivot: {x: 0.53925620, y: 0.03508772}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 036e0f4d4acb53d8bbb04a2b2782c083
+      internalID: 247151854193693656
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_2_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 494
+        height: 382
+      alignment: 9
+      pivot: {x: 0.69635628, y: 0.13874346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66676ae83a315db09aa7af1430ead4c7
+      internalID: 7378984060111117744
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_2_2
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 0
+        width: 436
+        height: 382
+      alignment: 9
+      pivot: {x: 0.59862385, y: 0.13874346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b6b5e315995548095bc9bd5ae7e1ca3
+      internalID: 6587462446008849536
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_2_3
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 0
+        width: 425
+        height: 382
+      alignment: 9
+      pivot: {x: 0.54588235, y: 0.13874346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 083a0b13ad2e593cabc138bda9e0a4d4
+      internalID: 592798480090421564
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_2_4
+      rect:
+        serializedVersion: 2
+        x: 1355
+        y: 0
+        width: 408
+        height: 382
+      alignment: 9
+      pivot: {x: 0.45588235, y: 0.13874346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 239e18535f7154d48b90f2ad9bb7facf
+      internalID: 2566515584010376404
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Attack_Left_2_5
+      rect:
+        serializedVersion: 2
+        x: 1763
+        y: 0
+        width: 409
+        height: 382
+      alignment: 9
+      pivot: {x: 0.46210269, y: 0.13874346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a87ea9ca7855b85bd0d11635185fb22
+      internalID: 758833020781550469
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 893c40118cbe58c1a42ce4133b44eed2
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ari_Attack_Left_1_1: -39389547382812593
+      Ari_Attack_Left_1_2: -3205043633838272036
+      Ari_Attack_Left_1_3: 2043919837022084866
+      Ari_Attack_Left_1_4: -6515556490887275749
+      Ari_Attack_Left_1_5: 247151854193693656
+      Ari_Attack_Left_2_1: 7378984060111117744
+      Ari_Attack_Left_2_2: 6587462446008849536
+      Ari_Attack_Left_2_3: 592798480090421564
+      Ari_Attack_Left_2_4: 2566515584010376404
+      Ari_Attack_Left_2_5: 758833020781550469
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

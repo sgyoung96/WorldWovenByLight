@@ -30,6 +30,7 @@ public sealed class AriTouchControls : MonoBehaviour
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
+    internal bool BlocksAttack => IsModalOpen || inspectedPrism;
 
     internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait, MissionDialogue dialogue) =>
         hud.ShowMissionIntro(mission, portrait, ariDialoguePortrait, dialogue);
