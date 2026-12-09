@@ -9,6 +9,8 @@ public sealed class AriTouchControls : MonoBehaviour
     [SerializeField] private PrismProximityDisplay proximityDisplay;
     [SerializeField] private Font font;
     [SerializeField] private InspectionMission inspectionMission;
+    [SerializeField] private string sceneMissionId;
+    [SerializeField] private Texture2D ariDialoguePortrait;
 
     private GameObject uiRoot;
     private RectTransform safeArea;
@@ -29,8 +31,8 @@ public sealed class AriTouchControls : MonoBehaviour
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
 
-    internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait) =>
-        hud.ShowMissionIntro(mission, portrait);
+    internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait, MissionDialogue dialogue) =>
+        hud.ShowMissionIntro(mission, portrait, ariDialoguePortrait, dialogue);
 
     private void Awake()
     {
@@ -114,7 +116,7 @@ public sealed class AriTouchControls : MonoBehaviour
         actionLabel.text = SystemText.Get("game.action.inspect");
         SetActionAvailable(false);
 
-        hud = new GameplayHud(safeArea, font, disc, inspectionMission, joystick.Release);
+        hud = new GameplayHud(safeArea, font, disc, inspectionMission, sceneMissionId, joystick.Release);
     }
 
     private void OnEnable()

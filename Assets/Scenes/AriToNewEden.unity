@@ -1537,6 +1537,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
+      propertyPath: sceneMissionId
+      value: chapter1.defeatSatan
+      objectReference: {fileID: 0}
+    - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
+      propertyPath: ariDialoguePortrait
+      value:
+      objectReference: {fileID: 2800000, guid: 2c55b68b20274cc98353842576a993b7, type: 3}
     - target: {fileID: 1415391463, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
       propertyPath: map
       value:

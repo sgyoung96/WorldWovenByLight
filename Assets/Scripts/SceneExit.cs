@@ -9,6 +9,9 @@ public sealed class SceneExit : MonoBehaviour
     [SerializeField] private InspectionMission previousMission;
     [SerializeField] private string nextMissionId;
     [SerializeField] private Texture2D nextMissionPortrait;
+    [SerializeField] private TextAsset nextMissionDialogueGraph;
+    [SerializeField] private TextAsset dialogueTexts;
+    [SerializeField] private TextAsset dialogueCharacters;
 
     private bool loading;
 
@@ -28,7 +31,8 @@ public sealed class SceneExit : MonoBehaviour
         if (announceNextMission && MissionCatalog.TryGet(nextMissionId, out var nextMission))
         {
             Texture2D portrait = nextMissionPortrait;
-            transition.completed += _ => ShowMissionIntro(sceneName, nextMission, portrait);
+            var dialogue = MissionDialogue.Load(nextMissionDialogueGraph, dialogueTexts, dialogueCharacters);
+            transition.completed += _ => ShowMissionIntro(sceneName, nextMission, portrait, dialogue);
         }
     }
 
@@ -63,7 +67,8 @@ public sealed class SceneExit : MonoBehaviour
         }
     }
 
-    private static void ShowMissionIntro(string sceneName, MissionCatalog.Definition mission, Texture2D portrait)
+    private static void ShowMissionIntro(string sceneName, MissionCatalog.Definition mission, Texture2D portrait,
+        MissionDialogue dialogue)
     {
         Scene scene = SceneManager.GetSceneByName(sceneName);
         if (!scene.isLoaded)
@@ -75,7 +80,7 @@ public sealed class SceneExit : MonoBehaviour
             if (!controls || !controls.isActiveAndEnabled)
                 continue;
 
-            controls.ShowMissionIntro(mission, portrait);
+            controls.ShowMissionIntro(mission, portrait, dialogue);
             return;
         }
     }

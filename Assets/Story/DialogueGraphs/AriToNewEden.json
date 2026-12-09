@@ -1,0 +1,70 @@
+{
+  "chapterId": "chapter1",
+  "startNodeId": "satan_intro",
+  "nodes": [
+    {
+      "id": "satan_intro",
+      "type": "Dialogue",
+      "characterId": "satan",
+      "textId": "chapter1.satan.intro.01",
+      "nextNodeId": "ari_choice"
+    },
+    {
+      "id": "ari_choice",
+      "type": "Choice",
+      "characterId": "ari",
+      "choices": [
+        {
+          "id": "chapter1.satan.talk",
+          "textId": "chapter1.satan.choice.talk",
+          "nextNodeId": "talk_01"
+        },
+        {
+          "id": "chapter1.satan.fight",
+          "textId": "chapter1.satan.choice.fight",
+          "nextNodeId": "encounter_end"
+        }
+      ]
+    },
+    {
+      "id": "talk_01",
+      "type": "Dialogue",
+      "characterId": "ari",
+      "textId": "chapter1.satan.talk.01",
+      "nextNodeId": "talk_02"
+    },
+    {
+      "id": "talk_02",
+      "type": "Dialogue",
+      "characterId": "satan",
+      "textId": "chapter1.satan.talk.02",
+      "nextNodeId": "talk_03"
+    },
+    {
+      "id": "talk_03",
+      "type": "Dialogue",
+      "characterId": "ari",
+      "textId": "chapter1.satan.talk.03",
+      "nextNodeId": "talk_04"
+    },
+    {
+      "id": "talk_04",
+      "type": "Dialogue",
+      "characterId": "satan",
+      "textId": "chapter1.satan.talk.04",
+      "nextNodeId": "talk_05"
+    },
+    {
+      "id": "talk_05",
+      "type": "Dialogue",
+      "characterId": "ari",
+      "textId": "chapter1.satan.talk.05",
+      "nextNodeId": "encounter_end"
+    },
+    {
+      "id": "encounter_end",
+      "type": "End",
+      "endMode": "Complete"
+    }
+  ]
+}

@@ -123,6 +123,60 @@ public sealed class StoryDialogueGraph
     }
 }
 
+internal sealed class MissionDialogue
+{
+    private readonly StoryDialogueGraph graph;
+    private readonly DialogueTextTable texts;
+    private readonly StoryCharacterTable characters;
+
+    internal string StartNodeId => graph.startNodeId;
+
+    private MissionDialogue(StoryDialogueGraph graph, DialogueTextTable texts, StoryCharacterTable characters)
+    {
+        this.graph = graph;
+        this.texts = texts;
+        this.characters = characters;
+    }
+
+    internal static MissionDialogue Load(TextAsset graphAsset, TextAsset textAsset, TextAsset characterAsset)
+    {
+        if (!graphAsset)
+            return null;
+
+        if (!textAsset || !characterAsset)
+        {
+            Debug.LogWarning("Mission dialogue needs text and character data.", graphAsset);
+            return null;
+        }
+
+        try
+        {
+            var graph = JsonUtility.FromJson<StoryDialogueGraph>(graphAsset.text);
+            var texts = JsonUtility.FromJson<DialogueTextTable>(textAsset.text);
+            var characters = JsonUtility.FromJson<StoryCharacterTable>(characterAsset.text);
+            if (graph?.nodes != null && texts?.texts != null && characters?.characters != null)
+                return new MissionDialogue(graph, texts, characters);
+        }
+        catch (ArgumentException error)
+        {
+            Debug.LogWarning(error.Message, graphAsset);
+            return null;
+        }
+
+        Debug.LogWarning("Mission dialogue data is incomplete.", graphAsset);
+        return null;
+    }
+
+    internal StoryDialogueNode FindNode(string id) =>
+        string.IsNullOrEmpty(id) ? null : graph.nodes.Find(node => node?.id == id);
+
+    internal string GetText(string id) =>
+        texts.texts.Find(entry => entry?.id == id)?.text ?? string.Empty;
+
+    internal string GetSpeaker(string id) =>
+        characters.characters.Find(character => character?.id == id)?.name ?? string.Empty;
+}
+
 [Serializable]
 public sealed class StoryDialogueNode
 {

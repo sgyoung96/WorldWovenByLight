@@ -3,7 +3,7 @@
     {
       "id": "chapter1.arisPast",
       "title": "아리의 과거",
-      "description": "조사 기록을 한 페이지씩 모두 열어보세요.",
+      "description": "아리의 과거를 조사하세요.",
       "inspectionObjectives": [
         "game.prism.familyPhoto",
         "game.prism.tableware",
@@ -14,8 +14,7 @@
     {
       "id": "chapter1.defeatSatan",
       "title": "사탄을 멸하라",
-      "introSpeaker": "사탄",
-      "introDialogue": "크하하! 오늘은 네 영혼을 사냥하겠다!"
+      "description": "사탄 박멸"
     }
   ],
   "subMissions": []

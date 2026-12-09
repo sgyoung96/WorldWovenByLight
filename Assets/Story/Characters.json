@@ -5,6 +5,12 @@
       "name": "아리",
       "defaultPosition": "Left",
       "portraitGuid": "2c55b68b20274cc98353842576a993b7"
+    },
+    {
+      "id": "satan",
+      "name": "사탄",
+      "defaultPosition": "Right",
+      "portraitGuid": "f8c784396f4941bcadaa57910a27352a"
     }
   ]
 }

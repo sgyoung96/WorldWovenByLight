@@ -30,6 +30,27 @@ internal static class HudWidgets
         return button;
     }
 
+    internal static Button CreateDialogueChoice(RectTransform parent, Font font, string text, float bottom, float top)
+    {
+        var rect = CreateDialogueRect("Dialogue Choice", parent, new Vector2(0f, bottom), new Vector2(1f, top));
+        var surface = rect.gameObject.AddComponent<Image>();
+        surface.color = new Color(Ink.r, Ink.g, Ink.b, .94f);
+        rect.gameObject.AddComponent<Outline>().effectColor = Gold;
+
+        var label = CreateDialogueLabel(font, "Choice Text", rect, new Vector2(.06f, .12f), new Vector2(.94f, .88f), 28);
+        label.text = text;
+        label.alignment = TextAnchor.MiddleCenter;
+
+        var button = rect.gameObject.AddComponent<Button>();
+        button.targetGraphic = surface;
+        var colors = button.colors;
+        colors.highlightedColor = new Color(1f, .93f, .77f);
+        colors.selectedColor = colors.highlightedColor;
+        colors.colorMultiplier = 1.2f;
+        button.colors = colors;
+        return button;
+    }
+
     internal static RectTransform CreateDialogueRect(string name, Transform parent, Vector2 min, Vector2 max)
     {
         var rect = CreateRect(name, parent, min, Vector2.zero, Vector2.zero);
