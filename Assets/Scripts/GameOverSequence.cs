@@ -10,9 +10,9 @@ internal sealed class GameOverSequence : MonoBehaviour
 
     internal static GameObject Show(Transform parent, Font font)
     {
-        var overlay = CreateDialogueRect("Game Over", parent, Vector2.zero, Vector2.one);
+        var overlay = CreateAnchoredRect("Game Over", parent, Vector2.zero, Vector2.one);
         var backdrop = overlay.gameObject.AddComponent<Image>();
-        backdrop.color = DialogueBackdrop;
+        backdrop.color = DialogueUI.Backdrop;
 
         var title = CreateLabel(font, "Title", overlay, new Vector2(0f, 104f), 56);
         title.rectTransform.anchorMin = new Vector2(.05f, .5f);
@@ -38,7 +38,7 @@ internal sealed class GameOverSequence : MonoBehaviour
         {
             yield return null;
             progress = (float)((Time.realtimeSinceStartupAsDouble - start) / FadeDuration);
-            backdrop.color = Color.Lerp(DialogueBackdrop, Color.black, progress);
+            backdrop.color = Color.Lerp(DialogueUI.Backdrop, Color.black, progress);
         }
 
         title.SetActive(true);

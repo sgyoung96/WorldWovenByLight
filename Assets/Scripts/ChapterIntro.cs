@@ -20,10 +20,9 @@ public sealed class ChapterIntro : MonoBehaviour
     [SerializeField] private string nextScene;
 
     private GameObject titleScreen;
-    private GameObject dialogueScreen;
+    private DialogueUI dialogueScreen;
     private Text dialogue;
     private Button dialogueButton;
-    private RectTransform safeContent;
     private Rect lastSafeArea;
     private Vector2Int lastScreenSize;
     private string[] activeLines;
@@ -56,15 +55,10 @@ public sealed class ChapterIntro : MonoBehaviour
         titleShadow.effectColor = new Color(0.02f, 0.025f, 0.05f, 0.85f);
         titleShadow.effectDistance = new Vector2(2f, -3f);
 
-        var dialogueRoot = CreateRect("Dialogue", transform, Vector2.zero, Vector2.one);
-        dialogueScreen = dialogueRoot.gameObject;
-        dialogueRoot.gameObject.AddComponent<Image>().color = HudWidgets.DialogueBackdrop;
-        HudWidgets.CreateDialoguePortrait(dialogueRoot, "Ari Portrait", character, left: true);
-
-        safeContent = CreateRect("Safe area", dialogueRoot, Vector2.zero, Vector2.one);
-        dialogueButton = HudWidgets.CreateDialoguePanel(safeContent, font, speakerName, out dialogue);
+        dialogueScreen = new DialogueUI("Dialogue", transform, font, character);
+        dialogueButton = dialogueScreen.CreatePanel(speakerName, out dialogue);
         dialogueButton.onClick.AddListener(AdvanceDialogue);
-        dialogueScreen.SetActive(false);
+        dialogueScreen.Root.SetActive(false);
     }
 
     private void Update()
@@ -77,8 +71,7 @@ public sealed class ChapterIntro : MonoBehaviour
         lastScreenSize = screenSize;
         lastSafeArea = safeArea;
         var screen = new Vector2(screenSize.x, screenSize.y);
-        safeContent.anchorMin = safeArea.min / screen;
-        safeContent.anchorMax = safeArea.max / screen;
+        dialogueScreen.SetSafeArea(safeArea.min / screen, safeArea.max / screen);
     }
 
     private void ShowDialogue()
@@ -100,7 +93,7 @@ public sealed class ChapterIntro : MonoBehaviour
 
         lineIndex = 0;
         dialogue.text = activeLines[lineIndex];
-        dialogueScreen.SetActive(true);
+        dialogueScreen.Root.SetActive(true);
     }
 
     private void AdvanceDialogue()

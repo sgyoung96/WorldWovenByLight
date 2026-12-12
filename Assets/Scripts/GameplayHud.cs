@@ -19,11 +19,10 @@ internal sealed class GameplayHud
     private Text[] missionObjectiveProgress;
     private MissionCatalog.Definition currentMission;
     private bool missionComplete;
-    private GameObject missionDialogue;
-    private RectTransform dialogueSafeArea;
+    private DialogueUI missionDialogue;
     private GameObject gameOverScreen;
 
-    internal bool IsModalOpen => settingsMenu.IsOpen || missionDialogue || gameOverScreen;
+    internal bool IsModalOpen => settingsMenu.IsOpen || missionDialogue != null || gameOverScreen;
     internal bool CanCompleteMainMission => currentMission?.MissionCategory == MissionCatalog.Category.Main && !missionComplete;
     private static string GetMissionCategoryText(MissionCatalog.Category category) =>
         SystemText.Get(category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
@@ -106,105 +105,19 @@ internal sealed class GameplayHud
     private void ShowMissionDialogue(MissionDialogue dialogue, Texture2D portrait, Texture2D ariPortrait,
         Action startCombat)
     {
-        var overlay = CreateDialogueRect("Mission Dialogue", safeArea.parent, Vector2.zero, Vector2.one);
-        missionDialogue = overlay.gameObject;
-        overlay.gameObject.AddComponent<Image>().color = DialogueBackdrop;
-
-        var missionArtwork = CreateDialoguePortrait(overlay, "Mission Portrait", portrait, left: false);
-        var ariArtwork = CreateDialoguePortrait(overlay, "Ari Portrait", ariPortrait, left: true);
-        if (ariArtwork)
-            ariArtwork.SetActive(false);
-
-        dialogueSafeArea = CreateDialogueRect("Safe Area", overlay, safeArea.anchorMin, safeArea.anchorMax);
-        RectTransform step = null;
-        ShowNode(dialogue.StartNodeId);
-
-        void ShowNode(string nodeId)
+        missionDialogue = new DialogueUI("Mission Dialogue", safeArea.parent, font, ariPortrait, portrait);
+        missionDialogue.SetSafeArea(safeArea.anchorMin, safeArea.anchorMax);
+        missionDialogue.ShowGraph(dialogue, endMode =>
         {
-            if (step)
-            {
-                step.gameObject.SetActive(false);
-                UnityEngine.Object.Destroy(step.gameObject);
-            }
+            missionDialogue.Root.SetActive(false);
+            UnityEngine.Object.Destroy(missionDialogue.Root);
+            missionDialogue = null;
 
-            var node = dialogue.FindNode(nodeId);
-            if (node != null && (node.type != "Choice" || !string.IsNullOrEmpty(node.textId)))
-            {
-                bool showPortrait = dialogue.ShouldShowPortrait(node.characterId);
-                bool ariSpeaking = ariArtwork && node.characterId == "ari";
-                if (ariArtwork)
-                    ariArtwork.SetActive(showPortrait && ariSpeaking);
-                if (missionArtwork)
-                    missionArtwork.SetActive(showPortrait && !ariSpeaking);
-            }
-
-            switch (node?.type)
-            {
-                case "Dialogue":
-                case "Narration":
-                {
-                    var button = CreateMissionDialoguePanel(dialogueSafeArea, dialogue, node);
-                    step = (RectTransform)button.transform;
-                    button.onClick.AddListener(() => ShowNode(node.nextNodeId));
-                    break;
-                }
-                case "Choice" when node.choices?.Count > 0:
-                    step = ShowMissionChoices(dialogue, node, ShowNode);
-                    break;
-                case "End":
-                    CloseMissionDialogue();
-                    if (node.endMode == "GameOver")
-                        gameOverScreen = GameOverSequence.Show(safeArea.parent, font);
-                    else if (node.endMode == "StartCombat")
-                        startCombat();
-                    break;
-                default:
-                    Debug.LogWarning($"Cannot show mission dialogue node '{nodeId}' ({node?.type ?? "missing"}).");
-                    CloseMissionDialogue();
-                    break;
-            }
-        }
-    }
-
-    private Button CreateMissionDialoguePanel(RectTransform parent, MissionDialogue dialogue, StoryDialogueNode node)
-    {
-        var button = CreateDialoguePanel(parent, font, dialogue.GetSpeaker(node.characterId), out var line,
-            showSpeaker: node.characterId != "system");
-        line.text = dialogue.GetText(node.textId);
-        return button;
-    }
-
-    private RectTransform ShowMissionChoices(MissionDialogue dialogue, StoryDialogueNode node, Action<string> showNode)
-    {
-        var step = CreateDialogueRect("Dialogue Choices", dialogueSafeArea, Vector2.zero, Vector2.one);
-        var choiceArea = CreateDialogueRect("Choice Buttons", step, new Vector2(.07f, .035f), new Vector2(.93f, .29f));
-        for (int index = 0; index < node.choices.Count; index++)
-        {
-            var option = node.choices[index];
-            float top = 1f - (float)index / node.choices.Count;
-            float bottom = top - .88f / node.choices.Count;
-            var choice = CreateDialogueChoice(choiceArea, font, dialogue.GetText(option.textId), bottom, top);
-            choice.onClick.AddListener(() => showNode(option.nextNodeId));
-        }
-
-        if (!string.IsNullOrEmpty(node.textId))
-        {
-            var prompt = CreateMissionDialoguePanel(step, dialogue, node);
-            var rect = (RectTransform)prompt.transform;
-            rect.anchorMin = new Vector2(.07f, .31f);
-            rect.anchorMax = new Vector2(.93f, .535f);
-            prompt.interactable = false;
-        }
-
-        return step;
-    }
-
-    private void CloseMissionDialogue()
-    {
-        missionDialogue.SetActive(false);
-        UnityEngine.Object.Destroy(missionDialogue);
-        missionDialogue = null;
-        dialogueSafeArea = null;
+            if (endMode == "GameOver")
+                gameOverScreen = GameOverSequence.Show(safeArea.parent, font);
+            else if (endMode == "StartCombat")
+                startCombat();
+        });
     }
 
     internal void Disable()
@@ -309,11 +222,7 @@ internal sealed class GameplayHud
 
     internal void PositionMissionHud()
     {
-        if (dialogueSafeArea)
-        {
-            dialogueSafeArea.anchorMin = safeArea.anchorMin;
-            dialogueSafeArea.anchorMax = safeArea.anchorMax;
-        }
+        missionDialogue?.SetSafeArea(safeArea.anchorMin, safeArea.anchorMax);
 
         if (!missionButton)
             return;
