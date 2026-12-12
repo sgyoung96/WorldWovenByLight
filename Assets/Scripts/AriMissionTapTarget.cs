@@ -5,14 +5,10 @@ using UnityEngine.UI;
 
 internal sealed class AriMissionTapTarget : Image, IPointerClickHandler, IDragHandler
 {
-    private const int RequiredTaps = 3;
-    private const double MaxTapInterval = 0.5;
-
+    private readonly EasterEggTapSequence missionTaps = new();
     private SpriteRenderer character;
     private Camera worldCamera;
     private Action completeMission;
-    private double lastTapTime;
-    private int consecutiveTaps;
 
     internal void Initialize(SpriteRenderer character, Camera worldCamera, Action completeMission)
     {
@@ -29,26 +25,15 @@ internal sealed class AriMissionTapTarget : Image, IPointerClickHandler, IDragHa
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left)
-            return;
-
-        double tapTime = Time.unscaledTimeAsDouble;
-        if (tapTime - lastTapTime > MaxTapInterval)
-            consecutiveTaps = 0;
-
-        lastTapTime = tapTime;
-        if (++consecutiveTaps == RequiredTaps)
-        {
-            consecutiveTaps = 0;
+        if (eventData.button == PointerEventData.InputButton.Left && missionTaps.RegisterTap())
             completeMission();
-        }
     }
 
     public void OnDrag(PointerEventData eventData) => eventData.eligibleForClick = false;
 
     protected override void OnDisable()
     {
-        consecutiveTaps = 0;
+        missionTaps.Reset();
         base.OnDisable();
     }
 }

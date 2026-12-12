@@ -14,8 +14,6 @@ public sealed class PrologueSequence : MonoBehaviour
     [SerializeField, Min(0f)] private float endingPause = 3f;
 
     private const float MaxScrollFrameTime = 0.05f;
-    private const int SkipTapCount = 3;
-    private const double MaxSkipTapInterval = 0.5;
 
     private RectTransform safeContent;
     private RectTransform viewport;
@@ -26,8 +24,8 @@ public sealed class PrologueSequence : MonoBehaviour
     private float startPosition;
     private float endPosition;
     private float endingTime;
-    private double lastTapTime;
-    private int consecutiveTaps;
+    private readonly EasterEggTapSequence skipTaps = new();
+    private bool waitingForSkipRelease;
     private bool fastScroll;
     private bool loading;
 
@@ -76,7 +74,7 @@ public sealed class PrologueSequence : MonoBehaviour
 
         var touchPress = Touchscreen.current?.primaryTouch.press;
         var mousePress = Mouse.current?.leftButton;
-        if (consecutiveTaps == SkipTapCount)
+        if (waitingForSkipRelease)
         {
             // Finish the skip gesture before the chapter title can receive pointer input.
             if (touchPress?.isPressed != true && mousePress?.isPressed != true)
@@ -87,12 +85,8 @@ public sealed class PrologueSequence : MonoBehaviour
         bool layoutChanged = UpdateLayout();
         if (touchPress?.wasPressedThisFrame == true || mousePress?.wasPressedThisFrame == true)
         {
-            double tapTime = Time.unscaledTimeAsDouble;
-            if (tapTime - lastTapTime > MaxSkipTapInterval)
-                consecutiveTaps = 0;
-
-            lastTapTime = tapTime;
-            if (++consecutiveTaps == SkipTapCount)
+            waitingForSkipRelease = skipTaps.RegisterTap();
+            if (waitingForSkipRelease)
                 return;
 
             fastScroll = !fastScroll;
