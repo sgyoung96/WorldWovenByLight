@@ -29,6 +29,24 @@ internal static class MissionRepository
         return changed;
     }
 
+    private static string DialogueNodeKey(string missionId) => $"mission.{missionId}.dialogueNode";
+
+    internal static bool HasDialogueMission(string missionId) => PlayerPrefs.HasKey(DialogueNodeKey(missionId));
+
+    internal static void BeginDialogueMission(string missionId)
+    {
+        if (!HasDialogueMission(missionId) && !IsCompleted(missionId))
+            SaveDialogueNode(missionId, string.Empty);
+    }
+
+    internal static string ReadDialogueNode(string missionId) => PlayerPrefs.GetString(DialogueNodeKey(missionId));
+
+    internal static void SaveDialogueNode(string missionId, string nodeId)
+    {
+        PlayerPrefs.SetString(DialogueNodeKey(missionId), nodeId);
+        PlayerPrefs.Save();
+    }
+
     internal static bool IsCompleted(string missionId) => PlayerPrefs.HasKey(CompletionKey(missionId));
 
     internal static bool TryMarkCompleted(string missionId)

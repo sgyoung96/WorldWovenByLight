@@ -8,11 +8,6 @@ public sealed class SceneExit : MonoBehaviour
     [SerializeField] private string destinationSpawn;
     [SerializeField] private InspectionMission previousMission;
     [SerializeField] private string nextMissionId;
-    [SerializeField] private Texture2D nextMissionPortrait;
-    [SerializeField] private TextAsset nextMissionDialogueGraph;
-    [SerializeField] private TextAsset dialogueTexts;
-    [SerializeField] private TextAsset dialogueCharacters;
-
     private bool loading;
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -22,18 +17,13 @@ public sealed class SceneExit : MonoBehaviour
             return;
 
         loading = true;
-        bool announceNextMission = previousMission && previousMission.IsComplete;
+        if (previousMission && previousMission.IsComplete && !string.IsNullOrEmpty(nextMissionId))
+            MissionRepository.BeginDialogueMission(nextMissionId);
         string sceneName = destinationScene;
-        AsyncOperation transition = SceneManager.LoadSceneAsync(sceneName);
         if (!string.IsNullOrEmpty(destinationSpawn))
             MoveAriOnArrival(sceneName, destinationSpawn);
 
-        if (announceNextMission && MissionCatalog.TryGet(nextMissionId, out var nextMission))
-        {
-            Texture2D portrait = nextMissionPortrait;
-            var dialogue = MissionDialogue.Load(nextMissionDialogueGraph, dialogueTexts, dialogueCharacters);
-            transition.completed += _ => ShowMissionIntro(sceneName, nextMission, portrait, dialogue);
-        }
+        SceneManager.LoadSceneAsync(sceneName);
     }
 
     private static void MoveAriOnArrival(string sceneName, string spawnName)
@@ -64,24 +54,6 @@ public sealed class SceneExit : MonoBehaviour
                 body.position = spawn.transform.position;
                 return;
             }
-        }
-    }
-
-    private static void ShowMissionIntro(string sceneName, MissionCatalog.Definition mission, Texture2D portrait,
-        MissionDialogue dialogue)
-    {
-        Scene scene = SceneManager.GetSceneByName(sceneName);
-        if (!scene.isLoaded)
-            return;
-
-        foreach (GameObject root in scene.GetRootGameObjects())
-        {
-            var controls = root.GetComponentInChildren<AriTouchControls>();
-            if (!controls || !controls.isActiveAndEnabled)
-                continue;
-
-            controls.ShowMissionIntro(mission, portrait, dialogue);
-            return;
         }
     }
 }

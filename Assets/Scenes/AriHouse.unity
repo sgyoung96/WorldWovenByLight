@@ -2624,10 +2624,6 @@ MonoBehaviour:
   destinationScene: AriToNewEden
   previousMission: {fileID: 1835271104}
   nextMissionId: chapter1.defeatSatan
-  nextMissionPortrait: {fileID: 2800000, guid: f8c784396f4941bcadaa57910a27352a, type: 3}
-  nextMissionDialogueGraph: {fileID: 4900000, guid: 3b054fdb506f4386a6a002e26239a609, type: 3}
-  dialogueTexts: {fileID: 4900000, guid: 4627de10ba344ed7819d486607f39e05, type: 3}
-  dialogueCharacters: {fileID: 4900000, guid: 27eaee6ff9914108b2b9af4ff551d566, type: 3}
 --- !u!114 &1835271104
 MonoBehaviour:
   m_ObjectHideFlags: 0

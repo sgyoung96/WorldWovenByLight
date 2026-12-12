@@ -15,6 +15,10 @@ public sealed class AriTouchControls : MonoBehaviour
     [SerializeField] private string sceneMissionId;
     [SerializeField] private Texture2D ariDialoguePortrait;
     [SerializeField] private GameObject combatEnemies;
+    [SerializeField] private Texture2D missionPortrait;
+    [SerializeField] private TextAsset missionDialogueGraph;
+    [SerializeField] private TextAsset dialogueTexts;
+    [SerializeField] private TextAsset dialogueCharacters;
 
     private GameObject uiRoot;
     private RectTransform safeArea;
@@ -40,8 +44,19 @@ public sealed class AriTouchControls : MonoBehaviour
     internal bool BlocksAttack => IsModalOpen || inspectedPrism;
     internal event Action<AriMovement.Attack> AttackPressed;
 
-    internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait, MissionDialogue dialogue) =>
-        hud.ShowMissionIntro(mission, portrait, ariDialoguePortrait, dialogue, StartCombat);
+    private bool CanUseMissionEasterEgg => !BlocksAttack && hud.CanCompleteMainMission &&
+        (!combatEnemies || combatEnemies.activeInHierarchy);
+
+    private void Start()
+    {
+        if (string.IsNullOrEmpty(sceneMissionId) ||
+            (!MissionRepository.HasDialogueMission(sceneMissionId) && !MissionRepository.IsCompleted(sceneMissionId)) ||
+            !MissionCatalog.TryGet(sceneMissionId, out var mission))
+            return;
+
+        var dialogue = MissionDialogue.Load(missionDialogueGraph, dialogueTexts, dialogueCharacters);
+        hud.ShowMissionIntro(mission, missionPortrait, ariDialoguePortrait, dialogue, StartCombat);
+    }
 
     private void StartCombat()
     {
@@ -51,7 +66,7 @@ public sealed class AriTouchControls : MonoBehaviour
 
     private void CompleteMainMission()
     {
-        if (!BlocksAttack && hud.TryCompleteMainMission() && combatEnemies)
+        if (CanUseMissionEasterEgg && hud.TryCompleteMainMission() && combatEnemies)
             combatEnemies.SetActive(false);
     }
 
@@ -126,7 +141,7 @@ public sealed class AriTouchControls : MonoBehaviour
         actionLabel.text = SystemText.Get("game.action.inspect");
         SetActionAvailable(false);
 
-        hud = new GameplayHud(safeArea, font, disc, inspectionMission, sceneMissionId, joystick.Release);
+        hud = new GameplayHud(safeArea, font, disc, inspectionMission, joystick.Release);
 
         var tapTarget = CreateRect("Ari Mission Tap Target", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
         tapTarget.anchorMax = Vector2.one;
@@ -192,7 +207,7 @@ public sealed class AriTouchControls : MonoBehaviour
         if (attackButtons.gameObject.activeSelf != showAttackButtons)
             attackButtons.gameObject.SetActive(showAttackButtons);
 
-        missionTapTarget.enabled = showAttackButtons && hud.CanCompleteMainMission;
+        missionTapTarget.enabled = CanUseMissionEasterEgg;
 
         bool available = inspectedPrism || proximityDisplay.FindClosest();
         if (actionButton.interactable != available)

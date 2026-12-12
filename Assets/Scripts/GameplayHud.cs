@@ -45,7 +45,7 @@ internal sealed class GameplayHud
         SystemText.Get(category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
 
     internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, InspectionMission inspectionMission,
-        string sceneMissionId, Action releaseJoystick)
+        Action releaseJoystick)
     {
         this.safeArea = safeArea;
         this.font = font;
@@ -56,8 +56,6 @@ internal sealed class GameplayHud
         CreateMissionHud(releaseJoystick);
         if (inspectionMission && inspectionMission.TryInitialize())
             SetMission(inspectionMission.Definition, inspectionMission.ObjectiveCount);
-        else if (!string.IsNullOrEmpty(sceneMissionId) && MissionCatalog.TryGet(sceneMissionId, out var mission))
-            SetMission(mission);
         settingsMenu = new SettingsMenu(safeArea, font);
         settingsIcon.raycastTarget = true;
         var settingsButton = settingsIcon.gameObject.AddComponent<Button>();
@@ -100,10 +98,12 @@ internal sealed class GameplayHud
             return;
 
         SetMissionDetailsOpen(false);
+        string savedNode = MissionRepository.ReadDialogueNode(mission.id);
         if (dialogue != null)
-            ShowMissionDialogue(dialogue, portrait, ariPortrait, startCombat);
+            ShowMissionDialogue(dialogue, portrait, ariPortrait, savedNode, startCombat);
 
-        ShowMissionIntro(mission.MissionCategory, mission.title, safeArea.parent);
+        if (string.IsNullOrEmpty(savedNode))
+            ShowMissionIntro(mission.MissionCategory, mission.title, safeArea.parent);
     }
 
     private void ShowMissionIntro(MissionCatalog.Category category, string missionTitle, Transform parent = null)
@@ -123,11 +123,11 @@ internal sealed class GameplayHud
     }
 
     private void ShowMissionDialogue(MissionDialogue dialogue, Texture2D portrait, Texture2D ariPortrait,
-        Action startCombat)
+        string savedNode, Action startCombat)
     {
         missionDialogue = new DialogueUI("Mission Dialogue", safeArea.parent, font, ariPortrait, portrait);
         missionDialogue.SetSafeArea(safeArea.anchorMin, safeArea.anchorMax);
-        missionDialogue.ShowGraph(dialogue, endMode =>
+        missionDialogue.ShowGraph(dialogue, savedNode, node => MissionRepository.SaveDialogueNode(currentMission.id, node), endMode =>
         {
             missionDialogue.Root.SetActive(false);
             UnityEngine.Object.Destroy(missionDialogue.Root);

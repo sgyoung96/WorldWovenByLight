@@ -1538,6 +1538,26 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
+      propertyPath: sceneMissionId
+      value: chapter1.defeatSatan
+      objectReference: {fileID: 0}
+    - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
+      propertyPath: missionPortrait
+      value:
+      objectReference: {fileID: 2800000, guid: f8c784396f4941bcadaa57910a27352a, type: 3}
+    - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
+      propertyPath: missionDialogueGraph
+      value:
+      objectReference: {fileID: 4900000, guid: 3b054fdb506f4386a6a002e26239a609, type: 3}
+    - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
+      propertyPath: dialogueTexts
+      value:
+      objectReference: {fileID: 4900000, guid: 4627de10ba344ed7819d486607f39e05, type: 3}
+    - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
+      propertyPath: dialogueCharacters
+      value:
+      objectReference: {fileID: 4900000, guid: 27eaee6ff9914108b2b9af4ff551d566, type: 3}
+    - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
       propertyPath: combatEnemies
       value:
       objectReference: {fileID: 1835271200}

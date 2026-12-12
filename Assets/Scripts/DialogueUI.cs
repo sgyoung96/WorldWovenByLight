@@ -32,13 +32,13 @@ internal sealed class DialogueUI
 
     internal Button CreatePanel(string speaker, out Text line) => CreatePanel(Content, font, speaker, out line);
 
-    internal void ShowGraph(MissionDialogue dialogue, Action<string> onFinished)
+    internal void ShowGraph(MissionDialogue dialogue, string savedNode, Action<string> onNodeShown, Action<string> onFinished)
     {
         if (ariArtwork)
             ariArtwork.SetActive(false);
 
         RectTransform step = null;
-        ShowNode(dialogue.StartNodeId);
+        ShowNode(dialogue.FindNode(savedNode) != null ? savedNode : dialogue.StartNodeId);
 
         void ShowNode(string nodeId)
         {
@@ -49,6 +49,11 @@ internal sealed class DialogueUI
             }
 
             var node = dialogue.FindNode(nodeId);
+            if (node != null && nodeId != savedNode)
+            {
+                onNodeShown(nodeId);
+                savedNode = nodeId;
+            }
             if (node != null && (node.type != "Choice" || !string.IsNullOrEmpty(node.textId)))
             {
                 bool showPortrait = dialogue.ShouldShowPortrait(node.characterId);
