@@ -173,8 +173,16 @@ internal sealed class MissionDialogue
     internal string GetText(string id) =>
         texts.texts.Find(entry => entry?.id == id)?.text ?? string.Empty;
 
-    internal string GetSpeaker(string id) =>
-        characters.characters.Find(character => character?.id == id)?.name ?? string.Empty;
+    internal string GetSpeaker(string id) => FindCharacter(id)?.name ?? string.Empty;
+
+    internal bool ShouldShowPortrait(string id)
+    {
+        var character = FindCharacter(id);
+        return character == null || !string.IsNullOrEmpty(character.portraitGuid);
+    }
+
+    private StoryCharacter FindCharacter(string id) =>
+        characters.characters.Find(character => character != null && character.id == id);
 }
 
 [Serializable]

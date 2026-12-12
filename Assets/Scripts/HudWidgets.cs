@@ -10,18 +10,23 @@ internal static class HudWidgets
     internal static readonly Color DialogueBackdrop = new(0f, 0f, 0f, 0.28f);
 
     internal static Button CreateDialoguePanel(RectTransform safeArea, Font font, string speaker,
-        out Text line)
+        out Text line, bool showSpeaker = true)
     {
         var panel = CreateDialogueRect("Dialogue Panel", safeArea, new Vector2(.07f, .035f), new Vector2(.93f, .26f));
         var surface = panel.gameObject.AddComponent<Image>();
         surface.color = new Color(Ink.r, Ink.g, Ink.b, .94f);
         panel.gameObject.AddComponent<Outline>().effectColor = Gold;
 
-        var name = CreateDialogueLabel(font, "Speaker", panel, new Vector2(.06f, .63f), new Vector2(.94f, .9f), 24);
-        name.text = speaker;
-        name.color = Gold;
-        name.fontStyle = FontStyle.Bold;
-        line = CreateDialogueLabel(font, "Line", panel, new Vector2(.06f, .12f), new Vector2(.94f, .64f), 30);
+        if (showSpeaker)
+        {
+            var name = CreateDialogueLabel(font, "Speaker", panel, new Vector2(.06f, .63f), new Vector2(.94f, .9f), 24);
+            name.text = speaker;
+            name.color = Gold;
+            name.fontStyle = FontStyle.Bold;
+        }
+
+        line = CreateDialogueLabel(font, "Line", panel, new Vector2(.06f, .12f),
+            new Vector2(.94f, showSpeaker ? .64f : .88f), 30);
 
         var button = panel.gameObject.AddComponent<Button>();
         button.targetGraphic = surface;

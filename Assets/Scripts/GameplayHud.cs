@@ -111,11 +111,12 @@ internal sealed class GameplayHud
             var node = dialogue.FindNode(nodeId);
             if (node != null && (node.type != "Choice" || !string.IsNullOrEmpty(node.textId)))
             {
+                bool showPortrait = dialogue.ShouldShowPortrait(node.characterId);
                 bool ariSpeaking = ariArtwork && node.characterId == "ari";
                 if (ariArtwork)
-                    ariArtwork.SetActive(ariSpeaking);
+                    ariArtwork.SetActive(showPortrait && ariSpeaking);
                 if (missionArtwork)
-                    missionArtwork.SetActive(!ariSpeaking);
+                    missionArtwork.SetActive(showPortrait && !ariSpeaking);
             }
 
             switch (node?.type)
@@ -123,8 +124,7 @@ internal sealed class GameplayHud
                 case "Dialogue":
                 case "Narration":
                 {
-                    var button = CreateDialoguePanel(dialogueSafeArea, font, dialogue.GetSpeaker(node.characterId), out var line);
-                    line.text = dialogue.GetText(node.textId);
+                    var button = CreateMissionDialoguePanel(dialogueSafeArea, dialogue, node);
                     step = (RectTransform)button.transform;
                     button.onClick.AddListener(() => ShowNode(node.nextNodeId));
                     break;
@@ -143,6 +143,14 @@ internal sealed class GameplayHud
         }
     }
 
+    private Button CreateMissionDialoguePanel(RectTransform parent, MissionDialogue dialogue, StoryDialogueNode node)
+    {
+        var button = CreateDialoguePanel(parent, font, dialogue.GetSpeaker(node.characterId), out var line,
+            showSpeaker: node.characterId != "system");
+        line.text = dialogue.GetText(node.textId);
+        return button;
+    }
+
     private RectTransform ShowMissionChoices(MissionDialogue dialogue, StoryDialogueNode node, Action<string> showNode)
     {
         var step = CreateDialogueRect("Dialogue Choices", dialogueSafeArea, Vector2.zero, Vector2.one);
@@ -158,11 +166,10 @@ internal sealed class GameplayHud
 
         if (!string.IsNullOrEmpty(node.textId))
         {
-            var prompt = CreateDialoguePanel(step, font, dialogue.GetSpeaker(node.characterId), out var line);
+            var prompt = CreateMissionDialoguePanel(step, dialogue, node);
             var rect = (RectTransform)prompt.transform;
             rect.anchorMin = new Vector2(.07f, .31f);
             rect.anchorMax = new Vector2(.93f, .535f);
-            line.text = dialogue.GetText(node.textId);
             prompt.interactable = false;
         }
 

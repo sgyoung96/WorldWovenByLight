@@ -11,6 +11,11 @@
       "name": "사탄",
       "defaultPosition": "Right",
       "portraitGuid": "f8c784396f4941bcadaa57910a27352a"
+    },
+    {
+      "id": "system",
+      "name": "System",
+      "defaultPosition": "Left"
     }
   ]
 }

@@ -59,12 +59,19 @@
       "type": "Dialogue",
       "characterId": "ari",
       "textId": "chapter1.satan.talk.05",
-      "nextNodeId": "encounter_end"
+      "nextNodeId": "soul_lost"
     },
     {
       "id": "encounter_end",
       "type": "End",
       "endMode": "Complete"
+    },
+    {
+      "id": "soul_lost",
+      "type": "Dialogue",
+      "characterId": "system",
+      "textId": "chapter1.satan.talk.soulLost",
+      "nextNodeId": "encounter_end"
     }
   ]
 }
