@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D))]
 public sealed class AriMovement : MonoBehaviour
 {
+    internal const float DefaultMoveSpeed = 3f;
+
     internal enum Attack
     {
         First,
@@ -25,7 +27,7 @@ public sealed class AriMovement : MonoBehaviour
 
     [SerializeField] private Animator animator;
     [SerializeField] private AriTouchControls touchControls;
-    [SerializeField, Min(0f)] private float moveSpeed = 3f;
+    [SerializeField, Min(0f)] private float moveSpeed = DefaultMoveSpeed;
 
     private InputAction moveAction;
     private InputAction firstAttackAction;
@@ -38,6 +40,7 @@ public sealed class AriMovement : MonoBehaviour
     private Attack? requestedAttack;
 
     internal bool BlocksCombat => touchControls && touchControls.BlocksAttack;
+    internal float MoveSpeed => moveSpeed;
 
     private void Awake()
     {

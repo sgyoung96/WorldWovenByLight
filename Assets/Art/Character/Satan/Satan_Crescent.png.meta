@@ -1,0 +1,220 @@
+fileFormatVersion: 2
+guid: eedec82eb4e4504e81e927f899202c37
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Satan_Crescent_1
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 50
+        width: 155
+        height: 125
+      alignment: 9
+      pivot: {x: 0.74193548, y: 0.49600000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58e3a2931a545002b199665703c504c8
+      internalID: 6405141847736602626
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Crescent_2
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 30
+        width: 214
+        height: 171
+      alignment: 9
+      pivot: {x: 0.69626168, y: 0.50877193}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline:
+      - - {x: -106, y: -83.5}
+        - {x: 32, y: -83.5}
+        - {x: 74, y: -67.5}
+        - {x: 105, y: -42.5}
+        - {x: 105, y: 47.5}
+        - {x: 52, y: 85.5}
+        - {x: -106, y: 85.5}
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68f9ddd592ef5134984b56fb9bfe09a9
+      internalID: 7564320958508388660
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Crescent_3
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 2
+        width: 277
+        height: 233
+      alignment: 9
+      pivot: {x: 0.75451264, y: 0.48068670}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline:
+      - - {x: -126.5, y: 77.5}
+        - {x: -100.5, y: 63.5}
+        - {x: -63.5, y: 45.5}
+        - {x: -34.5, y: 26.5}
+        - {x: -20.5, y: 1.5}
+        - {x: -29.5, y: -25.5}
+        - {x: -41.5, y: -46.5}
+        - {x: -54.5, y: -59.5}
+        - {x: -89.5, y: -77.5}
+        - {x: -138.5, y: -84.5}
+        - {x: -138.5, y: -116.5}
+        - {x: 138.5, y: -116.5}
+        - {x: 138.5, y: 116.5}
+        - {x: -138.5, y: 116.5}
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a408eb76c032532397a5dd554e6fccf1
+      internalID: -6626787956412493021
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: fe82ece64d505bc3b3f09443c6a9a791
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Satan_Crescent_1: 6405141847736602626
+      Satan_Crescent_2: 7564320958508388660
+      Satan_Crescent_3: -6626787956412493021
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

@@ -1,20 +1,26 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(CircleCollider2D))]
 public sealed class SatanAttack : MonoBehaviour
 {
     [SerializeField] private SatanProjectile projectile;
+    [SerializeField] private SatanProjectile.Kind attackKind = SatanProjectile.Kind.Fireball;
     [SerializeField, Min(0.1f)] private float detectionRadius = 3.2f;
     [SerializeField, Min(0.1f)] private float attackInterval = 2f;
 
-    private readonly RaycastHit2D[] hits = new RaycastHit2D[1];
+    private readonly List<RaycastHit2D> hits = new();
     private ContactFilter2D solidColliders;
+    private Rigidbody2D body;
+    private CircleCollider2D bodyCollider;
     private AriMovement ari;
     private Rigidbody2D ariBody;
     private float nextAttackTime;
-    private SatanProjectile.Kind nextAttack;
 
     private void Start()
     {
+        bodyCollider = GetComponent<CircleCollider2D>();
+        body = bodyCollider.attachedRigidbody;
         solidColliders = ContactFilter2D.noFilter;
         solidColliders.useTriggers = false;
         ari = FindAnyObjectByType<AriMovement>();
@@ -27,19 +33,25 @@ public sealed class SatanAttack : MonoBehaviour
         if (!ari || !ari.isActiveAndEnabled || ari.BlocksCombat || Time.time < nextAttackTime)
             return;
 
-        Vector2 origin = transform.position;
+        Vector2 origin = body ? body.position : (Vector2)transform.position;
         Vector2 target = ariBody.position;
         Vector2 offset = target - origin;
         float distanceSquared = offset.sqrMagnitude;
         if (distanceSquared < 0.0001f || distanceSquared > detectionRadius * detectionRadius)
             return;
 
-        if (Physics2D.Linecast(origin, target, solidColliders, hits) > 0 && hits[0].rigidbody != ariBody)
-            return;
+        Physics2D.Linecast(origin, target, solidColliders, hits);
+        foreach (var hit in hits)
+        {
+            if (hit.collider == bodyCollider)
+                continue;
+            if (hit.rigidbody != ariBody)
+                return;
+            break;
+        }
 
-        var shot = Instantiate(projectile, transform.position, Quaternion.identity);
-        shot.Launch(nextAttack, offset.normalized, ari);
-        nextAttack = nextAttack == SatanProjectile.Kind.Crystal ? SatanProjectile.Kind.Fireball : nextAttack + 1;
+        var shot = Instantiate(projectile, new Vector3(origin.x, origin.y, transform.position.z), Quaternion.identity);
+        shot.Launch(attackKind, offset.normalized, ari, bodyCollider);
         nextAttackTime = Time.time + attackInterval;
     }
 

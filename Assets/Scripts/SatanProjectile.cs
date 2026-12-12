@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
 public sealed class SatanProjectile : MonoBehaviour
 {
     internal enum Kind
@@ -16,21 +18,31 @@ public sealed class SatanProjectile : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField, Min(0.1f)] private float speed = 4.2f;
     [SerializeField, Min(0.1f)] private float lifetime = 1.4f;
-    [SerializeField, Min(0.01f)] private float hitRadius = 0.13f;
 
-    private readonly RaycastHit2D[] hits = new RaycastHit2D[1];
+    private readonly List<RaycastHit2D> hits = new();
     private ContactFilter2D solidColliders;
+    private Rigidbody2D body;
+    private CircleCollider2D hitbox;
+    private Collider2D caster;
     private AriMovement target;
     private Vector2 direction;
     private float remainingLife;
 
-    internal void Launch(Kind kind, Vector2 heading, AriMovement ari)
+    private void Awake()
     {
+        body = GetComponent<Rigidbody2D>();
+        hitbox = GetComponent<CircleCollider2D>();
+        solidColliders = ContactFilter2D.noFilter;
+        solidColliders.useTriggers = false;
+    }
+
+    internal void Launch(Kind kind, Vector2 heading, AriMovement ari, Collider2D owner)
+    {
+        caster = owner;
         target = ari;
         direction = heading;
         remainingLife = lifetime;
-        solidColliders = ContactFilter2D.noFilter;
-        solidColliders.useTriggers = false;
+        Physics2D.IgnoreCollision(hitbox, caster);
 
         Transform visual = animator.transform;
         if (kind == Kind.Crystal)
@@ -47,7 +59,7 @@ public sealed class SatanProjectile : MonoBehaviour
         animator.Play(state, 0, 0f);
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (!target)
         {
@@ -60,17 +72,30 @@ public sealed class SatanProjectile : MonoBehaviour
         if (paused)
             return;
 
-        float elapsed = Mathf.Min(Time.deltaTime, remainingLife);
+        float elapsed = Mathf.Min(Time.fixedDeltaTime, remainingLife);
         float distance = speed * elapsed;
-        if (Physics2D.CircleCast(transform.position, hitRadius, direction, solidColliders, hits, distance) > 0)
+        // Sweep the hitbox as well so thin walls are detected between physics steps.
+        hitbox.Cast(direction, solidColliders, hits, distance);
+        foreach (var hit in hits)
         {
+            if (!CanHit(hit.collider))
+                continue;
+
             Destroy(gameObject);
             return;
         }
 
-        transform.position += (Vector3)(direction * distance);
+        body.MovePosition(body.position + direction * distance);
         remainingLife -= elapsed;
         if (remainingLife <= 0f)
             Destroy(gameObject);
     }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (target && !target.BlocksCombat && CanHit(other))
+            Destroy(gameObject);
+    }
+
+    private bool CanHit(Collider2D other) => other != hitbox && other != caster && !other.isTrigger;
 }
