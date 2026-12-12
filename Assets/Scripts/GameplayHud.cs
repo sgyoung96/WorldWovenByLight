@@ -11,6 +11,8 @@ internal sealed class GameplayHud
     private readonly InspectionMission inspectionMission;
     private readonly SettingsMenu settingsMenu;
     private const float HudInset = 18f;
+    private const float StatusPanelWidth = 184f;
+    private const float StatusPanelHeight = 102f;
     private const float SettingsIconSize = 48f;
 
     private Button missionButton;
@@ -40,6 +42,7 @@ internal sealed class GameplayHud
         this.disc = disc;
         this.inspectionMission = inspectionMission;
         Image settingsIcon = CreateSettingsIcon();
+        CreateAriStatusPanel();
         CreateMissionHud(releaseJoystick);
         if (inspectionMission && inspectionMission.TryInitialize())
             SetMission(inspectionMission.Definition, inspectionMission.ObjectiveCount);
@@ -238,11 +241,55 @@ internal sealed class GameplayHud
         }
     }
 
+    private void CreateAriStatusPanel()
+    {
+        var panel = CreateRect("Ari Status", safeArea, Vector2.up, new Vector2(StatusPanelWidth, StatusPanelHeight),
+            new Vector2(HudInset, -HudInset));
+        panel.pivot = Vector2.up;
+        var background = panel.gameObject.AddComponent<Image>();
+        background.color = Ink;
+        background.raycastTarget = false;
+
+        // Display-only starting values until character stats are connected.
+        var level = CreateLabel(font, "Level", panel, Vector2.zero, 16);
+        level.rectTransform.anchorMin = Vector2.up;
+        level.rectTransform.anchorMax = Vector2.one;
+        level.rectTransform.offsetMin = new Vector2(10f, -27f);
+        level.rectTransform.offsetMax = new Vector2(-10f, -3f);
+        level.alignment = TextAnchor.MiddleLeft;
+        level.fontStyle = FontStyle.Bold;
+        level.color = Gold;
+        level.text = SystemText.Format("game.stat.level", 1);
+
+        CreateStatBar(panel, "HP", SystemText.Get("game.stat.hp"), -39f, 1f, new Color(.93f, .38f, .38f));
+        CreateStatBar(panel, "MP", SystemText.Get("game.stat.mp"), -63f, 1f, new Color(.37f, .69f, .96f));
+        CreateStatBar(panel, "EXP", SystemText.Get("game.stat.exp"), -87f, 0f, Gold);
+    }
+
+    private void CreateStatBar(RectTransform panel, string name, string caption, float y, float fraction, Color color)
+    {
+        var label = CreateLabel(font, name + " Label", panel, new Vector2(40f, 24f), 16);
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.up;
+        label.rectTransform.anchoredPosition = new Vector2(30f, y);
+        label.alignment = TextAnchor.MiddleLeft;
+        label.fontStyle = FontStyle.Bold;
+        label.text = caption;
+
+        var track = CreateRect(name + " Track", panel, Vector2.up, new Vector2(122f, 10f), new Vector2(112f, y));
+        var trackImage = track.gameObject.AddComponent<Image>();
+        trackImage.color = new Color(.31f, .28f, .35f);
+        trackImage.raycastTarget = false;
+        var fill = CreateAnchoredRect(name + " Fill", track, Vector2.zero, new Vector2(fraction, 1f));
+        var fillImage = fill.gameObject.AddComponent<Image>();
+        fillImage.color = color;
+        fillImage.raycastTarget = false;
+    }
+
     private Image CreateSettingsIcon()
     {
         float inset = HudInset + SettingsIconSize * 0.5f;
         var outline = CreateDiscImage(disc, "Settings Icon", safeArea, Vector2.up, SettingsIconSize,
-            new Vector2(inset, -inset), Gold);
+            new Vector2(inset, -(inset + StatusPanelHeight + 8f)), Gold);
         Transform icon = outline.transform;
         icon.SetAsFirstSibling();
         Vector2 center = Vector2.one * 0.5f;
@@ -273,8 +320,8 @@ internal sealed class GameplayHud
 
         const float gap = 10f;
         var header = (RectTransform)missionButton.transform;
-        float minimumWidth = HudInset * 2f + SettingsIconSize + gap + header.rect.width;
-        float rowOffset = safeArea.rect.width < minimumWidth ? SettingsIconSize + gap : 0f;
+        float minimumWidth = HudInset * 2f + StatusPanelWidth + gap + header.rect.width;
+        float rowOffset = safeArea.rect.width < minimumWidth ? StatusPanelHeight + gap : 0f;
         float top = HudInset + rowOffset;
         header.anchoredPosition = new Vector2(-HudInset, -top);
         missionDetails.anchoredPosition = new Vector2(-HudInset, -(top + header.rect.height + 7f));

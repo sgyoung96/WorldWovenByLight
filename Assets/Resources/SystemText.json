@@ -877,6 +877,22 @@
       "text": "Sub Mission"
     },
     {
+      "id": "game.stat.level",
+      "text": "아리 Lv. {0}"
+    },
+    {
+      "id": "game.stat.hp",
+      "text": "HP"
+    },
+    {
+      "id": "game.stat.mp",
+      "text": "MP"
+    },
+    {
+      "id": "game.stat.exp",
+      "text": "EXP"
+    },
+    {
       "id": "game.settings.title",
       "text": "설정"
     },
