@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 internal static class MissionRepository
@@ -10,13 +11,49 @@ internal static class MissionRepository
 
     internal static bool RecordPageOpened(string missionId, string pageId)
     {
+        if (!MarkPageOpened(missionId, pageId))
+            return false;
+
+        SaveProgress(missionId);
+        return true;
+    }
+
+    internal static bool RecordPagesOpened(string missionId, IEnumerable<string> pageIds)
+    {
+        bool changed = false;
+        foreach (string pageId in pageIds)
+            changed |= MarkPageOpened(missionId, pageId);
+
+        if (changed)
+            SaveProgress(missionId);
+        return changed;
+    }
+
+    internal static bool IsCompleted(string missionId) => PlayerPrefs.HasKey(CompletionKey(missionId));
+
+    internal static bool TryMarkCompleted(string missionId)
+    {
+        if (string.IsNullOrWhiteSpace(missionId) || IsCompleted(missionId))
+            return false;
+
+        PlayerPrefs.SetInt(CompletionKey(missionId), 1);
+        SaveProgress(missionId);
+        return true;
+    }
+
+    private static bool MarkPageOpened(string missionId, string pageId)
+    {
         if (string.IsNullOrWhiteSpace(missionId) || string.IsNullOrWhiteSpace(pageId) || HasOpenedPage(missionId, pageId))
             return false;
 
         PlayerPrefs.SetInt(PageKey(missionId, pageId), 1);
+        return true;
+    }
+
+    private static void SaveProgress(string missionId)
+    {
         PlayerPrefs.Save();
         ProgressSaved?.Invoke(missionId);
-        return true;
     }
 
     internal static void ResetAllGameData()
@@ -37,4 +74,5 @@ internal static class MissionRepository
     }
 
     private static string PageKey(string missionId, string pageId) => $"mission.{missionId}.opened.{pageId}";
+    private static string CompletionKey(string missionId) => $"mission.{missionId}.completed";
 }

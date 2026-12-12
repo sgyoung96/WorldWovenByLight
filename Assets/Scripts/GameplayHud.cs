@@ -17,11 +17,14 @@ internal sealed class GameplayHud
     private RectTransform missionDetails;
     private Text missionStatus;
     private Text[] missionObjectiveProgress;
+    private MissionCatalog.Definition currentMission;
+    private bool missionComplete;
     private GameObject missionDialogue;
     private RectTransform dialogueSafeArea;
     private GameObject gameOverScreen;
 
     internal bool IsModalOpen => settingsMenu.IsOpen || missionDialogue || gameOverScreen;
+    internal bool CanCompleteMainMission => currentMission?.MissionCategory == MissionCatalog.Category.Main && !missionComplete;
     private static string GetMissionCategoryText(MissionCatalog.Category category) =>
         SystemText.Get(category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
 
@@ -34,10 +37,9 @@ internal sealed class GameplayHud
         this.inspectionMission = inspectionMission;
         Image settingsIcon = CreateSettingsIcon();
         if (inspectionMission && inspectionMission.TryInitialize())
-            CreateMissionHud(inspectionMission.Category, inspectionMission.Title, inspectionMission.Description,
-                inspectionMission.ObjectiveCount);
+            CreateMissionHud(inspectionMission.Definition, inspectionMission.ObjectiveCount);
         else if (!string.IsNullOrEmpty(sceneMissionId) && MissionCatalog.TryGet(sceneMissionId, out var mission))
-            CreateMissionHud(mission.MissionCategory, mission.title, mission.description);
+            CreateMissionHud(mission);
         settingsMenu = new SettingsMenu(safeArea, font);
         settingsIcon.raycastTarget = true;
         var settingsButton = settingsIcon.gameObject.AddComponent<Button>();
@@ -53,19 +55,31 @@ internal sealed class GameplayHud
     internal void Enable()
     {
         MissionRepository.ProgressSaved += OnProgressSaved;
-        if (!missionStatus)
-            return;
-
         RefreshMissionHud();
-        if (inspectionMission.TryStartIntro())
+        if (missionObjectiveProgress != null && inspectionMission.TryStartIntro())
             ShowMissionIntro(inspectionMission.Category, inspectionMission.Title);
+    }
+
+    internal bool TryCompleteMainMission()
+    {
+        if (!CanCompleteMainMission)
+            return false;
+
+        return missionObjectiveProgress != null ? inspectionMission.TryComplete() :
+            MissionRepository.TryMarkCompleted(currentMission.id);
     }
 
     internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait,
         Texture2D ariPortrait, MissionDialogue dialogue, Action startCombat)
     {
         if (!missionButton)
-            CreateMissionHud(mission.MissionCategory, mission.title, mission.description);
+        {
+            CreateMissionHud(mission);
+            RefreshMissionHud();
+        }
+
+        if (currentMission.id == mission.id && missionComplete)
+            return;
 
         if (dialogue != null)
             ShowMissionDialogue(dialogue, portrait, ariPortrait, startCombat);
@@ -201,7 +215,7 @@ internal sealed class GameplayHud
 
     private void OnProgressSaved(string missionId)
     {
-        if (missionStatus && inspectionMission.Id == missionId)
+        if (currentMission?.id == missionId)
             RefreshMissionHud();
     }
 
@@ -215,9 +229,9 @@ internal sealed class GameplayHud
         }
     }
 
-    private void CreateMissionHud(MissionCatalog.Category missionCategory, string title, string description,
-        int inspectionCount = 0)
+    private void CreateMissionHud(MissionCatalog.Definition mission, int inspectionCount = 0)
     {
+        currentMission = mission;
         var header = CreateRect("Mission", safeArea, Vector2.one, new Vector2(242f, 62f), Vector2.zero);
         header.pivot = Vector2.one;
         var background = header.gameObject.AddComponent<Image>();
@@ -235,27 +249,28 @@ internal sealed class GameplayHud
             CreateMissionMark(header, new Vector2(23f, y), new Vector2(15f, 4f));
         }
 
-        var category = CreateMissionLabel(header, "Category", GetMissionCategoryText(missionCategory),
+        var category = CreateMissionLabel(header, "Category", GetMissionCategoryText(mission.MissionCategory),
             new Vector2(51f, -8f), new Vector2(132f, 20f), 15);
         category.color = Gold;
         float titleWidth = inspectionCount > 0 ? 132f : 175f;
-        CreateMissionLabel(header, "Title", title,
+        CreateMissionLabel(header, "Title", mission.title,
             new Vector2(51f, -29f), new Vector2(titleWidth, 25f), 21).fontStyle = FontStyle.Bold;
+        missionStatus = CreateMissionLabel(header, "Status", string.Empty,
+            new Vector2(187f, inspectionCount > 0 ? 0f : -8f),
+            new Vector2(41f, inspectionCount > 0 ? 62f : 20f), 17);
 
         missionDetails = CreateRect(inspectionCount > 0 ? "Mission Checklist" : "Mission Details",
             safeArea, Vector2.one, new Vector2(278f, 52f + 34f * inspectionCount), Vector2.zero);
         missionDetails.pivot = Vector2.one;
         PositionMissionHud();
         missionDetails.gameObject.AddComponent<Image>().color = Ink;
-        CreateMissionLabel(missionDetails, "Instructions", description,
+        CreateMissionLabel(missionDetails, "Instructions", mission.description,
             new Vector2(16f, -10f), new Vector2(246f, 30f), 16);
         missionDetails.gameObject.SetActive(false);
 
         if (inspectionCount == 0)
             return;
 
-        missionStatus = CreateMissionLabel(header, "Status", string.Empty,
-            new Vector2(187f, 0f), new Vector2(41f, 62f), 17);
         missionObjectiveProgress = new Text[inspectionCount];
         for (int index = 0; index < inspectionCount; index++)
         {
@@ -314,6 +329,17 @@ internal sealed class GameplayHud
 
     private void RefreshMissionHud()
     {
+        if (!missionStatus)
+            return;
+
+        if (missionObjectiveProgress == null)
+        {
+            missionComplete = MissionRepository.IsCompleted(currentMission.id);
+            missionStatus.text = missionComplete ? SystemText.Get("game.mission.complete") : string.Empty;
+            missionStatus.color = Gold;
+            return;
+        }
+
         int completed = 0;
         int objectiveCount = inspectionMission.ObjectiveCount;
         for (int index = 0; index < objectiveCount; index++)
@@ -328,10 +354,10 @@ internal sealed class GameplayHud
             missionObjectiveProgress[index].color = objectiveComplete ? Gold : Parchment;
         }
 
-        bool complete = completed == objectiveCount;
-        missionStatus.text = complete ? SystemText.Get("game.mission.complete") :
+        missionComplete = completed == objectiveCount;
+        missionStatus.text = missionComplete ? SystemText.Get("game.mission.complete") :
             SystemText.Format("game.mission.progress", completed, objectiveCount);
-        missionStatus.color = complete ? Gold : Parchment;
+        missionStatus.color = missionComplete ? Gold : Parchment;
     }
 
     private Text CreateMissionLabel(Transform parent, string name, string text, Vector2 position,

@@ -9,6 +9,7 @@ using static HudWidgets;
 public sealed class AriTouchControls : MonoBehaviour
 {
     [SerializeField] private PrismProximityDisplay proximityDisplay;
+    [SerializeField] private SpriteRenderer ariSprite;
     [SerializeField] private Font font;
     [SerializeField] private InspectionMission inspectionMission;
     [SerializeField] private string sceneMissionId;
@@ -31,6 +32,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private int inspectionPage;
     private PrismProximity inspectedPrism;
     private GameplayHud hud;
+    private AriMissionTapTarget missionTapTarget;
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
@@ -44,6 +46,12 @@ public sealed class AriTouchControls : MonoBehaviour
     {
         if (combatEnemies)
             combatEnemies.SetActive(true);
+    }
+
+    private void CompleteMainMission()
+    {
+        if (!BlocksAttack && hud.TryCompleteMainMission() && combatEnemies)
+            combatEnemies.SetActive(false);
     }
 
     private void Awake()
@@ -118,6 +126,13 @@ public sealed class AriTouchControls : MonoBehaviour
         SetActionAvailable(false);
 
         hud = new GameplayHud(safeArea, font, disc, inspectionMission, sceneMissionId, joystick.Release);
+
+        var tapTarget = CreateRect("Ari Mission Tap Target", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
+        tapTarget.anchorMax = Vector2.one;
+        tapTarget.SetAsFirstSibling();
+        missionTapTarget = tapTarget.gameObject.AddComponent<AriMissionTapTarget>();
+        missionTapTarget.Initialize(ariSprite, Camera.main, CompleteMainMission);
+        missionTapTarget.enabled = false;
     }
 
     private void CreateAttackButton(string name, string textKey, float x, AriMovement.Attack attack)
@@ -175,6 +190,8 @@ public sealed class AriTouchControls : MonoBehaviour
         bool showAttackButtons = !BlocksAttack;
         if (attackButtons.gameObject.activeSelf != showAttackButtons)
             attackButtons.gameObject.SetActive(showAttackButtons);
+
+        missionTapTarget.enabled = showAttackButtons && hud.CanCompleteMainMission;
 
         bool available = inspectedPrism || proximityDisplay.FindClosest();
         if (actionButton.interactable != available)

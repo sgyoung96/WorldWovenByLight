@@ -61,7 +61,7 @@ public sealed class SatanProjectile : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!target)
+        if (!target || !caster || !caster.isActiveAndEnabled)
         {
             Destroy(gameObject);
             return;

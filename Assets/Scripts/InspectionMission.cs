@@ -12,6 +12,7 @@ public sealed class InspectionMission : MonoBehaviour
     private PrismProximity[] objectives = Array.Empty<PrismProximity>();
 
     internal string Id => missionId;
+    internal MissionCatalog.Definition Definition => definition;
     public string Title => definition?.title ?? string.Empty;
     public string Description => definition?.description ?? string.Empty;
     internal MissionCatalog.Category Category => definition.MissionCategory;
@@ -73,6 +74,17 @@ public sealed class InspectionMission : MonoBehaviour
             return false;
 
         return MissionRepository.RecordPageOpened(missionId, prism.GetInspectionPageKey(page));
+    }
+
+    internal bool TryComplete() => MissionRepository.RecordPagesOpened(missionId, GetObjectivePageKeys());
+
+    private IEnumerable<string> GetObjectivePageKeys()
+    {
+        foreach (PrismProximity objective in objectives)
+        {
+            for (int page = 0; page < objective.InspectionPageCount; page++)
+                yield return objective.GetInspectionPageKey(page);
+        }
     }
 
     public int GetOpenedPageCount(PrismProximity prism)
