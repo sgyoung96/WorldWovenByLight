@@ -71,7 +71,12 @@
       "type": "Dialogue",
       "characterId": "system",
       "textId": "chapter1.satan.talk.soulLost",
-      "nextNodeId": "encounter_end"
+      "nextNodeId": "soul_lost_game_over"
+    },
+    {
+      "id": "soul_lost_game_over",
+      "type": "End",
+      "endMode": "GameOver"
     }
   ]
 }

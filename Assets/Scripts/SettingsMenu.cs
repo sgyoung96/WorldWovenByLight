@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static HudWidgets;
 
@@ -73,8 +72,7 @@ internal sealed class SettingsMenu
 
         resetButton.interactable = false;
         cancelButton.interactable = false;
-        MissionRepository.ResetAllGameData();
-        SceneManager.LoadSceneAsync("Prologue");
+        GameRestart.ResetToPrologue();
     }
 
     private static Button CreateButton(RectTransform panel, Font font, string name, string text,

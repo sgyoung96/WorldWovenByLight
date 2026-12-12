@@ -19,8 +19,9 @@ internal sealed class GameplayHud
     private Text[] missionObjectiveProgress;
     private GameObject missionDialogue;
     private RectTransform dialogueSafeArea;
+    private GameObject gameOverScreen;
 
-    internal bool IsModalOpen => settingsMenu.IsOpen || missionDialogue;
+    internal bool IsModalOpen => settingsMenu.IsOpen || missionDialogue || gameOverScreen;
     private static string GetMissionCategoryText(MissionCatalog.Category category) =>
         SystemText.Get(category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
 
@@ -134,6 +135,8 @@ internal sealed class GameplayHud
                     break;
                 case "End":
                     CloseMissionDialogue();
+                    if (node.endMode == "GameOver")
+                        gameOverScreen = GameOverSequence.Show(safeArea.parent, font);
                     break;
                 default:
                     Debug.LogWarning($"Cannot show mission dialogue node '{nodeId}' ({node?.type ?? "missing"}).");

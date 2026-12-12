@@ -849,6 +849,10 @@
       "text": "Could not load the chapter intro graph. Using fallback dialogue IDs."
     },
     {
+      "id": "game.gameOver.title",
+      "text": "GAME OVER"
+    },
+    {
       "id": "game.mission.complete",
       "text": "완료"
     },
