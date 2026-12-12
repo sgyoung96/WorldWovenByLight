@@ -35,6 +35,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private AriMissionTapTarget missionTapTarget;
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
+    internal void SetHealth(int current, int maximum) => hud.SetHealth(current, maximum);
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
     internal bool BlocksAttack => IsModalOpen || inspectedPrism;
     internal event Action<AriMovement.Attack> AttackPressed;

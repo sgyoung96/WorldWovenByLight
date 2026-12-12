@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -29,6 +30,26 @@ public sealed class AriMovement : MonoBehaviour
     [SerializeField] private AriTouchControls touchControls;
     [SerializeField, Min(0f)] private float moveSpeed = DefaultMoveSpeed;
 
+    private const int MaxHp = 100;
+    private const int HitDamage = 10;
+    private const float HurtDuration = .5f;
+    private const float KnockbackDuration = .12f;
+    private const float KnockbackSpeed = 2.5f;
+    private const float AttackOffset = .38f;
+    private const float AttackRadius = .34f;
+
+    private readonly List<Collider2D> attackContacts = new();
+    private readonly List<Collider2D> damageContacts = new();
+    // The movement collider sits at the feet. Combat also covers the visible torso.
+    private static readonly Vector2 HurtboxSize = new(.52f, 1.12f);
+    private static readonly Vector2 TorsoOffset = new(0f, .46f);
+    private readonly HashSet<SatanAttack> struckEnemies = new();
+    private SpriteRenderer sprite;
+    private int hp = MaxHp;
+    private float hurtUntil;
+    private float knockbackUntil;
+    private Vector2 lastDirection = Vector2.down;
+    private Vector2 knockback;
     private InputAction moveAction;
     private InputAction firstAttackAction;
     private InputAction secondAttackAction;
@@ -45,10 +66,17 @@ public sealed class AriMovement : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        sprite = animator.GetComponent<SpriteRenderer>();
         moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
         firstAttackAction = InputSystem.actions.FindAction("Player/Attack", throwIfNotFound: true);
         secondAttackAction = InputSystem.actions.FindAction("Player/Attack2", throwIfNotFound: true);
         facingState = WalkDown;
+    }
+
+    private void Start()
+    {
+        if (touchControls)
+            touchControls.SetHealth(hp, MaxHp);
     }
 
     private void OnEnable()
@@ -66,6 +94,8 @@ public sealed class AriMovement : MonoBehaviour
         secondAttackAction.performed -= RequestSecondAttack;
         if (touchControls)
             touchControls.AttackPressed -= RequestAttack;
+        sprite.forceRenderingOff = false;
+        hurtUntil = knockbackUntil = 0f;
         requestedAttack = null;
         attackState = 0;
         movement = Vector2.zero;
@@ -74,6 +104,7 @@ public sealed class AriMovement : MonoBehaviour
 
     private void Update()
     {
+        sprite.forceRenderingOff = Time.time < hurtUntil && Mathf.CeilToInt((hurtUntil - Time.time) * 12f) % 2 == 0;
         bool modalOpen = touchControls && touchControls.IsModalOpen;
         Vector2 direction = modalOpen ? Vector2.zero : moveAction.ReadValue<Vector2>();
         if (!modalOpen && touchControls && touchControls.Direction.sqrMagnitude >= 0.01f)
@@ -84,6 +115,7 @@ public sealed class AriMovement : MonoBehaviour
         {
             requestedAttack = null;
             attackState = 0;
+            struckEnemies.Clear();
         }
         else if (wasAttacking)
         {
@@ -92,6 +124,7 @@ public sealed class AriMovement : MonoBehaviour
                 return;
 
             attackState = 0;
+            struckEnemies.Clear();
         }
 
         bool hasDirection = direction.sqrMagnitude >= 0.01f;
@@ -113,6 +146,7 @@ public sealed class AriMovement : MonoBehaviour
         }
 
         movement = Vector2.ClampMagnitude(direction, 1f);
+        lastDirection = movement.normalized;
 
         if (!isMoving || nextState != facingState)
         {
@@ -125,7 +159,68 @@ public sealed class AriMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        body.linearVelocity = movement * moveSpeed;
+        body.linearVelocity = !BlocksCombat && Time.fixedTime < knockbackUntil ? knockback : movement * moveSpeed;
+        if (BlocksCombat)
+            return;
+
+        if (attackState != 0)
+            ResolveAttack();
+
+        Physics2D.OverlapCapsule(body.position + TorsoOffset, HurtboxSize, CapsuleDirection2D.Vertical, 0f,
+            ContactFilter2D.noFilter, damageContacts);
+        foreach (var contact in damageContacts)
+        {
+            if (contact.TryGetComponent<SatanProjectile>(out var shot))
+                shot.HitAri(this);
+            else
+                HandleBodyContact(contact);
+        }
+    }
+
+    private void ResolveAttack()
+    {
+        Physics2D.OverlapCircle(AttackCenter, AttackRadius, ContactFilter2D.noFilter, attackContacts);
+        foreach (var contact in attackContacts)
+        {
+            if (contact.TryGetComponent<SatanProjectile>(out var shot))
+                shot.Despawn();
+            else if (contact.TryGetComponent<SatanAttack>(out var enemy) && struckEnemies.Add(enemy))
+                enemy.TakeHit();
+        }
+    }
+
+    private Vector2 FacingDirection => facingState == WalkUp ? Vector2.up : facingState == WalkDown ? Vector2.down :
+        facingState == WalkLeft ? Vector2.left : Vector2.right;
+
+    private Vector2 AttackCenter => body.position + TorsoOffset + FacingDirection * AttackOffset;
+
+    internal bool AttackOverlaps(Collider2D other) => attackState != 0 && !BlocksCombat &&
+        (other.ClosestPoint(AttackCenter) - AttackCenter).sqrMagnitude <= AttackRadius * AttackRadius;
+
+    private void OnCollisionEnter2D(Collision2D collision) => HandleBodyContact(collision.collider);
+    private void OnCollisionStay2D(Collision2D collision) => HandleBodyContact(collision.collider);
+
+    private void HandleBodyContact(Collider2D other)
+    {
+        if (other.enabled && other.TryGetComponent<SatanAttack>(out var enemy) && !struckEnemies.Contains(enemy))
+            TakeHit(other.bounds.center);
+    }
+
+    internal void TakeHit(Vector2 source)
+    {
+        if (!isActiveAndEnabled || BlocksCombat || Time.time < hurtUntil)
+            return;
+
+        hp = Mathf.Max(0, hp - HitDamage);
+        if (touchControls)
+            touchControls.SetHealth(hp, MaxHp);
+        hurtUntil = Time.time + HurtDuration;
+        knockbackUntil = Time.time + KnockbackDuration;
+        var away = body.position + TorsoOffset - source;
+        var retreat = movement.sqrMagnitude > .001f || away.sqrMagnitude < .001f ? -lastDirection : away.normalized;
+        knockback = retreat * KnockbackSpeed;
+        body.linearVelocity = knockback;
+        sprite.forceRenderingOff = true;
     }
 
     private void RequestFirstAttack(InputAction.CallbackContext _) => RequestAttack(Attack.First);
@@ -141,6 +236,8 @@ public sealed class AriMovement : MonoBehaviour
     {
         requestedAttack = null;
         facingState = directionState;
+        lastDirection = FacingDirection;
+        struckEnemies.Clear();
         bool second = attack == Attack.Second;
         attackState = facingState switch
         {

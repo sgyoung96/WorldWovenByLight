@@ -15,6 +15,16 @@ internal sealed class GameplayHud
     private const float StatusPanelHeight = 102f;
     private const float SettingsIconSize = 48f;
 
+    private RectTransform healthFill;
+
+    private Text healthAmount;
+
+    internal void SetHealth(int current, int maximum)
+    {
+        healthFill.anchorMax = new Vector2((float)current / maximum, 1f);
+        healthAmount.text = $"{current}/{maximum}";
+    }
+
     private Button missionButton;
     private GameObject missionBadge;
     private RectTransform missionDismissArea;
@@ -250,7 +260,6 @@ internal sealed class GameplayHud
         background.color = Ink;
         background.raycastTarget = false;
 
-        // Display-only starting values until character stats are connected.
         var level = CreateLabel(font, "Level", panel, Vector2.zero, 16);
         level.rectTransform.anchorMin = Vector2.up;
         level.rectTransform.anchorMax = Vector2.one;
@@ -261,12 +270,17 @@ internal sealed class GameplayHud
         level.color = Gold;
         level.text = SystemText.Format("game.stat.level", 1);
 
-        CreateStatBar(panel, "HP", SystemText.Get("game.stat.hp"), -39f, 1f, new Color(.93f, .38f, .38f));
+        healthFill = CreateStatBar(panel, "HP", SystemText.Get("game.stat.hp"), -39f, 1f, new Color(.93f, .38f, .38f));
+        healthAmount = CreateLabel(font, "HP Amount", healthFill.parent, new Vector2(100f, 22f), 14);
+        healthAmount.fontStyle = FontStyle.Bold;
+        var shadow = healthAmount.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = Color.black;
+        shadow.effectDistance = new Vector2(1f, -1f);
         CreateStatBar(panel, "MP", SystemText.Get("game.stat.mp"), -63f, 1f, new Color(.37f, .69f, .96f));
         CreateStatBar(panel, "EXP", SystemText.Get("game.stat.exp"), -87f, 0f, Gold);
     }
 
-    private void CreateStatBar(RectTransform panel, string name, string caption, float y, float fraction, Color color)
+    private RectTransform CreateStatBar(RectTransform panel, string name, string caption, float y, float fraction, Color color)
     {
         var label = CreateLabel(font, name + " Label", panel, new Vector2(40f, 24f), 16);
         label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.up;
@@ -283,6 +297,7 @@ internal sealed class GameplayHud
         var fillImage = fill.gameObject.AddComponent<Image>();
         fillImage.color = color;
         fillImage.raycastTarget = false;
+        return fill;
     }
 
     private Image CreateSettingsIcon()

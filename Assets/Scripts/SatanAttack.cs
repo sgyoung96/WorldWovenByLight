@@ -16,6 +16,26 @@ public sealed class SatanAttack : MonoBehaviour
     private AriMovement ari;
     private Rigidbody2D ariBody;
     private float nextAttackTime;
+    private int remainingHits = 3;
+    private float defeatTime;
+    private SpriteRenderer sprite;
+
+    internal void TakeHit()
+    {
+        if (remainingHits == 0)
+            return;
+
+        remainingHits--;
+        if (remainingHits > 0)
+            return;
+
+        GetComponent<CircleCollider2D>().enabled = false;
+        GetComponent<CapsuleCollider2D>().enabled = false;
+        GetComponent<SatanMovement>().enabled = false;
+        sprite = GetComponent<SpriteRenderer>();
+        defeatTime = Time.time + .5f;
+        sprite.forceRenderingOff = true;
+    }
 
     private void Start()
     {
@@ -30,6 +50,15 @@ public sealed class SatanAttack : MonoBehaviour
 
     private void Update()
     {
+        if (remainingHits == 0)
+        {
+            if (Time.time >= defeatTime)
+                Destroy(gameObject);
+            else
+                sprite.forceRenderingOff = Mathf.CeilToInt((defeatTime - Time.time) * 12f) % 2 == 0;
+            return;
+        }
+
         if (!ari || !ari.isActiveAndEnabled || ari.BlocksCombat || Time.time < nextAttackTime)
             return;
 

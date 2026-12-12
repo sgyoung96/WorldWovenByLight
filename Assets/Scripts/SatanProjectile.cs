@@ -81,7 +81,7 @@ public sealed class SatanProjectile : MonoBehaviour
             if (!CanHit(hit.collider))
                 continue;
 
-            Destroy(gameObject);
+            ResolveHit(hit.collider);
             return;
         }
 
@@ -93,8 +93,36 @@ public sealed class SatanProjectile : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (target && !target.BlocksCombat && CanHit(other))
-            Destroy(gameObject);
+        if (isActiveAndEnabled && target && !target.BlocksCombat && CanHit(other))
+            ResolveHit(other);
+    }
+
+    private void ResolveHit(Collider2D other)
+    {
+        if (other.attachedRigidbody && other.attachedRigidbody.gameObject == target.gameObject)
+        {
+            HitAri(target);
+            return;
+        }
+
+        Despawn();
+    }
+
+    internal void HitAri(AriMovement ari)
+    {
+        if (!isActiveAndEnabled || ari != target)
+            return;
+
+        if (!ari.AttackOverlaps(hitbox))
+            ari.TakeHit(body.position);
+
+        Despawn();
+    }
+
+    internal void Despawn()
+    {
+        gameObject.SetActive(false);
+        Destroy(gameObject);
     }
 
     private bool CanHit(Collider2D other) => other != hitbox && other != caster && !other.isTrigger;
