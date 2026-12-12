@@ -1538,9 +1538,9 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
-      propertyPath: sceneMissionId
-      value: chapter1.defeatSatan
-      objectReference: {fileID: 0}
+      propertyPath: combatEnemies
+      value:
+      objectReference: {fileID: 1835271200}
     - target: {fileID: 1102000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
       propertyPath: ariDialoguePortrait
       value:
@@ -1583,13 +1583,49 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 280000002, guid: 1a826ac0685e4f9998e6ecb92f156f3a, type: 3}
   m_PrefabInstance: {fileID: 280000003}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1835271200
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1835271201}
+  m_Layer: 0
+  m_Name: Satan Encounter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1835271201
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835271200}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1835271203}
+  - {fileID: 1835271205}
+  - {fileID: 1835271207}
+  - {fileID: 1835271209}
+  - {fileID: 1835271211}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1835271202
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1835271201}
     m_Modifications:
     - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
       propertyPath: m_Name
@@ -1597,11 +1633,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.2
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 4841000000000000002, guid: 85f03904051e52aea557d378c05a7881, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1619,7 +1655,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1835271201}
     m_Modifications:
     - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
       propertyPath: m_Name
@@ -1649,7 +1685,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1835271201}
     m_Modifications:
     - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
       propertyPath: m_Name
@@ -1679,7 +1715,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1835271201}
     m_Modifications:
     - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
       propertyPath: m_Name
@@ -1709,7 +1745,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1835271201}
     m_Modifications:
     - target: {fileID: 4841000000000000001, guid: 85f03904051e52aea557d378c05a7881, type: 3}
       propertyPath: m_Name
@@ -1739,8 +1775,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 1835271001}
   - {fileID: 280000004}
-  - {fileID: 1835271203}
-  - {fileID: 1835271205}
-  - {fileID: 1835271207}
-  - {fileID: 1835271209}
-  - {fileID: 1835271211}
+  - {fileID: 1835271201}

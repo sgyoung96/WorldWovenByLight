@@ -22,7 +22,7 @@
         {
           "id": "chapter1.satan.fight",
           "textId": "chapter1.satan.choice.fight",
-          "nextNodeId": "encounter_end"
+          "nextNodeId": "combat_start"
         }
       ]
     },
@@ -62,9 +62,9 @@
       "nextNodeId": "soul_lost"
     },
     {
-      "id": "encounter_end",
+      "id": "combat_start",
       "type": "End",
-      "endMode": "Complete"
+      "endMode": "StartCombat"
     },
     {
       "id": "soul_lost",

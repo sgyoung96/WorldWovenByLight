@@ -13,6 +13,7 @@ public sealed class AriTouchControls : MonoBehaviour
     [SerializeField] private InspectionMission inspectionMission;
     [SerializeField] private string sceneMissionId;
     [SerializeField] private Texture2D ariDialoguePortrait;
+    [SerializeField] private GameObject combatEnemies;
 
     private GameObject uiRoot;
     private RectTransform safeArea;
@@ -37,7 +38,13 @@ public sealed class AriTouchControls : MonoBehaviour
     internal event Action<AriMovement.Attack> AttackPressed;
 
     internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait, MissionDialogue dialogue) =>
-        hud.ShowMissionIntro(mission, portrait, ariDialoguePortrait, dialogue);
+        hud.ShowMissionIntro(mission, portrait, ariDialoguePortrait, dialogue, StartCombat);
+
+    private void StartCombat()
+    {
+        if (combatEnemies)
+            combatEnemies.SetActive(true);
+    }
 
     private void Awake()
     {

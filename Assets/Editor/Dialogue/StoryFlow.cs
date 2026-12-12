@@ -8,7 +8,7 @@ internal static class StoryFlow
     internal static readonly string[] Conditions = { "ChoiceRecorded", "MissionStatus", "HpAtLeast", "ExpAtLeast" };
     internal static readonly string[] Actions = { "ChangeHp", "ChangeExp", "SetMissionStatus", "GameEvent" };
     internal static readonly string[] MissionStatuses = { "Accepted", "Deferred", "Declined" };
-    internal static readonly string[] EndModes = { "Complete", "Pause", "GameOver", "Ending" };
+    internal static readonly string[] EndModes = { "Complete", "Pause", "GameOver", "Ending", "StartCombat" };
 
     internal static string EndMode(StoryDialogueNode node) =>
         string.IsNullOrEmpty(node.endMode) ? "Complete" : node.endMode;

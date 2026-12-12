@@ -269,6 +269,10 @@
       "text": "Pause"
     },
     {
+      "id": "editor.endMode.StartCombat",
+      "text": "전투 시작"
+    },
+    {
       "id": "editor.files.blankText",
       "text": "행 {0} ({1}): 대사 내용이 비어 있습니다."
     },

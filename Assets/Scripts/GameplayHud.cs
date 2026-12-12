@@ -62,10 +62,13 @@ internal sealed class GameplayHud
     }
 
     internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait,
-        Texture2D ariPortrait, MissionDialogue dialogue)
+        Texture2D ariPortrait, MissionDialogue dialogue, Action startCombat)
     {
+        if (!missionButton)
+            CreateMissionHud(mission.MissionCategory, mission.title, mission.description);
+
         if (dialogue != null)
-            ShowMissionDialogue(dialogue, portrait, ariPortrait);
+            ShowMissionDialogue(dialogue, portrait, ariPortrait, startCombat);
 
         ShowMissionIntro(mission.MissionCategory, mission.title, safeArea.parent);
     }
@@ -86,7 +89,8 @@ internal sealed class GameplayHud
         title.gameObject.AddComponent<MissionIntroFade>();
     }
 
-    private void ShowMissionDialogue(MissionDialogue dialogue, Texture2D portrait, Texture2D ariPortrait)
+    private void ShowMissionDialogue(MissionDialogue dialogue, Texture2D portrait, Texture2D ariPortrait,
+        Action startCombat)
     {
         var overlay = CreateDialogueRect("Mission Dialogue", safeArea.parent, Vector2.zero, Vector2.one);
         missionDialogue = overlay.gameObject;
@@ -137,6 +141,8 @@ internal sealed class GameplayHud
                     CloseMissionDialogue();
                     if (node.endMode == "GameOver")
                         gameOverScreen = GameOverSequence.Show(safeArea.parent, font);
+                    else if (node.endMode == "StartCombat")
+                        startCombat();
                     break;
                 default:
                     Debug.LogWarning($"Cannot show mission dialogue node '{nodeId}' ({node?.type ?? "missing"}).");
