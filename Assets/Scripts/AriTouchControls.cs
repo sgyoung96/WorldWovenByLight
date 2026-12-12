@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using static HudWidgets;
@@ -18,6 +20,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private Vector2Int lastScreenSize;
     private Sprite disc;
     private AriJoystick joystick;
+    private RectTransform attackButtons;
     private Button actionButton;
     private Image actionRing;
     private Text actionLabel;
@@ -31,6 +34,7 @@ public sealed class AriTouchControls : MonoBehaviour
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
     internal bool BlocksAttack => IsModalOpen || inspectedPrism;
+    internal event Action<AriMovement.Attack> AttackPressed;
 
     internal void ShowMissionIntro(MissionCatalog.Definition mission, Texture2D portrait, MissionDialogue dialogue) =>
         hud.ShowMissionIntro(mission, portrait, ariDialoguePortrait, dialogue);
@@ -64,7 +68,12 @@ public sealed class AriTouchControls : MonoBehaviour
         joystick = stick.gameObject.AddComponent<AriJoystick>();
         joystick.Initialize(thumb.rectTransform, 34f);
 
-        // The tap area sits above the joystick and beneath the action button.
+        attackButtons = CreateRect("Attack Buttons", safeArea, Vector2.right,
+            new Vector2(184f, 88f), new Vector2(-131f, 188f));
+        CreateAttackButton("Attack 1", "game.action.attack1", -48f, AriMovement.Attack.First);
+        CreateAttackButton("Attack 2", "game.action.attack2", 48f, AriMovement.Attack.Second);
+
+        // The inspection tap area covers the movement and attack controls.
         var tapRect = CreateRect("Inspection Tap Area", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
         tapRect.anchorMax = Vector2.one;
         inspectionTapArea = tapRect.gameObject;
@@ -78,24 +87,8 @@ public sealed class AriTouchControls : MonoBehaviour
 
         actionRing = CreateDiscImage(disc, "Action Outline", safeArea, Vector2.right, 104f,
             new Vector2(-82f, 82f), Gold);
-        var actionFace = CreateDiscImage(disc, "Inspect", actionRing.transform, Vector2.one * 0.5f,
-            100f, Vector2.zero, Color.white);
-        actionFace.raycastTarget = true;
-        actionButton = actionFace.gameObject.AddComponent<Button>();
-        actionButton.targetGraphic = actionFace;
-        actionButton.navigation = new Navigation { mode = Navigation.Mode.None };
-        actionButton.colors = new ColorBlock
-        {
-            normalColor = Ink,
-            highlightedColor = new Color(0.27f, 0.17f, 0.34f, 0.96f),
-            pressedColor = new Color(0.42f, 0.27f, 0.42f, 1f),
-            selectedColor = Ink,
-            disabledColor = new Color(0.10f, 0.08f, 0.15f, 0.86f),
-            colorMultiplier = 1f,
-            fadeDuration = 0.10f
-        };
-        actionButton.onClick.AddListener(PerformInspectionAction);
-        actionLabel = CreateLabel(font, "Action Label", actionFace.transform, new Vector2(96f, 96f), 18);
+        actionButton = CreateCircleButton("Inspect", actionRing.transform, 100f, PerformInspectionAction);
+        actionLabel = CreateLabel(font, "Action Label", actionButton.transform, new Vector2(96f, 96f), 18);
 
         var panelRect = CreateRect("Inspection", safeArea, Vector2.one * 0.5f,
             new Vector2(0f, 136f), new Vector2(0f, 64f));
@@ -120,6 +113,36 @@ public sealed class AriTouchControls : MonoBehaviour
         hud = new GameplayHud(safeArea, font, disc, inspectionMission, sceneMissionId, joystick.Release);
     }
 
+    private void CreateAttackButton(string name, string textKey, float x, AriMovement.Attack attack)
+    {
+        var ring = CreateDiscImage(disc, name + " Outline", attackButtons, Vector2.one * 0.5f,
+            88f, new Vector2(x, 0f), Gold);
+        var button = CreateCircleButton(name, ring.transform, 84f, () => AttackPressed?.Invoke(attack));
+        var label = CreateLabel(font, "Attack Label", button.transform, new Vector2(80f, 80f), 20);
+        label.text = SystemText.Get(textKey);
+    }
+
+    private Button CreateCircleButton(string name, Transform parent, float diameter, UnityAction onClick)
+    {
+        var face = CreateDiscImage(disc, name, parent, Vector2.one * 0.5f, diameter, Vector2.zero, Color.white);
+        face.raycastTarget = true;
+        var button = face.gameObject.AddComponent<Button>();
+        button.targetGraphic = face;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.colors = new ColorBlock
+        {
+            normalColor = Ink,
+            highlightedColor = new Color(0.27f, 0.17f, 0.34f, 0.96f),
+            pressedColor = new Color(0.42f, 0.27f, 0.42f, 1f),
+            selectedColor = Ink,
+            disabledColor = new Color(0.10f, 0.08f, 0.15f, 0.86f),
+            colorMultiplier = 1f,
+            fadeDuration = 0.10f
+        };
+        button.onClick.AddListener(onClick);
+        return button;
+    }
+
     private void OnEnable()
     {
         uiRoot.SetActive(true);
@@ -141,6 +164,10 @@ public sealed class AriTouchControls : MonoBehaviour
 
         if (inspectionPanel.activeSelf && !proximityDisplay.CanInspect(inspectedPrism))
             ShowInspection(null);
+
+        bool showAttackButtons = !BlocksAttack;
+        if (attackButtons.gameObject.activeSelf != showAttackButtons)
+            attackButtons.gameObject.SetActive(showAttackButtons);
 
         bool available = inspectedPrism || proximityDisplay.FindClosest();
         if (actionButton.interactable != available)

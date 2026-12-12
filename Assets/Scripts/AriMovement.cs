@@ -1,16 +1,23 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public sealed class AriMovement : MonoBehaviour
 {
+    internal enum Attack
+    {
+        First,
+        Second
+    }
+
     private static readonly int WalkUp = Animator.StringToHash("Base Layer.Walk_Up");
     private static readonly int WalkDown = Animator.StringToHash("Base Layer.Walk_Down");
     private static readonly int WalkLeft = Animator.StringToHash("Base Layer.Walk_Left");
     private static readonly int WalkRight = Animator.StringToHash("Base Layer.Walk_Right");
+    private static readonly int AttackUp1 = Animator.StringToHash("Base Layer.Attack_Up_1");
+    private static readonly int AttackUp2 = Animator.StringToHash("Base Layer.Attack_Up_2");
+    private static readonly int AttackDown1 = Animator.StringToHash("Base Layer.Attack_Down_1");
+    private static readonly int AttackDown2 = Animator.StringToHash("Base Layer.Attack_Down_2");
     private static readonly int AttackLeft1 = Animator.StringToHash("Base Layer.Attack_Left_1");
     private static readonly int AttackLeft2 = Animator.StringToHash("Base Layer.Attack_Left_2");
     private static readonly int AttackRight1 = Animator.StringToHash("Base Layer.Attack_Right_1");
@@ -20,17 +27,15 @@ public sealed class AriMovement : MonoBehaviour
     [SerializeField] private AriTouchControls touchControls;
     [SerializeField, Min(0f)] private float moveSpeed = 3f;
 
-    private readonly List<RaycastResult> uiHits = new();
     private InputAction moveAction;
-    private InputAction attackAction;
+    private InputAction firstAttackAction;
+    private InputAction secondAttackAction;
     private Rigidbody2D body;
     private Vector2 movement;
     private int facingState;
     private int attackState;
     private bool isMoving;
-    private bool facesLeft;
-    private bool attackRequested;
-    private bool nextAttackIsSecond;
+    private Attack? requestedAttack;
 
     internal bool BlocksCombat => touchControls && touchControls.BlocksAttack;
 
@@ -38,20 +43,27 @@ public sealed class AriMovement : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
-        attackAction = InputSystem.actions.FindAction("Player/Attack", throwIfNotFound: true);
+        firstAttackAction = InputSystem.actions.FindAction("Player/Attack", throwIfNotFound: true);
+        secondAttackAction = InputSystem.actions.FindAction("Player/Attack2", throwIfNotFound: true);
         facingState = WalkDown;
     }
 
     private void OnEnable()
     {
-        attackAction.performed += RequestAttack;
+        firstAttackAction.performed += RequestFirstAttack;
+        secondAttackAction.performed += RequestSecondAttack;
+        if (touchControls)
+            touchControls.AttackPressed += RequestAttack;
         StopWalking();
     }
 
     private void OnDisable()
     {
-        attackAction.performed -= RequestAttack;
-        attackRequested = false;
+        firstAttackAction.performed -= RequestFirstAttack;
+        secondAttackAction.performed -= RequestSecondAttack;
+        if (touchControls)
+            touchControls.AttackPressed -= RequestAttack;
+        requestedAttack = null;
         attackState = 0;
         movement = Vector2.zero;
         body.linearVelocity = Vector2.zero;
@@ -67,7 +79,7 @@ public sealed class AriMovement : MonoBehaviour
         bool wasAttacking = attackState != 0;
         if (BlocksCombat)
         {
-            attackRequested = false;
+            requestedAttack = null;
             attackState = 0;
         }
         else if (wasAttacking)
@@ -81,12 +93,10 @@ public sealed class AriMovement : MonoBehaviour
 
         bool hasDirection = direction.sqrMagnitude >= 0.01f;
         int nextState = hasDirection ? FacingState(direction) : facingState;
-        if (nextState == WalkLeft || nextState == WalkRight)
-            facesLeft = nextState == WalkLeft;
 
-        if (attackRequested)
+        if (requestedAttack is Attack attack)
         {
-            PlayAttack();
+            PlayAttack(attack, nextState);
             return;
         }
 
@@ -115,42 +125,27 @@ public sealed class AriMovement : MonoBehaviour
         body.linearVelocity = movement * moveSpeed;
     }
 
-    private void RequestAttack(InputAction.CallbackContext context)
-    {
-        if (BlocksCombat)
-            return;
+    private void RequestFirstAttack(InputAction.CallbackContext _) => RequestAttack(Attack.First);
+    private void RequestSecondAttack(InputAction.CallbackContext _) => RequestAttack(Attack.Second);
 
-        // Check the current pointer position because the UI processes input after the action callback.
-        switch (context.control)
+    private void RequestAttack(Attack attack)
+    {
+        if (!BlocksCombat)
+            requestedAttack = attack;
+    }
+
+    private void PlayAttack(Attack attack, int directionState)
+    {
+        requestedAttack = null;
+        facingState = directionState;
+        bool second = attack == Attack.Second;
+        attackState = facingState switch
         {
-            case { device: Mouse mouse } when IsOverUi(mouse.position.ReadValue()):
-            case { parent: TouchControl touch } when IsOverUi(touch.position.ReadValue()):
-                return;
-        }
-
-        attackRequested = true;
-    }
-
-    private bool IsOverUi(Vector2 position)
-    {
-        var eventSystem = EventSystem.current;
-        if (!eventSystem)
-            return false;
-
-        eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = position }, uiHits);
-        bool hitUi = uiHits.Count > 0;
-        uiHits.Clear();
-        return hitUi;
-    }
-
-    private void PlayAttack()
-    {
-        attackRequested = false;
-        facingState = facesLeft ? WalkLeft : WalkRight;
-        attackState = nextAttackIsSecond
-            ? (facesLeft ? AttackLeft2 : AttackRight2)
-            : (facesLeft ? AttackLeft1 : AttackRight1);
-        nextAttackIsSecond = !nextAttackIsSecond;
+            _ when facingState == WalkUp => second ? AttackUp2 : AttackUp1,
+            _ when facingState == WalkDown => second ? AttackDown2 : AttackDown1,
+            _ when facingState == WalkLeft => second ? AttackLeft2 : AttackLeft1,
+            _ => second ? AttackRight2 : AttackRight1
+        };
 
         movement = Vector2.zero;
         body.linearVelocity = Vector2.zero;
