@@ -865,6 +865,10 @@
       "text": "Main Mission"
     },
     {
+      "id": "game.mission.empty",
+      "text": "진행 중인 미션이 없습니다."
+    },
+    {
       "id": "game.mission.progress",
       "text": "{0}/{1}"
     },
