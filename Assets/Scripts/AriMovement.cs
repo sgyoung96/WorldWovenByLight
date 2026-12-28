@@ -7,24 +7,14 @@ public sealed class AriMovement : MonoBehaviour
 {
     internal const float DefaultMoveSpeed = 3f;
 
-    internal enum Attack
-    {
-        First,
-        Second
-    }
-
     private static readonly int WalkUp = Animator.StringToHash("Base Layer.Walk_Up");
     private static readonly int WalkDown = Animator.StringToHash("Base Layer.Walk_Down");
     private static readonly int WalkLeft = Animator.StringToHash("Base Layer.Walk_Left");
     private static readonly int WalkRight = Animator.StringToHash("Base Layer.Walk_Right");
-    private static readonly int AttackUp1 = Animator.StringToHash("Base Layer.Attack_Up_1");
-    private static readonly int AttackUp2 = Animator.StringToHash("Base Layer.Attack_Up_2");
-    private static readonly int AttackDown1 = Animator.StringToHash("Base Layer.Attack_Down_1");
-    private static readonly int AttackDown2 = Animator.StringToHash("Base Layer.Attack_Down_2");
-    private static readonly int AttackLeft1 = Animator.StringToHash("Base Layer.Attack_Left_1");
-    private static readonly int AttackLeft2 = Animator.StringToHash("Base Layer.Attack_Left_2");
-    private static readonly int AttackRight1 = Animator.StringToHash("Base Layer.Attack_Right_1");
-    private static readonly int AttackRight2 = Animator.StringToHash("Base Layer.Attack_Right_2");
+    private static readonly int AttackUp = Animator.StringToHash("Base Layer.Attack_Up");
+    private static readonly int AttackDown = Animator.StringToHash("Base Layer.Attack_Down");
+    private static readonly int AttackLeft = Animator.StringToHash("Base Layer.Attack_Left");
+    private static readonly int AttackRight = Animator.StringToHash("Base Layer.Attack_Right");
 
     [SerializeField] private Animator animator;
     [SerializeField] private AriTouchControls touchControls;
@@ -51,14 +41,13 @@ public sealed class AriMovement : MonoBehaviour
     private Vector2 lastDirection = Vector2.down;
     private Vector2 knockback;
     private InputAction moveAction;
-    private InputAction firstAttackAction;
-    private InputAction secondAttackAction;
+    private InputAction attackAction;
     private Rigidbody2D body;
     private Vector2 movement;
     private int facingState;
     private int attackState;
     private bool isMoving;
-    private Attack? requestedAttack;
+    private bool attackRequested;
 
     internal bool BlocksCombat => touchControls && touchControls.BlocksAttack;
     internal float MoveSpeed => moveSpeed;
@@ -68,8 +57,7 @@ public sealed class AriMovement : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         sprite = animator.GetComponent<SpriteRenderer>();
         moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
-        firstAttackAction = InputSystem.actions.FindAction("Player/Attack", throwIfNotFound: true);
-        secondAttackAction = InputSystem.actions.FindAction("Player/Attack2", throwIfNotFound: true);
+        attackAction = InputSystem.actions.FindAction("Player/Attack", throwIfNotFound: true);
         facingState = WalkDown;
     }
 
@@ -81,8 +69,7 @@ public sealed class AriMovement : MonoBehaviour
 
     private void OnEnable()
     {
-        firstAttackAction.performed += RequestFirstAttack;
-        secondAttackAction.performed += RequestSecondAttack;
+        attackAction.performed += OnAttackPerformed;
         if (touchControls)
             touchControls.AttackPressed += RequestAttack;
         StopWalking();
@@ -90,13 +77,12 @@ public sealed class AriMovement : MonoBehaviour
 
     private void OnDisable()
     {
-        firstAttackAction.performed -= RequestFirstAttack;
-        secondAttackAction.performed -= RequestSecondAttack;
+        attackAction.performed -= OnAttackPerformed;
         if (touchControls)
             touchControls.AttackPressed -= RequestAttack;
         sprite.forceRenderingOff = false;
         hurtUntil = knockbackUntil = 0f;
-        requestedAttack = null;
+        attackRequested = false;
         attackState = 0;
         movement = Vector2.zero;
         body.linearVelocity = Vector2.zero;
@@ -113,7 +99,7 @@ public sealed class AriMovement : MonoBehaviour
         bool wasAttacking = attackState != 0;
         if (BlocksCombat)
         {
-            requestedAttack = null;
+            attackRequested = false;
             attackState = 0;
             struckEnemies.Clear();
         }
@@ -130,9 +116,9 @@ public sealed class AriMovement : MonoBehaviour
         bool hasDirection = direction.sqrMagnitude >= 0.01f;
         int nextState = hasDirection ? FacingState(direction) : facingState;
 
-        if (requestedAttack is Attack attack)
+        if (attackRequested)
         {
-            PlayAttack(attack, nextState);
+            PlayAttack(nextState);
             return;
         }
 
@@ -223,28 +209,26 @@ public sealed class AriMovement : MonoBehaviour
         sprite.forceRenderingOff = true;
     }
 
-    private void RequestFirstAttack(InputAction.CallbackContext _) => RequestAttack(Attack.First);
-    private void RequestSecondAttack(InputAction.CallbackContext _) => RequestAttack(Attack.Second);
+    private void OnAttackPerformed(InputAction.CallbackContext _) => RequestAttack();
 
-    private void RequestAttack(Attack attack)
+    private void RequestAttack()
     {
         if (!BlocksCombat)
-            requestedAttack = attack;
+            attackRequested = true;
     }
 
-    private void PlayAttack(Attack attack, int directionState)
+    private void PlayAttack(int directionState)
     {
-        requestedAttack = null;
+        attackRequested = false;
         facingState = directionState;
         lastDirection = FacingDirection;
         struckEnemies.Clear();
-        bool second = attack == Attack.Second;
         attackState = facingState switch
         {
-            _ when facingState == WalkUp => second ? AttackUp2 : AttackUp1,
-            _ when facingState == WalkDown => second ? AttackDown2 : AttackDown1,
-            _ when facingState == WalkLeft => second ? AttackLeft2 : AttackLeft1,
-            _ => second ? AttackRight2 : AttackRight1
+            _ when facingState == WalkUp => AttackUp,
+            _ when facingState == WalkDown => AttackDown,
+            _ when facingState == WalkLeft => AttackLeft,
+            _ => AttackRight
         };
 
         movement = Vector2.zero;

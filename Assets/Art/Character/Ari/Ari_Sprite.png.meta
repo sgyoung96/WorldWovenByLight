@@ -1,37 +1,67 @@
 fileFormatVersion: 2
-guid: d01405384c5e4ef6896e4fced9199a60
+guid: a823bcb7f8594eac9e927c4ca7600577
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1984890855227640853
-    second: Ari_Right_0
+      213: 2832107526800682531
+    second: Ari_Sprite_Up_0
   - first:
-      213: -6121954120015551396
-    second: Ari_Right_1
+      213: 3119528037977866340
+    second: Ari_Sprite_Up_1
   - first:
-      213: 4715756239959508232
-    second: Ari_Right_2
+      213: -6391629546126449023
+    second: Ari_Sprite_Up_2
   - first:
-      213: 3984412898538946697
-    second: Ari_Right_3
+      213: 6289068629998329782
+    second: Ari_Sprite_Up_3
   - first:
-      213: 4976891936315914288
-    second: Ari_Right_4
+      213: -123677426195729288
+    second: Ari_Sprite_Up_4
   - first:
-      213: -370702979769332242
-    second: Ari_Right_5
+      213: 6795761661366722475
+    second: Ari_Sprite_Down_0
   - first:
-      213: -6630327494986383118
-    second: Ari_Right_6
+      213: 2758338282180381093
+    second: Ari_Sprite_Down_1
   - first:
-      213: -4891341885523380731
-    second: Ari_Right_7
+      213: -1278497330060087557
+    second: Ari_Sprite_Down_2
   - first:
-      213: 3976631383183098533
-    second: Ari_Right_8
+      213: 5713444798823624003
+    second: Ari_Sprite_Down_3
   - first:
-      213: 751462959347874030
-    second: Ari_Right_9
+      213: 5855192834490790063
+    second: Ari_Sprite_Down_4
+  - first:
+      213: 1677903496187204255
+    second: Ari_Sprite_Left_0
+  - first:
+      213: 1967104456331957573
+    second: Ari_Sprite_Left_1
+  - first:
+      213: 90172461755242905
+    second: Ari_Sprite_Left_2
+  - first:
+      213: 3264380160278113144
+    second: Ari_Sprite_Left_3
+  - first:
+      213: -5818634519899157749
+    second: Ari_Sprite_Left_4
+  - first:
+      213: -2574707070469892179
+    second: Ari_Sprite_Right_0
+  - first:
+      213: 3190800393365314293
+    second: Ari_Sprite_Right_1
+  - first:
+      213: 3409078310028048007
+    second: Ari_Sprite_Right_2
+  - first:
+      213: -5745962906253254120
+    second: Ari_Sprite_Right_3
+  - first:
+      213: -2285902856829511090
+    second: Ari_Sprite_Right_4
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -78,7 +108,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 150
+  spritePixelsToUnits: 198
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -140,23 +170,133 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Ari_Sprite_Down_0
+      name: Ari_Sprite_Up_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 759
-        width: 256
-        height: 265
+        y: 945
+        width: 270
+        height: 309
       alignment: 9
-      pivot: {x: 0.51562500, y: 0.05660377}
+      pivot: {x: 0.56666667, y: 0.06148867}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1e9c6104536040020800000000000000
-      internalID: 162235496257395742
+      spriteID: 232eaa5ccaaa4d270800000000000000
+      internalID: 2832107526800682531
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_1
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 945
+        width: 237
+        height: 309
+      alignment: 9
+      pivot: {x: 0.50210970, y: 0.06148867}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64c08afa38ca4a2b0800000000000000
+      internalID: 3119528037977866340
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_2
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 945
+        width: 234
+        height: 309
+      alignment: 9
+      pivot: {x: 0.52991453, y: 0.06148867}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81e63dc7ca5e4ca70800000000000000
+      internalID: -6391629546126449023
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_3
+      rect:
+        serializedVersion: 2
+        x: 741
+        y: 945
+        width: 244
+        height: 309
+      alignment: 9
+      pivot: {x: 0.46721311, y: 0.06148867}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b65f1a1b994247570800000000000000
+      internalID: 6289068629998329782
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Up_4
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 945
+        width: 269
+        height: 309
+      alignment: 9
+      pivot: {x: 0.42007435, y: 0.06148867}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7874de40099c48fe0800000000000000
+      internalID: -123677426195729288
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Down_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 643
+        width: 270
+        height: 302
+      alignment: 9
+      pivot: {x: 0.57777778, y: 0.06622517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab5ffbbb39654f5e0800000000000000
+      internalID: 6795761661366722475
       vertices: []
       indices: []
       edges: []
@@ -165,20 +305,20 @@ TextureImporter:
       name: Ari_Sprite_Down_1
       rect:
         serializedVersion: 2
-        x: 256
-        y: 759
-        width: 256
-        height: 265
+        x: 270
+        y: 643
+        width: 241
+        height: 302
       alignment: 9
-      pivot: {x: 0.51562500, y: 0.05660377}
+      pivot: {x: 0.53526971, y: 0.06622517}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c3be4717077948e90800000000000000
-      internalID: -1636925393186865469
+      spriteID: a509b9a70d9647260800000000000000
+      internalID: 2758338282180381093
       vertices: []
       indices: []
       edges: []
@@ -187,20 +327,20 @@ TextureImporter:
       name: Ari_Sprite_Down_2
       rect:
         serializedVersion: 2
-        x: 512
-        y: 759
-        width: 256
-        height: 265
+        x: 511
+        y: 643
+        width: 239
+        height: 302
       alignment: 9
-      pivot: {x: 0.51562500, y: 0.05660377}
+      pivot: {x: 0.51464435, y: 0.06622517}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0453a49dbebc440f0800000000000000
-      internalID: 1100211735859843844
+      spriteID: fbae7bbb73dd41ee0800000000000000
+      internalID: -1278497330060087557
       vertices: []
       indices: []
       edges: []
@@ -209,108 +349,42 @@ TextureImporter:
       name: Ari_Sprite_Down_3
       rect:
         serializedVersion: 2
-        x: 768
-        y: 759
-        width: 256
-        height: 265
+        x: 750
+        y: 643
+        width: 235
+        height: 302
       alignment: 9
-      pivot: {x: 0.51562500, y: 0.05660377}
+      pivot: {x: 0.51063830, y: 0.06622517}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a709d5bb3ae040650800000000000000
-      internalID: 7296077939204229543
+      spriteID: 436daffdc53b4a4f0800000000000000
+      internalID: 5713444798823624003
       vertices: []
       indices: []
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Ari_Sprite_Right_0
+      name: Ari_Sprite_Down_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 523
-        width: 256
-        height: 236
+        x: 985
+        y: 643
+        width: 269
+        height: 302
       alignment: 9
-      pivot: {x: 0.53125000, y: 0.10169492}
+      pivot: {x: 0.43122677, y: 0.06622517}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 85c0b7cf9e4a4c9e0800000000000000
-      internalID: -7040170071536713595
-      vertices: []
-      indices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Ari_Sprite_Right_1
-      rect:
-        serializedVersion: 2
-        x: 256
-        y: 523
-        width: 256
-        height: 236
-      alignment: 9
-      pivot: {x: 0.53125000, y: 0.10169492}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5004b78fa4b74c780800000000000000
-      internalID: 8668505300195017808
-      vertices: []
-      indices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Ari_Sprite_Right_2
-      rect:
-        serializedVersion: 2
-        x: 512
-        y: 523
-        width: 256
-        height: 236
-      alignment: 9
-      pivot: {x: 0.53125000, y: 0.10169492}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 57dda4aa2f724d5c0800000000000000
-      internalID: 6651097773748051287
-      vertices: []
-      indices: []
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Ari_Sprite_Right_3
-      rect:
-        serializedVersion: 2
-        x: 768
-        y: 523
-        width: 256
-        height: 236
-      alignment: 9
-      pivot: {x: 0.53125000, y: 0.10169492}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 08c4237406b940740800000000000000
-      internalID: 8376898744278565896
+      spriteID: af703c5fdcd241510800000000000000
+      internalID: 5855192834490790063
       vertices: []
       indices: []
       edges: []
@@ -320,19 +394,19 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 279
-        width: 256
-        height: 244
+        y: 344
+        width: 270
+        height: 299
       alignment: 9
-      pivot: {x: 0.48828125, y: 0.13114754}
+      pivot: {x: 0.47407407, y: 0.07692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ec2aa616d08748190800000000000000
-      internalID: 1821855377074301676
+      spriteID: 9fd29f01571c49170800000000000000
+      internalID: 1677903496187204255
       vertices: []
       indices: []
       edges: []
@@ -341,20 +415,20 @@ TextureImporter:
       name: Ari_Sprite_Left_1
       rect:
         serializedVersion: 2
-        x: 256
-        y: 279
-        width: 256
-        height: 244
+        x: 270
+        y: 344
+        width: 229
+        height: 299
       alignment: 9
-      pivot: {x: 0.48828125, y: 0.13114754}
+      pivot: {x: 0.40174672, y: 0.07692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: eb9fb702296945000800000000000000
-      internalID: 19537398253199339
+      spriteID: 4515c1b3148f4c1b0800000000000000
+      internalID: 1967104456331957573
       vertices: []
       indices: []
       edges: []
@@ -363,20 +437,20 @@ TextureImporter:
       name: Ari_Sprite_Left_2
       rect:
         serializedVersion: 2
-        x: 512
-        y: 279
-        width: 256
-        height: 244
+        x: 499
+        y: 344
+        width: 242
+        height: 299
       alignment: 9
-      pivot: {x: 0.48828125, y: 0.13114754}
+      pivot: {x: 0.41735537, y: 0.07692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3e30768209a94fd70800000000000000
-      internalID: -2931938974086320066
+      spriteID: 9999714f605b40010800000000000000
+      internalID: 90172461755242905
       vertices: []
       indices: []
       edges: []
@@ -385,108 +459,152 @@ TextureImporter:
       name: Ari_Sprite_Left_3
       rect:
         serializedVersion: 2
-        x: 768
-        y: 279
-        width: 256
-        height: 244
+        x: 741
+        y: 344
+        width: 239
+        height: 299
       alignment: 9
-      pivot: {x: 0.48828125, y: 0.13114754}
+      pivot: {x: 0.46025105, y: 0.07692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3e56a823cf1a4ad10800000000000000
-      internalID: -3365848294547237314
+      spriteID: 78ab35d975684d2d0800000000000000
+      internalID: 3264380160278113144
       vertices: []
       indices: []
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Ari_Sprite_Up_0
+      name: Ari_Sprite_Left_4
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 344
+        width: 274
+        height: 299
+      alignment: 9
+      pivot: {x: 0.37591241, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bcb958bbb0e40af0800000000000000
+      internalID: -5818634519899157749
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Right_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 256
-        height: 279
+        width: 265
+        height: 344
       alignment: 9
-      pivot: {x: 0.51171875, y: 0.24014337}
+      pivot: {x: 0.64150943, y: 0.18895349}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ce0cf458d42342540800000000000000
-      internalID: 6071454642581277902
+      spriteID: ad97f48f8fcd44dc0800000000000000
+      internalID: -2574707070469892179
       vertices: []
       indices: []
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Ari_Sprite_Up_1
+      name: Ari_Sprite_Right_1
       rect:
         serializedVersion: 2
-        x: 256
+        x: 265
         y: 0
-        width: 256
-        height: 279
+        width: 240
+        height: 344
       alignment: 9
-      pivot: {x: 0.51171875, y: 0.24014337}
+      pivot: {x: 0.60833333, y: 0.18895349}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f69f547f15cb403f0800000000000000
-      internalID: 4557866116089946102
+      spriteID: f55ab75b0d00482c0800000000000000
+      internalID: 3190800393365314293
       vertices: []
       indices: []
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Ari_Sprite_Up_2
+      name: Ari_Sprite_Right_2
       rect:
         serializedVersion: 2
-        x: 512
+        x: 505
         y: 0
-        width: 256
-        height: 279
+        width: 245
+        height: 344
       alignment: 9
-      pivot: {x: 0.51171875, y: 0.24014337}
+      pivot: {x: 0.57551020, y: 0.18895349}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d56e462b6ad64e590800000000000000
-      internalID: 6435316669039931093
+      spriteID: 87f6b530a97a4f2f0800000000000000
+      internalID: 3409078310028048007
       vertices: []
       indices: []
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Ari_Sprite_Up_3
+      name: Ari_Sprite_Right_3
       rect:
         serializedVersion: 2
-        x: 768
+        x: 750
         y: 0
-        width: 256
-        height: 279
+        width: 240
+        height: 344
       alignment: 9
-      pivot: {x: 0.51171875, y: 0.24014337}
+      pivot: {x: 0.53750000, y: 0.18895349}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0e5d0eb713c1473f0800000000000000
-      internalID: 4559825438155627790
+      spriteID: 182234202e3d42b00800000000000000
+      internalID: -5745962906253254120
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ari_Sprite_Right_4
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 0
+        width: 264
+        height: 344
+      alignment: 9
+      pivot: {x: 0.52651515, y: 0.18895349}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e5aa08376d746e00800000000000000
+      internalID: -2285902856829511090
       vertices: []
       indices: []
       edges: []
@@ -495,7 +613,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: ed873358d88b4451839d12f1a24eaa1a
+    spriteID: 9b3bc633f6d14db2a8bbff13c2ad0ae0
     internalID: 0
     vertices: []
     indices: 
@@ -505,22 +623,26 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Ari_Sprite_Down_0: 162235496257395742
-      Ari_Sprite_Down_1: -1636925393186865469
-      Ari_Sprite_Down_2: 1100211735859843844
-      Ari_Sprite_Down_3: 7296077939204229543
-      Ari_Sprite_Right_0: -7040170071536713595
-      Ari_Sprite_Right_1: 8668505300195017808
-      Ari_Sprite_Right_2: 6651097773748051287
-      Ari_Sprite_Right_3: 8376898744278565896
-      Ari_Sprite_Left_0: 1821855377074301676
-      Ari_Sprite_Left_1: 19537398253199339
-      Ari_Sprite_Left_2: -2931938974086320066
-      Ari_Sprite_Left_3: -3365848294547237314
-      Ari_Sprite_Up_0: 6071454642581277902
-      Ari_Sprite_Up_1: 4557866116089946102
-      Ari_Sprite_Up_2: 6435316669039931093
-      Ari_Sprite_Up_3: 4559825438155627790
+      Ari_Sprite_Up_0: 2832107526800682531
+      Ari_Sprite_Up_1: 3119528037977866340
+      Ari_Sprite_Up_2: -6391629546126449023
+      Ari_Sprite_Up_3: 6289068629998329782
+      Ari_Sprite_Up_4: -123677426195729288
+      Ari_Sprite_Down_0: 6795761661366722475
+      Ari_Sprite_Down_1: 2758338282180381093
+      Ari_Sprite_Down_2: -1278497330060087557
+      Ari_Sprite_Down_3: 5713444798823624003
+      Ari_Sprite_Down_4: 5855192834490790063
+      Ari_Sprite_Left_0: 1677903496187204255
+      Ari_Sprite_Left_1: 1967104456331957573
+      Ari_Sprite_Left_2: 90172461755242905
+      Ari_Sprite_Left_3: 3264380160278113144
+      Ari_Sprite_Left_4: -5818634519899157749
+      Ari_Sprite_Right_0: -2574707070469892179
+      Ari_Sprite_Right_1: 3190800393365314293
+      Ari_Sprite_Right_2: 3409078310028048007
+      Ari_Sprite_Right_3: -5745962906253254120
+      Ari_Sprite_Right_4: -2285902856829511090
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

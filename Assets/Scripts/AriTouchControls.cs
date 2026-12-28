@@ -26,7 +26,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private Vector2Int lastScreenSize;
     private Sprite disc;
     private AriJoystick joystick;
-    private RectTransform attackButtons;
+    private Image attackRing;
     private Button actionButton;
     private Image actionRing;
     private Text actionLabel;
@@ -42,7 +42,7 @@ public sealed class AriTouchControls : MonoBehaviour
     internal void SetHealth(int current, int maximum) => hud.SetHealth(current, maximum);
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
     internal bool BlocksAttack => IsModalOpen || inspectedPrism;
-    internal event Action<AriMovement.Attack> AttackPressed;
+    internal event Action AttackPressed;
 
     private bool CanUseMissionEasterEgg => !BlocksAttack && hud.CanCompleteMainMission &&
         (!combatEnemies || combatEnemies.activeInHierarchy);
@@ -99,10 +99,11 @@ public sealed class AriTouchControls : MonoBehaviour
         joystick = stick.gameObject.AddComponent<AriJoystick>();
         joystick.Initialize(thumb.rectTransform, 34f);
 
-        attackButtons = CreateRect("Attack Buttons", safeArea, Vector2.right,
-            new Vector2(184f, 88f), new Vector2(-131f, 188f));
-        CreateAttackButton("Attack 1", "game.action.attack1", -48f, AriMovement.Attack.First);
-        CreateAttackButton("Attack 2", "game.action.attack2", 48f, AriMovement.Attack.Second);
+        attackRing = CreateDiscImage(disc, "Attack Outline", safeArea, Vector2.right,
+            88f, new Vector2(-82f, 188f), Gold);
+        var attackButton = CreateCircleButton("Attack", attackRing.transform, 84f, () => AttackPressed?.Invoke());
+        var attackLabel = CreateLabel(font, "Attack Label", attackButton.transform, new Vector2(80f, 80f), 20);
+        attackLabel.text = SystemText.Get("game.action.attack");
 
         // The inspection tap area covers the movement and attack controls.
         var tapRect = CreateRect("Inspection Tap Area", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
@@ -151,15 +152,6 @@ public sealed class AriTouchControls : MonoBehaviour
         missionTapTarget.enabled = false;
     }
 
-    private void CreateAttackButton(string name, string textKey, float x, AriMovement.Attack attack)
-    {
-        var ring = CreateDiscImage(disc, name + " Outline", attackButtons, Vector2.one * 0.5f,
-            88f, new Vector2(x, 0f), Gold);
-        var button = CreateCircleButton(name, ring.transform, 84f, () => AttackPressed?.Invoke(attack));
-        var label = CreateLabel(font, "Attack Label", button.transform, new Vector2(80f, 80f), 20);
-        label.text = SystemText.Get(textKey);
-    }
-
     private Button CreateCircleButton(string name, Transform parent, float diameter, UnityAction onClick)
     {
         var face = CreateDiscImage(disc, name, parent, Vector2.one * 0.5f, diameter, Vector2.zero, Color.white);
@@ -203,9 +195,9 @@ public sealed class AriTouchControls : MonoBehaviour
         if (inspectionPanel.activeSelf && !proximityDisplay.CanInspect(inspectedPrism))
             ShowInspection(null);
 
-        bool showAttackButtons = !BlocksAttack;
-        if (attackButtons.gameObject.activeSelf != showAttackButtons)
-            attackButtons.gameObject.SetActive(showAttackButtons);
+        bool showAttackButton = !BlocksAttack;
+        if (attackRing.gameObject.activeSelf != showAttackButton)
+            attackRing.gameObject.SetActive(showAttackButton);
 
         missionTapTarget.enabled = CanUseMissionEasterEgg;
 

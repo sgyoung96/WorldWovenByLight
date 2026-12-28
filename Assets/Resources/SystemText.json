@@ -825,12 +825,8 @@
       "text": "도달 불가능한 노드: {0}"
     },
     {
-      "id": "game.action.attack1",
-      "text": "공격 1"
-    },
-    {
-      "id": "game.action.attack2",
-      "text": "공격 2"
+      "id": "game.action.attack",
+      "text": "공격"
     },
     {
       "id": "game.action.close",
