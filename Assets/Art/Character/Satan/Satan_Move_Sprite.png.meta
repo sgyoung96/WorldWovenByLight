@@ -1,0 +1,650 @@
+fileFormatVersion: 2
+guid: df64881e5ddf4068b0f4c1afbecef06f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3008034277147982235
+    second: Satan_Move_Sprite_Down_0
+  - first:
+      213: 7584870779775144478
+    second: Satan_Move_Sprite_Down_1
+  - first:
+      213: -7328100361645920399
+    second: Satan_Move_Sprite_Down_2
+  - first:
+      213: -3511845712685346537
+    second: Satan_Move_Sprite_Down_3
+  - first:
+      213: 6001243529808070112
+    second: Satan_Move_Sprite_Down_4
+  - first:
+      213: 7513031184718974574
+    second: Satan_Move_Sprite_Up_0
+  - first:
+      213: -1780355836042258816
+    second: Satan_Move_Sprite_Up_1
+  - first:
+      213: -5313499589690026621
+    second: Satan_Move_Sprite_Up_2
+  - first:
+      213: -1999394076708712324
+    second: Satan_Move_Sprite_Up_3
+  - first:
+      213: 1533682335750650453
+    second: Satan_Move_Sprite_Up_4
+  - first:
+      213: 6937299770973032452
+    second: Satan_Move_Sprite_Left_0
+  - first:
+      213: 8090297752590128602
+    second: Satan_Move_Sprite_Left_1
+  - first:
+      213: 741883402325588830
+    second: Satan_Move_Sprite_Left_2
+  - first:
+      213: 6505247183539377450
+    second: Satan_Move_Sprite_Left_3
+  - first:
+      213: -7472872835680652850
+    second: Satan_Move_Sprite_Left_4
+  - first:
+      213: -4519704294036821130
+    second: Satan_Move_Sprite_Right_0
+  - first:
+      213: 8594838022208948329
+    second: Satan_Move_Sprite_Right_1
+  - first:
+      213: -915910017078294154
+    second: Satan_Move_Sprite_Right_2
+  - first:
+      213: 7588501528558182707
+    second: Satan_Move_Sprite_Right_3
+  - first:
+      213: -5167417194251756297
+    second: Satan_Move_Sprite_Right_4
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.032}
+  spritePixelsToUnits: 170
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Down_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 948
+        width: 268
+        height: 306
+      alignment: 9
+      pivot: {x: 0.55970149, y: 0.08823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6546651ec35041d60800000000000000
+      internalID: -3008034277147982235
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Down_1
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 948
+        width: 240
+        height: 306
+      alignment: 9
+      pivot: {x: 0.54583333, y: 0.08823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ed2bcafc9df42690800000000000000
+      internalID: 7584870779775144478
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Down_2
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 948
+        width: 241
+        height: 306
+      alignment: 9
+      pivot: {x: 0.55601660, y: 0.08823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71efae098c5b4d9a0800000000000000
+      internalID: -7328100361645920399
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Down_3
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 948
+        width: 239
+        height: 306
+      alignment: 9
+      pivot: {x: 0.56066946, y: 0.08823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1751694dee6a43cf0800000000000000
+      internalID: -3511845712685346537
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Down_4
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 948
+        width: 266
+        height: 306
+      alignment: 9
+      pivot: {x: 0.52255639, y: 0.08823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e045d2c431b348530800000000000000
+      internalID: 6001243529808070112
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Up_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 645
+        width: 268
+        height: 303
+      alignment: 9
+      pivot: {x: 0.54477612, y: 0.06600660}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e4e9b870ea643680800000000000000
+      internalID: 7513031184718974574
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Up_1
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 645
+        width: 240
+        height: 303
+      alignment: 9
+      pivot: {x: 0.52916667, y: 0.06600660}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8056e8c2cce74ae70800000000000000
+      internalID: -1780355836042258816
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Up_2
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 645
+        width: 241
+        height: 303
+      alignment: 9
+      pivot: {x: 0.51037344, y: 0.06600660}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8395577a46a842b60800000000000000
+      internalID: -5313499589690026621
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Up_3
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 645
+        width: 239
+        height: 303
+      alignment: 9
+      pivot: {x: 0.47698745, y: 0.06600660}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cd0c133aeb940e40800000000000000
+      internalID: -1999394076708712324
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Up_4
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 645
+        width: 266
+        height: 303
+      alignment: 9
+      pivot: {x: 0.48120301, y: 0.06600660}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 557ab564f5bb48150800000000000000
+      internalID: 1533682335750650453
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Left_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 337
+        width: 268
+        height: 308
+      alignment: 9
+      pivot: {x: 0.49626866, y: 0.08441558}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04103fe5623d46600800000000000000
+      internalID: 6937299770973032452
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Left_1
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 337
+        width: 240
+        height: 308
+      alignment: 9
+      pivot: {x: 0.43750000, y: 0.08441558}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da954616f18246700800000000000000
+      internalID: 8090297752590128602
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Left_2
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 337
+        width: 241
+        height: 308
+      alignment: 9
+      pivot: {x: 0.47302905, y: 0.08441558}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5efb5f1406b34b0a0800000000000000
+      internalID: 741883402325588830
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Left_3
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 337
+        width: 239
+        height: 308
+      alignment: 9
+      pivot: {x: 0.51046025, y: 0.08441558}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a95f9ded847475a0800000000000000
+      internalID: 6505247183539377450
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Left_4
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 337
+        width: 266
+        height: 308
+      alignment: 9
+      pivot: {x: 0.48872180, y: 0.08441558}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceb196b9bf054b980800000000000000
+      internalID: -7472872835680652850
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Right_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 268
+        height: 337
+      alignment: 9
+      pivot: {x: 0.56343284, y: 0.18694362}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76ab2018e4c846c10800000000000000
+      internalID: -4519704294036821130
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Right_1
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 0
+        width: 240
+        height: 337
+      alignment: 9
+      pivot: {x: 0.57083333, y: 0.18694362}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6908c9cfa4ff46770800000000000000
+      internalID: 8594838022208948329
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Right_2
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 0
+        width: 241
+        height: 337
+      alignment: 9
+      pivot: {x: 0.58921162, y: 0.18694362}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7689d331b1084af30800000000000000
+      internalID: -915910017078294154
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Right_3
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 0
+        width: 239
+        height: 337
+      alignment: 9
+      pivot: {x: 0.57740586, y: 0.18694362}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33213843efc54f690800000000000000
+      internalID: 7588501528558182707
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Satan_Move_Sprite_Right_4
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 0
+        width: 266
+        height: 337
+      alignment: 9
+      pivot: {x: 0.55263158, y: 0.18694362}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7dc60a270a549b80800000000000000
+      internalID: -5167417194251756297
+      vertices: []
+      indices: []
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 62ed412a962e44d8980e2b2b7e5e9fc4
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Satan_Move_Sprite_Down_0: -3008034277147982235
+      Satan_Move_Sprite_Down_1: 7584870779775144478
+      Satan_Move_Sprite_Down_2: -7328100361645920399
+      Satan_Move_Sprite_Down_3: -3511845712685346537
+      Satan_Move_Sprite_Down_4: 6001243529808070112
+      Satan_Move_Sprite_Up_0: 7513031184718974574
+      Satan_Move_Sprite_Up_1: -1780355836042258816
+      Satan_Move_Sprite_Up_2: -5313499589690026621
+      Satan_Move_Sprite_Up_3: -1999394076708712324
+      Satan_Move_Sprite_Up_4: 1533682335750650453
+      Satan_Move_Sprite_Left_0: 6937299770973032452
+      Satan_Move_Sprite_Left_1: 8090297752590128602
+      Satan_Move_Sprite_Left_2: 741883402325588830
+      Satan_Move_Sprite_Left_3: 6505247183539377450
+      Satan_Move_Sprite_Left_4: -7472872835680652850
+      Satan_Move_Sprite_Right_0: -4519704294036821130
+      Satan_Move_Sprite_Right_1: 8594838022208948329
+      Satan_Move_Sprite_Right_2: -915910017078294154
+      Satan_Move_Sprite_Right_3: 7588501528558182707
+      Satan_Move_Sprite_Right_4: -5167417194251756297
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

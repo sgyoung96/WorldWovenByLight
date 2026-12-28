@@ -1,11 +1,19 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(SpriteRenderer))]
+[RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(Animator))]
 public sealed class SatanMovement : MonoBehaviour
 {
-    private const int DestinationAttempts = 12;
+    private const float AriSpeedRatio = 0.05f;
     private const float MinimumRouteLength = 0.25f;
     private const float CollisionClearance = 0.025f;
+
+    private static readonly (Vector2 Direction, int State)[] Routes =
+    {
+        (Vector2.down, Animator.StringToHash("Base Layer.Walk_Down")),
+        (Vector2.up, Animator.StringToHash("Base Layer.Walk_Up")),
+        (Vector2.left, Animator.StringToHash("Base Layer.Walk_Left")),
+        (Vector2.right, Animator.StringToHash("Base Layer.Walk_Right"))
+    };
 
     [SerializeField, Min(MinimumRouteLength)] private float roamRadius = 1.2f;
     [SerializeField, Min(0f)] private float pauseDuration = 0.3f;
@@ -13,70 +21,94 @@ public sealed class SatanMovement : MonoBehaviour
     private readonly RaycastHit2D[] hits = new RaycastHit2D[1];
     private Rigidbody2D body;
     private CircleCollider2D bodyCollider;
-    private SpriteRenderer sprite;
+    private Animator animator;
     private ContactFilter2D solidColliders;
     private AriMovement ari;
     private Vector2 home;
     private Vector2 destination;
     private float nextMoveTime;
+    private int routeState;
+    private int playingState;
+    private bool hasDestination;
+    private bool isWalking;
 
     private void Start()
     {
         body = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<CircleCollider2D>();
-        sprite = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
+        animator.speed = 0f;
         solidColliders = ContactFilter2D.noFilter;
         solidColliders.useTriggers = false;
         ari = FindAnyObjectByType<AriMovement>();
-        home = destination = body.position;
+        home = body.position;
     }
+
+    private void OnDisable() => StopWalking(resetPose: false);
 
     private void FixedUpdate()
     {
-        if ((ari && ari.BlocksCombat) || Time.fixedTime < nextMoveTime)
+        float speed = (ari ? ari.MoveSpeed : AriMovement.DefaultMoveSpeed) * AriSpeedRatio;
+        if ((ari && ari.BlocksCombat) || Time.fixedTime < nextMoveTime || speed <= 0f)
+        {
+            StopWalking();
             return;
-
-        float speed = (ari ? ari.MoveSpeed : AriMovement.DefaultMoveSpeed) / 3f;
-        if (speed <= 0f)
-            return;
+        }
 
         Vector2 position = body.position;
-        if (position == destination && !TryChooseDestination(position))
+        if (!hasDestination && !TryChooseDestination(position))
         {
-            PauseAt(position);
+            PauseMovement();
+            StopWalking();
             return;
         }
 
         Vector2 delta = destination - position;
         float distance = delta.magnitude;
-        Vector2 direction = delta / distance;
         float step = Mathf.Min(distance, speed * Time.fixedDeltaTime);
-        if (IsBlocked(direction, step))
+        Vector2 direction = delta.normalized;
+        if (step == 0f || IsBlocked(direction, step))
         {
-            PauseAt(position);
+            PauseMovement();
+            StopWalking();
             return;
         }
 
-        if (Mathf.Abs(direction.x) > 0.001f)
-            sprite.flipX = direction.x < 0f;
+        if (!isWalking || playingState != routeState)
+        {
+            animator.Play(routeState, 0, 0f);
+            animator.speed = 1f;
+            playingState = routeState;
+            isWalking = true;
+        }
 
-        Vector2 nextPosition = step >= distance ? destination : position + direction * step;
-        body.MovePosition(nextPosition);
+        body.MovePosition(step >= distance ? destination : position + direction * step);
         if (step >= distance)
-            PauseAt(nextPosition);
+            PauseMovement();
     }
 
     private bool TryChooseDestination(Vector2 position)
     {
-        for (int attempt = 0; attempt < DestinationAttempts; attempt++)
+        Vector2 offset = position - home;
+        int firstRoute = Random.Range(0, Routes.Length);
+        for (int i = 0; i < Routes.Length; i++)
         {
-            Vector2 candidate = home + Random.insideUnitCircle * roamRadius;
-            Vector2 delta = candidate - position;
-            float distance = delta.magnitude;
-            if (distance < MinimumRouteLength || IsBlocked(delta / distance, distance))
+            var (direction, state) = Routes[(firstRoute + i) % Routes.Length];
+            float projection = Vector2.Dot(offset, direction);
+            // Distance from the current position to the perimeter along this route.
+            float distance = Mathf.Sqrt(Mathf.Max(0f,
+                roamRadius * roamRadius - offset.sqrMagnitude + projection * projection)) - projection;
+            if (distance < MinimumRouteLength)
                 continue;
 
-            destination = candidate;
+            if (bodyCollider.Cast(direction, solidColliders, hits, distance + CollisionClearance) > 0)
+                distance = Mathf.Min(distance, hits[0].distance - CollisionClearance);
+            if (distance < MinimumRouteLength)
+                continue;
+
+            destination = position + direction * Random.Range(MinimumRouteLength, distance);
+            routeState = state;
+            hasDestination = true;
             return true;
         }
 
@@ -86,9 +118,20 @@ public sealed class SatanMovement : MonoBehaviour
     private bool IsBlocked(Vector2 direction, float distance) =>
         bodyCollider.Cast(direction, solidColliders, hits, distance + CollisionClearance) > 0;
 
-    private void PauseAt(Vector2 position)
+    private void PauseMovement()
     {
-        destination = position;
+        hasDestination = false;
         nextMoveTime = Time.fixedTime + pauseDuration;
+    }
+
+    private void StopWalking(bool resetPose = true)
+    {
+        if (!isWalking)
+            return;
+
+        if (resetPose)
+            animator.Play(playingState, 0, 0f);
+        animator.speed = 0f;
+        isWalking = false;
     }
 }
