@@ -2621,7 +2621,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77341cfdf38c43c99d5b519b89d63702, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  destinationScene: AriToNewEden
+  destinationScene: NewEdenSuburb
   previousMission: {fileID: 1835271104}
   nextMissionId: chapter1.defeatSatan
 --- !u!114 &1835271104
