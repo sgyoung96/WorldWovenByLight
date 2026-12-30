@@ -25,6 +25,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private Rect lastSafeArea;
     private Vector2Int lastScreenSize;
     private Sprite disc;
+    private Sprite joystickRim;
     private AriJoystick joystick;
     private Image attackRing;
     private Button actionButton;
@@ -79,6 +80,7 @@ public sealed class AriTouchControls : MonoBehaviour
         }
 
         disc = CreateDisc();
+        joystickRim = CreateDisc(rimWidth: 2f);
         uiRoot = new GameObject("Touch HUD", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(GraphicRaycaster));
         uiRoot.transform.SetParent(transform, false);
@@ -91,11 +93,14 @@ public sealed class AriTouchControls : MonoBehaviour
 
         safeArea = CreateRect("Safe Area", uiRoot.transform, Vector2.zero, Vector2.zero, Vector2.zero);
 
-        var stick = CreateDiscImage(disc, "Joystick", safeArea, Vector2.zero, 112f,
-            new Vector2(86f, 86f), Gold);
+        const float stickDiameter = 112f;
+        var stick = CreateDiscImage(disc, "Joystick", safeArea, Vector2.zero, stickDiameter,
+            new Vector2(86f, 86f), new Color(0.12f, 0.11f, 0.17f, 0.48f));
         stick.raycastTarget = true;
-        CreateDiscImage(disc, "Joystick Surface", stick.transform, Vector2.one * 0.5f, 108f, Vector2.zero, Ink);
-        var thumb = CreateDiscImage(disc, "Thumb", stick.transform, Vector2.one * 0.5f, 40f, Vector2.zero, Parchment);
+        CreateDiscImage(joystickRim, "Joystick Rim", stick.transform, Vector2.one * 0.5f,
+            stickDiameter, Vector2.zero, new Color(0.84f, 0.82f, 0.90f, 0.42f));
+        var thumb = CreateDiscImage(disc, "Thumb", stick.transform, Vector2.one * 0.5f,
+            44f, Vector2.zero, new Color(0.94f, 0.92f, 0.97f, 0.72f));
         joystick = stick.gameObject.AddComponent<AriJoystick>();
         joystick.Initialize(thumb.rectTransform, 34f);
 
@@ -274,14 +279,20 @@ public sealed class AriTouchControls : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (disc)
-        {
-            Destroy(disc.texture);
-            Destroy(disc);
-        }
+        DestroyDisc(joystickRim);
+        DestroyDisc(disc);
     }
 
-    private static Sprite CreateDisc()
+    private static void DestroyDisc(Sprite sprite)
+    {
+        if (!sprite)
+            return;
+
+        Destroy(sprite.texture);
+        Destroy(sprite);
+    }
+
+    private static Sprite CreateDisc(float rimWidth = 0f)
     {
         const int size = 128;
         const float radius = (size - 2) * 0.5f;
@@ -294,7 +305,11 @@ public sealed class AriTouchControls : MonoBehaviour
             for (int x = 0; x < size; x++)
             {
                 float distance = Vector2.Distance(new Vector2(x, y), center);
-                byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(radius + 0.5f - distance) * 255f);
+                float coverage = Mathf.Clamp01(radius + 0.5f - distance);
+                if (rimWidth > 0f)
+                    coverage = Mathf.Min(coverage, Mathf.Clamp01(distance - (radius - rimWidth) + 0.5f));
+
+                byte alpha = (byte)Mathf.RoundToInt(coverage * 255f);
                 pixels[y * size + x] = new Color32(255, 255, 255, alpha);
             }
         }
