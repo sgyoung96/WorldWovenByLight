@@ -4,6 +4,9 @@ using UnityEngine;
 [RequireComponent(typeof(CircleCollider2D))]
 public sealed class SatanAttack : MonoBehaviour
 {
+    private const int MaxHp = 30;
+    private const float StaggerDuration = .3f;
+
     [SerializeField] private SatanProjectile projectile;
     [SerializeField] private SatanProjectile.Kind attackKind = SatanProjectile.Kind.Fireball;
     [SerializeField, Min(0.1f)] private float detectionRadius = 3.2f;
@@ -13,34 +16,38 @@ public sealed class SatanAttack : MonoBehaviour
     private ContactFilter2D solidColliders;
     private Rigidbody2D body;
     private CircleCollider2D bodyCollider;
+    private SatanMovement movement;
     private AriMovement ari;
     private Rigidbody2D ariBody;
     private float nextAttackTime;
-    private int remainingHits = 3;
-    private float defeatTime;
-    private SpriteRenderer sprite;
+    private float staggerUntil;
+    private int hp = MaxHp;
 
-    internal void TakeHit()
+    internal bool IsStaggered => Time.time < staggerUntil;
+
+    internal void TakeDamage(int damage, Vector2 hitDirection)
     {
-        if (remainingHits == 0)
+        if (!isActiveAndEnabled || hp == 0)
             return;
 
-        remainingHits--;
-        if (remainingHits > 0)
+        hp = Mathf.Max(0, hp - damage);
+        if (hp > 0)
+        {
+            staggerUntil = Time.time + StaggerDuration;
+            if (movement && movement.isActiveAndEnabled)
+                movement.BeginKnockback(hitDirection);
             return;
+        }
 
-        GetComponent<CircleCollider2D>().enabled = false;
-        GetComponent<CapsuleCollider2D>().enabled = false;
-        GetComponent<SatanMovement>().enabled = false;
-        sprite = GetComponent<SpriteRenderer>();
-        defeatTime = Time.time + .5f;
-        sprite.forceRenderingOff = true;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
     }
 
     private void Start()
     {
         bodyCollider = GetComponent<CircleCollider2D>();
         body = bodyCollider.attachedRigidbody;
+        movement = GetComponent<SatanMovement>();
         solidColliders = ContactFilter2D.noFilter;
         solidColliders.useTriggers = false;
         ari = FindAnyObjectByType<AriMovement>();
@@ -50,16 +57,7 @@ public sealed class SatanAttack : MonoBehaviour
 
     private void Update()
     {
-        if (remainingHits == 0)
-        {
-            if (Time.time >= defeatTime)
-                Destroy(gameObject);
-            else
-                sprite.forceRenderingOff = Mathf.CeilToInt((defeatTime - Time.time) * 12f) % 2 == 0;
-            return;
-        }
-
-        if (!ari || !ari.isActiveAndEnabled || ari.BlocksCombat || Time.time < nextAttackTime)
+        if (IsStaggered || !ari || !ari.isActiveAndEnabled || ari.BlocksCombat || Time.time < nextAttackTime)
             return;
 
         Vector2 origin = body ? body.position : (Vector2)transform.position;

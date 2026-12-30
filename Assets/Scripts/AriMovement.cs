@@ -22,11 +22,12 @@ public sealed class AriMovement : MonoBehaviour
 
     private const int MaxHp = 100;
     private const int HitDamage = 10;
+    private const int AttackDamage = 10;
     private const float HurtDuration = .5f;
     private const float KnockbackDuration = .12f;
     private const float KnockbackSpeed = 2.5f;
-    private const float AttackOffset = .38f;
-    private const float AttackRadius = .34f;
+    private const float AttackOffset = .48f;
+    private const float AttackRadius = .55f;
 
     private readonly List<Collider2D> attackContacts = new();
     private readonly List<Collider2D> damageContacts = new();
@@ -34,8 +35,8 @@ public sealed class AriMovement : MonoBehaviour
     private static readonly Vector2 HurtboxSize = new(.52f, 1.12f);
     private static readonly Vector2 TorsoOffset = new(0f, .46f);
     private readonly HashSet<SatanAttack> struckEnemies = new();
-    private SpriteRenderer sprite;
     private int hp = MaxHp;
+    private double nextRecoveryTime;
     private float hurtUntil;
     private float knockbackUntil;
     private Vector2 lastDirection = Vector2.down;
@@ -55,7 +56,6 @@ public sealed class AriMovement : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        sprite = animator.GetComponent<SpriteRenderer>();
         moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
         attackAction = InputSystem.actions.FindAction("Player/Attack", throwIfNotFound: true);
         facingState = WalkDown;
@@ -80,7 +80,6 @@ public sealed class AriMovement : MonoBehaviour
         attackAction.performed -= OnAttackPerformed;
         if (touchControls)
             touchControls.AttackPressed -= RequestAttack;
-        sprite.forceRenderingOff = false;
         hurtUntil = knockbackUntil = 0f;
         attackRequested = false;
         attackState = 0;
@@ -90,7 +89,7 @@ public sealed class AriMovement : MonoBehaviour
 
     private void Update()
     {
-        sprite.forceRenderingOff = Time.time < hurtUntil && Mathf.CeilToInt((hurtUntil - Time.time) * 12f) % 2 == 0;
+        RecoverHealth();
         bool modalOpen = touchControls && touchControls.IsModalOpen;
         Vector2 direction = modalOpen ? Vector2.zero : moveAction.ReadValue<Vector2>();
         if (!modalOpen && touchControls && touchControls.Direction.sqrMagnitude >= 0.01f)
@@ -171,7 +170,7 @@ public sealed class AriMovement : MonoBehaviour
             if (contact.TryGetComponent<SatanProjectile>(out var shot))
                 shot.Despawn();
             else if (contact.TryGetComponent<SatanAttack>(out var enemy) && struckEnemies.Add(enemy))
-                enemy.TakeHit();
+                enemy.TakeDamage(AttackDamage, FacingDirection);
         }
     }
 
@@ -188,7 +187,8 @@ public sealed class AriMovement : MonoBehaviour
 
     private void HandleBodyContact(Collider2D other)
     {
-        if (other.enabled && other.TryGetComponent<SatanAttack>(out var enemy) && !struckEnemies.Contains(enemy))
+        if (other.enabled && other.TryGetComponent<SatanAttack>(out var enemy) &&
+            enemy.isActiveAndEnabled && !enemy.IsStaggered && !struckEnemies.Contains(enemy))
             TakeHit(other.bounds.center);
     }
 
@@ -197,16 +197,33 @@ public sealed class AriMovement : MonoBehaviour
         if (!isActiveAndEnabled || BlocksCombat || Time.time < hurtUntil)
             return;
 
-        hp = Mathf.Max(0, hp - HitDamage);
-        if (touchControls)
-            touchControls.SetHealth(hp, MaxHp);
+        if (hp == MaxHp)
+            nextRecoveryTime = Time.timeAsDouble + 1d;
+        SetHealth(Mathf.Max(0, hp - HitDamage));
         hurtUntil = Time.time + HurtDuration;
         knockbackUntil = Time.time + KnockbackDuration;
         var away = body.position + TorsoOffset - source;
         var retreat = movement.sqrMagnitude > .001f || away.sqrMagnitude < .001f ? -lastDirection : away.normalized;
         knockback = retreat * KnockbackSpeed;
         body.linearVelocity = knockback;
-        sprite.forceRenderingOff = true;
+    }
+
+    private void RecoverHealth()
+    {
+        double now = Time.timeAsDouble;
+        if (hp == MaxHp || now < nextRecoveryTime)
+            return;
+
+        int recovered = (int)System.Math.Min(MaxHp - hp, now - nextRecoveryTime + 1d);
+        nextRecoveryTime += recovered;
+        SetHealth(hp + recovered);
+    }
+
+    private void SetHealth(int current)
+    {
+        hp = current;
+        if (touchControls)
+            touchControls.SetHealth(hp, MaxHp);
     }
 
     private void OnAttackPerformed(InputAction.CallbackContext _) => RequestAttack();

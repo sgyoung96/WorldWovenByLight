@@ -6,6 +6,8 @@ public sealed class SatanMovement : MonoBehaviour
     private const float AriSpeedRatio = 0.05f;
     private const float MinimumRouteLength = 0.25f;
     private const float CollisionClearance = 0.025f;
+    private const float KnockbackDistance = 0.24f;
+    private const float KnockbackSpeed = 2.4f;
 
     private static readonly (Vector2 Direction, int State)[] Routes =
     {
@@ -24,8 +26,11 @@ public sealed class SatanMovement : MonoBehaviour
     private Animator animator;
     private ContactFilter2D solidColliders;
     private AriMovement ari;
+    private SatanAttack combat;
     private Vector2 home;
     private Vector2 destination;
+    private Vector2 knockbackDirection;
+    private float knockbackRemaining;
     private float nextMoveTime;
     private int routeState;
     private int playingState;
@@ -41,13 +46,31 @@ public sealed class SatanMovement : MonoBehaviour
         solidColliders = ContactFilter2D.noFilter;
         solidColliders.useTriggers = false;
         ari = FindAnyObjectByType<AriMovement>();
+        combat = GetComponent<SatanAttack>();
         home = body.position;
     }
 
     private void OnDisable() => StopWalking(resetPose: false);
 
+    internal void BeginKnockback(Vector2 direction)
+    {
+        knockbackDirection = direction;
+        knockbackRemaining = KnockbackDistance;
+        hasDestination = false;
+        StopWalking(resetPose: false);
+        // Replace any walking movement queued earlier in this physics step.
+        body.MovePosition(body.position);
+    }
+
     private void FixedUpdate()
     {
+        if (combat && combat.IsStaggered)
+        {
+            if (!ari || !ari.BlocksCombat)
+                MoveKnockback();
+            return;
+        }
+
         float speed = (ari ? ari.MoveSpeed : AriMovement.DefaultMoveSpeed) * AriSpeedRatio;
         if ((ari && ari.BlocksCombat) || Time.fixedTime < nextMoveTime || speed <= 0f)
         {
@@ -85,6 +108,22 @@ public sealed class SatanMovement : MonoBehaviour
         body.MovePosition(step >= distance ? destination : position + direction * step);
         if (step >= distance)
             PauseMovement();
+    }
+
+    private void MoveKnockback()
+    {
+        if (knockbackRemaining <= 0f)
+            return;
+
+        float step = Mathf.Min(knockbackRemaining, KnockbackSpeed * Time.fixedDeltaTime);
+        if (IsBlocked(knockbackDirection, step))
+        {
+            knockbackRemaining = 0f;
+            return;
+        }
+
+        body.MovePosition(body.position + knockbackDirection * step);
+        knockbackRemaining -= step;
     }
 
     private bool TryChooseDestination(Vector2 position)
