@@ -857,6 +857,10 @@
       "text": "GAME OVER"
     },
     {
+      "id": "game.mission.acceptance",
+      "text": "{0} {1}. {2}"
+    },
+    {
       "id": "game.mission.complete",
       "text": "완료"
     },

@@ -15,6 +15,7 @@ internal static class MissionCatalog
         public bool collectLightFragments;
         public string[] inspectionObjectives;
         internal Category MissionCategory { get; set; }
+        internal int Number { get; set; }
     }
 
     [Serializable]
@@ -62,8 +63,9 @@ internal static class MissionCatalog
         if (missions == null)
             return;
 
-        foreach (Definition mission in missions)
+        for (int index = 0; index < missions.Length; index++)
         {
+            Definition mission = missions[index];
             if (string.IsNullOrWhiteSpace(mission?.id) || string.IsNullOrWhiteSpace(mission.title))
             {
                 Debug.LogError($"Missions.json contains a {category} mission without an ID or title.", asset);
@@ -71,6 +73,7 @@ internal static class MissionCatalog
             }
 
             mission.MissionCategory = category;
+            mission.Number = index + 1;
             if (!result.TryAdd(mission.id, mission))
                 Debug.LogError($"Missions.json contains a duplicate mission ID: {mission.id}", asset);
         }

@@ -62,7 +62,7 @@ public sealed class AriTouchControls : MonoBehaviour
             return;
 
         var dialogue = MissionDialogue.Load(missionDialogueGraph, dialogueTexts, dialogueCharacters);
-        hud.ShowMissionIntro(mission, missionPortrait, ariDialoguePortrait, dialogue, StartCombat);
+        hud.StartDialogueMission(mission, missionPortrait, ariDialoguePortrait, dialogue, StartCombat);
     }
 
     private void StartCombat()
