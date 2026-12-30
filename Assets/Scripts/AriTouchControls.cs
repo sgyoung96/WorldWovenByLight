@@ -8,6 +8,11 @@ using static HudWidgets;
 
 public sealed class AriTouchControls : MonoBehaviour
 {
+    private static readonly Color UtilityButtonColor = new Color(0.30f, 0.25f, 0.45f, 0.94f);
+    private static readonly Color AttackButtonColor = new Color(0.65f, 0.46f, 0.24f, 0.98f);
+    private static readonly Color ActionIconColor = new Color(1f, 0.97f, 0.92f);
+    private static readonly Color DisabledIconColor = new Color(0.83f, 0.79f, 0.89f, 0.82f);
+
     [SerializeField] private PrismProximityDisplay proximityDisplay;
     [SerializeField] private SpriteRenderer ariSprite;
     [SerializeField] private Font font;
@@ -27,10 +32,11 @@ public sealed class AriTouchControls : MonoBehaviour
     private Sprite disc;
     private Sprite joystickRim;
     private AriJoystick joystick;
-    private Image attackRing;
-    private Button actionButton;
-    private Image actionRing;
-    private Text actionLabel;
+    private HudActionIcons actionIcons;
+    private GameObject combatActions;
+    private Button inspectionButton;
+    private Image inspectionIcon;
+    private Text inspectionButtonLabel;
     private GameObject inspectionTapArea;
     private GameObject inspectionPanel;
     private Text inspectionText;
@@ -104,11 +110,17 @@ public sealed class AriTouchControls : MonoBehaviour
         joystick = stick.gameObject.AddComponent<AriJoystick>();
         joystick.Initialize(thumb.rectTransform, 34f);
 
-        attackRing = CreateDiscImage(disc, "Attack Outline", safeArea, Vector2.right,
-            88f, new Vector2(-82f, 188f), Gold);
-        var attackButton = CreateCircleButton("Attack", attackRing.transform, 84f, () => AttackPressed?.Invoke());
-        var attackLabel = CreateLabel(font, "Attack Label", attackButton.transform, new Vector2(80f, 80f), 20);
-        attackLabel.text = SystemText.Get("game.action.attack");
+        actionIcons = new HudActionIcons();
+        var combatArea = CreateAnchoredRect("Combat Actions", safeArea, Vector2.zero, Vector2.one);
+        combatActions = combatArea.gameObject;
+        CreateActionButton("Spirit Shift", combatArea, new Vector2(-108f, 138f), 58f,
+            actionIcons.Shift, UtilityButtonColor);
+        CreateActionButton("Skill 1", combatArea, new Vector2(-214f, 45f), 64f,
+            actionIcons.SkillOne, UtilityButtonColor);
+        CreateActionButton("Skill 2", combatArea, new Vector2(-144f, 45f), 64f,
+            actionIcons.SkillTwo, UtilityButtonColor);
+        CreateActionButton("Attack", combatArea, new Vector2(-58f, 58f), 90f,
+            actionIcons.Attack, AttackButtonColor, () => AttackPressed?.Invoke());
 
         // The inspection tap area covers the movement and attack controls.
         var tapRect = CreateRect("Inspection Tap Area", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
@@ -122,10 +134,12 @@ public sealed class AriTouchControls : MonoBehaviour
         tapButton.onClick.AddListener(AdvanceInspection);
         inspectionTapArea.SetActive(false);
 
-        actionRing = CreateDiscImage(disc, "Action Outline", safeArea, Vector2.right, 104f,
-            new Vector2(-82f, 82f), Gold);
-        actionButton = CreateCircleButton("Inspect", actionRing.transform, 100f, PerformInspectionAction);
-        actionLabel = CreateLabel(font, "Action Label", actionButton.transform, new Vector2(96f, 96f), 18);
+        (inspectionButton, inspectionIcon) = CreateActionButton("Inspect", safeArea, new Vector2(-44f, 138f), 58f,
+            actionIcons.Inspect, UtilityButtonColor, PerformInspectionAction);
+        inspectionButtonLabel = CreateLabel(font, "Inspection Button Label", inspectionButton.transform,
+            new Vector2(54f, 54f), 17);
+        inspectionButtonLabel.enabled = false;
+        SetInspectionAvailable(false);
 
         var panelRect = CreateRect("Inspection", safeArea, Vector2.one * 0.5f,
             new Vector2(0f, 136f), new Vector2(0f, 64f));
@@ -144,10 +158,7 @@ public sealed class AriTouchControls : MonoBehaviour
         inspectionText.resizeTextMinSize = 16;
         inspectionText.resizeTextMaxSize = 30;
         inspectionPanel.SetActive(false);
-        actionLabel.text = SystemText.Get("game.action.inspect");
-        SetActionAvailable(false);
-
-        hud = new GameplayHud(safeArea, font, disc, inspectionMission, joystick.Release);
+        hud = new GameplayHud(safeArea, font, disc, actionIcons, inspectionMission, joystick.Release);
 
         var tapTarget = CreateRect("Ari Mission Tap Target", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
         tapTarget.anchorMax = Vector2.one;
@@ -157,25 +168,31 @@ public sealed class AriTouchControls : MonoBehaviour
         missionTapTarget.enabled = false;
     }
 
-    private Button CreateCircleButton(string name, Transform parent, float diameter, UnityAction onClick)
+    private (Button button, Image icon) CreateActionButton(string name, Transform parent, Vector2 position, float diameter,
+        Sprite icon, Color color, UnityAction onClick = null)
     {
-        var face = CreateDiscImage(disc, name, parent, Vector2.one * 0.5f, diameter, Vector2.zero, Color.white);
-        face.raycastTarget = true;
+        bool hasAction = onClick != null;
+        var face = CreateDiscImage(disc, name, parent, Vector2.right, diameter, position, Color.white);
+        face.raycastTarget = hasAction;
+        var glyph = CreateDiscImage(icon, "Icon", face.transform, Vector2.one * 0.5f, diameter * 0.52f, Vector2.zero,
+            hasAction ? ActionIconColor : DisabledIconColor);
         var button = face.gameObject.AddComponent<Button>();
         button.targetGraphic = face;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.colors = new ColorBlock
         {
-            normalColor = Ink,
-            highlightedColor = new Color(0.27f, 0.17f, 0.34f, 0.96f),
-            pressedColor = new Color(0.42f, 0.27f, 0.42f, 1f),
-            selectedColor = Ink,
-            disabledColor = new Color(0.10f, 0.08f, 0.15f, 0.86f),
+            normalColor = color,
+            highlightedColor = Color.Lerp(color, Color.white, 0.12f),
+            pressedColor = Color.Lerp(color, Color.black, 0.22f),
+            selectedColor = color,
+            disabledColor = new Color(0.26f, 0.22f, 0.37f, 0.83f),
             colorMultiplier = 1f,
             fadeDuration = 0.10f
         };
-        button.onClick.AddListener(onClick);
-        return button;
+        button.interactable = hasAction;
+        if (hasAction)
+            button.onClick.AddListener(onClick);
+        return (button, glyph);
     }
 
     private void OnEnable()
@@ -200,22 +217,21 @@ public sealed class AriTouchControls : MonoBehaviour
         if (inspectionPanel.activeSelf && !proximityDisplay.CanInspect(inspectedPrism))
             ShowInspection(null);
 
-        bool showAttackButton = !BlocksAttack;
-        if (attackRing.gameObject.activeSelf != showAttackButton)
-            attackRing.gameObject.SetActive(showAttackButton);
+        bool showCombatActions = !BlocksAttack;
+        if (combatActions.activeSelf != showCombatActions)
+            combatActions.SetActive(showCombatActions);
 
         missionTapTarget.enabled = CanUseMissionEasterEgg;
 
         bool available = inspectedPrism || proximityDisplay.FindClosest();
-        if (actionButton.interactable != available)
-            SetActionAvailable(available);
+        if (inspectionButton.interactable != available)
+            SetInspectionAvailable(available);
     }
 
-    private void SetActionAvailable(bool available)
+    private void SetInspectionAvailable(bool available)
     {
-        actionButton.interactable = available;
-        actionLabel.color = available ? Parchment : new Color(0.78f, 0.73f, 0.71f);
-        actionRing.color = available ? Gold : new Color(0.73f, 0.66f, 0.56f, 0.64f);
+        inspectionButton.interactable = available;
+        inspectionIcon.color = available ? ActionIconColor : DisabledIconColor;
     }
 
     private void PerformInspectionAction()
@@ -257,8 +273,9 @@ public sealed class AriTouchControls : MonoBehaviour
     {
         inspectionText.text = inspectedPrism ? inspectedPrism.GetInspectionText(inspectionPage) : string.Empty;
         bool hasNextPage = inspectedPrism && inspectionPage + 1 < inspectedPrism.InspectionPageCount;
-        string actionKey = !inspectedPrism ? "game.action.inspect" : hasNextPage ? "game.action.next" : "game.action.close";
-        actionLabel.text = SystemText.Get(actionKey);
+        inspectionIcon.enabled = !inspectedPrism;
+        inspectionButtonLabel.enabled = inspectedPrism;
+        inspectionButtonLabel.text = SystemText.Get(hasNextPage ? "game.action.next" : "game.action.close");
 
         if (inspectedPrism && inspectionMission)
             inspectionMission.RecordPageOpened(inspectedPrism, inspectionPage);
@@ -279,6 +296,7 @@ public sealed class AriTouchControls : MonoBehaviour
 
     private void OnDestroy()
     {
+        actionIcons?.Destroy();
         DestroyDisc(joystickRim);
         DestroyDisc(disc);
     }

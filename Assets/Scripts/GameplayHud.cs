@@ -13,7 +13,10 @@ internal sealed class GameplayHud
     private const float HudInset = 18f;
     private const float StatusPanelWidth = 184f;
     private const float StatusPanelHeight = 102f;
-    private const float SettingsIconSize = 48f;
+    private const float MenuButtonSize = 52f;
+    private const float MenuButtonGap = 7f;
+    private const int MenuButtonCount = 4;
+    private static readonly Color MenuButtonColor = new(0.14f, 0.13f, 0.22f, 0.93f);
 
     private RectTransform healthFill;
 
@@ -25,7 +28,9 @@ internal sealed class GameplayHud
         healthAmount.text = $"{current}/{maximum}";
     }
 
+    private RectTransform menuRow;
     private Button missionButton;
+    private Button settingsButton;
     private GameObject missionBadge;
     private RectTransform missionDismissArea;
     private Text missionCategory;
@@ -44,26 +49,24 @@ internal sealed class GameplayHud
     private static string GetMissionCategoryText(MissionCatalog.Category category) =>
         SystemText.Get(category == MissionCatalog.Category.Main ? "game.mission.main" : "game.mission.sub");
 
-    internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, InspectionMission inspectionMission,
-        Action releaseJoystick)
+    internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, HudActionIcons icons,
+        InspectionMission inspectionMission, Action releaseJoystick)
     {
         this.safeArea = safeArea;
         this.font = font;
         this.disc = disc;
         this.inspectionMission = inspectionMission;
-        Image settingsIcon = CreateSettingsIcon();
         CreateAriStatusPanel();
-        CreateMissionHud(releaseJoystick);
+        CreateMissionHud();
+        CreateMenuRow(icons, releaseJoystick);
+        PositionMissionHud();
         if (inspectionMission && inspectionMission.TryInitialize())
             SetMission(inspectionMission.Definition, inspectionMission.ObjectiveCount);
         settingsMenu = new SettingsMenu(safeArea, font);
-        settingsIcon.raycastTarget = true;
-        var settingsButton = settingsIcon.gameObject.AddComponent<Button>();
-        settingsButton.targetGraphic = settingsIcon;
-        settingsButton.navigation = new Navigation { mode = Navigation.Mode.None };
         settingsButton.onClick.AddListener(() =>
         {
             releaseJoystick();
+            SetMissionDetailsOpen(false);
             settingsMenu.Open();
         });
     }
@@ -156,6 +159,7 @@ internal sealed class GameplayHud
     internal void SetInspecting(bool inspecting)
     {
         missionButton.interactable = !inspecting;
+        settingsButton.interactable = !inspecting;
         if (inspecting)
             SetMissionDetailsOpen(false);
     }
@@ -166,7 +170,7 @@ internal sealed class GameplayHud
         missionDetails.gameObject.SetActive(open);
     }
 
-    private void CreateMissionHud(Action releaseJoystick)
+    private void CreateMissionHud()
     {
         missionDismissArea = CreateAnchoredRect("Dismiss Mission Details", safeArea, Vector2.zero, Vector2.one);
         var outside = missionDismissArea.gameObject.AddComponent<Image>();
@@ -176,33 +180,6 @@ internal sealed class GameplayHud
         dismiss.transition = Selectable.Transition.None;
         dismiss.navigation = new Navigation { mode = Navigation.Mode.None };
         dismiss.onClick.AddListener(() => SetMissionDetailsOpen(false));
-
-        var icon = CreateDiscImage(disc, "Mission Icon", safeArea, Vector2.one, SettingsIconSize, Vector2.zero, Gold);
-        icon.rectTransform.pivot = Vector2.one;
-        var center = Vector2.one * .5f;
-        CreateDiscImage(disc, "Background", icon.transform, center, SettingsIconSize - 3f, Vector2.zero,
-            new Color(Ink.r, Ink.g, Ink.b));
-        for (int line = 0; line < 3; line++)
-        {
-            float y = -15f - 7f * line;
-            CreateMissionMark(icon.transform, new Vector2(12f, y), new Vector2(4f, 4f));
-            CreateMissionMark(icon.transform, new Vector2(20f, y), new Vector2(16f, 4f));
-        }
-
-        missionBadge = CreateDiscImage(disc, "Active Mission Badge", icon.transform, Vector2.one, 13f,
-            new Vector2(-5f, -5f), new Color(1f, .42f, .26f)).gameObject;
-        missionBadge.SetActive(false);
-        icon.raycastTarget = true;
-        missionButton = icon.gameObject.AddComponent<Button>();
-        missionButton.targetGraphic = icon;
-        missionButton.transition = Selectable.Transition.None;
-        missionButton.navigation = new Navigation { mode = Navigation.Mode.None };
-        missionButton.onClick.AddListener(() =>
-        {
-            if (!missionDetails.gameObject.activeSelf)
-                releaseJoystick();
-            SetMissionDetailsOpen(!missionDetails.gameObject.activeSelf);
-        });
 
         missionDetails = CreateRect("Mission Details", safeArea, Vector2.one, new Vector2(278f, 108f), Vector2.zero);
         missionDetails.pivot = Vector2.one;
@@ -218,7 +195,6 @@ internal sealed class GameplayHud
         missionStatus.alignment = TextAnchor.MiddleRight;
         missionInstructions = CreateMissionLabel(missionDetails, "Instructions", string.Empty,
             new Vector2(16f, -62f), new Vector2(246f, 36f), 16);
-        PositionMissionHud();
         SetMissionDetailsOpen(false);
     }
 
@@ -300,29 +276,54 @@ internal sealed class GameplayHud
         return fill;
     }
 
-    private Image CreateSettingsIcon()
+    private void CreateMenuRow(HudActionIcons icons, Action releaseJoystick)
     {
-        float inset = HudInset + SettingsIconSize * 0.5f;
-        var outline = CreateDiscImage(disc, "Settings Icon", safeArea, Vector2.up, SettingsIconSize,
-            new Vector2(inset, -(inset + StatusPanelHeight + 8f)), Gold);
-        Transform icon = outline.transform;
-        icon.SetAsFirstSibling();
-        Vector2 center = Vector2.one * 0.5f;
-        var surface = new Color(Ink.r, Ink.g, Ink.b);
-        CreateDiscImage(disc, "Background", icon, center, SettingsIconSize - 3f, Vector2.zero, surface);
+        float width = MenuButtonCount * MenuButtonSize + (MenuButtonCount - 1) * MenuButtonGap;
+        menuRow = CreateRect("HUD Menu", safeArea, Vector2.one, new Vector2(width, MenuButtonSize), Vector2.zero);
+        menuRow.pivot = Vector2.one;
 
-        for (int index = 0; index < 4; index++)
+        missionButton = CreateMenuButton("Mission", icons.MenuTile, icons.Mission, 0, true);
+        CreateMenuButton("Status", icons.MenuTile, icons.Status, 1, false);
+        CreateMenuButton("Collection", icons.MenuTile, icons.Collection, 2, false);
+        settingsButton = CreateMenuButton("Settings", icons.MenuTile, icons.Settings, 3, true);
+
+        missionButton.onClick.AddListener(() =>
         {
-            var teeth = CreateRect("Gear Teeth", icon, center, new Vector2(5f, 30f), Vector2.zero);
-            teeth.localRotation = Quaternion.Euler(0f, 0f, 45f * index);
-            var image = teeth.gameObject.AddComponent<Image>();
-            image.color = Parchment;
-            image.raycastTarget = false;
-        }
+            bool open = !missionDetails.gameObject.activeSelf;
+            if (open)
+                releaseJoystick();
+            SetMissionDetailsOpen(open);
+        });
+        missionBadge = CreateDiscImage(disc, "Active Mission Badge", missionButton.transform, Vector2.one, 11f,
+            new Vector2(-6f, -6f), new Color(1f, .42f, .26f)).gameObject;
+        missionBadge.SetActive(false);
+    }
 
-        CreateDiscImage(disc, "Gear Body", icon, center, 24f, Vector2.zero, Parchment);
-        CreateDiscImage(disc, "Gear Center", icon, center, 10f, Vector2.zero, surface);
-        return outline;
+    private Button CreateMenuButton(string name, Sprite tile, Sprite icon, int column, bool available)
+    {
+        float halfSize = MenuButtonSize * 0.5f;
+        float x = halfSize + column * (MenuButtonSize + MenuButtonGap);
+        var face = CreateDiscImage(tile, name, menuRow, Vector2.up, MenuButtonSize,
+            new Vector2(x, -halfSize), Color.white);
+        face.raycastTarget = available;
+        var glyphColor = available ? Parchment : new Color(0.86f, 0.83f, 0.89f);
+        CreateDiscImage(icon, "Icon", face.transform, Vector2.one * 0.5f, 29f, Vector2.zero, glyphColor);
+
+        var button = face.gameObject.AddComponent<Button>();
+        button.targetGraphic = face;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.colors = new ColorBlock
+        {
+            normalColor = MenuButtonColor,
+            highlightedColor = Color.Lerp(MenuButtonColor, Color.white, 0.12f),
+            pressedColor = Color.Lerp(MenuButtonColor, Color.black, 0.22f),
+            selectedColor = MenuButtonColor,
+            disabledColor = new Color(0.14f, 0.13f, 0.22f, 0.82f),
+            colorMultiplier = 1f,
+            fadeDuration = 0.1f
+        };
+        button.interactable = available;
+        return button;
     }
 
     internal void PositionMissionHud()
@@ -334,12 +335,11 @@ internal sealed class GameplayHud
         missionDismissArea.offsetMax = Vector2.Scale(Vector2.one - safeArea.anchorMax, canvasSize);
 
         const float gap = 10f;
-        var header = (RectTransform)missionButton.transform;
-        float minimumWidth = HudInset * 2f + StatusPanelWidth + gap + header.rect.width;
+        float minimumWidth = HudInset * 2f + StatusPanelWidth + gap + menuRow.rect.width;
         float rowOffset = safeArea.rect.width < minimumWidth ? StatusPanelHeight + gap : 0f;
         float top = HudInset + rowOffset;
-        header.anchoredPosition = new Vector2(-HudInset, -top);
-        missionDetails.anchoredPosition = new Vector2(-HudInset, -(top + header.rect.height + 7f));
+        menuRow.anchoredPosition = new Vector2(-HudInset, -top);
+        missionDetails.anchoredPosition = new Vector2(-HudInset, -(top + menuRow.rect.height + 7f));
     }
 
     private void RefreshMissionHud()
@@ -389,13 +389,4 @@ internal sealed class GameplayHud
         return label;
     }
 
-    private static void CreateMissionMark(Transform parent, Vector2 position, Vector2 size)
-    {
-        var rect = CreateRect("Checklist Icon", parent, Vector2.up, size, Vector2.zero);
-        rect.pivot = Vector2.up;
-        rect.anchoredPosition = position;
-        var mark = rect.gameObject.AddComponent<Image>();
-        mark.color = Gold;
-        mark.raycastTarget = false;
-    }
 }
