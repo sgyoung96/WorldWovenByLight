@@ -43,6 +43,7 @@ internal sealed class GameplayHud
     private bool missionComplete;
     private DialogueUI missionDialogue;
     private GameObject gameOverScreen;
+    private GameObject lightFragmentNotice;
 
     internal bool IsModalOpen => settingsMenu.IsOpen || missionDetails.gameObject.activeSelf || missionDialogue != null || gameOverScreen;
     internal bool CanCompleteMainMission => currentMission?.MissionCategory == MissionCatalog.Category.Main && !missionComplete;
@@ -148,6 +149,22 @@ internal sealed class GameplayHud
         MissionRepository.ProgressSaved -= OnProgressSaved;
         settingsMenu.Close();
         SetMissionDetailsOpen(false);
+        UnityEngine.Object.Destroy(lightFragmentNotice);
+    }
+
+    internal void ShowLightFragmentCollected()
+    {
+        UnityEngine.Object.Destroy(lightFragmentNotice);
+        var label = CreateLabel(font, "Light Fragment Notice", safeArea, new Vector2(360f, 44f), 24);
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        label.rectTransform.anchoredPosition = new Vector2(0f, -46f);
+        label.text = SystemText.Get("game.notice.lightFragmentCollected");
+        label.color = Color.white;
+        var outline = label.gameObject.AddComponent<Outline>();
+        outline.effectColor = Ink;
+        outline.effectDistance = new Vector2(1f, -1f);
+        lightFragmentNotice = label.gameObject;
+        lightFragmentNotice.AddComponent<MissionIntroFade>();
     }
 
     private void OnProgressSaved(string missionId)

@@ -237,9 +237,15 @@ public sealed class AriTouchControls : MonoBehaviour
     private void PerformInspectionAction()
     {
         if (inspectedPrism)
+        {
             AdvanceInspection();
-        else
-            ShowInspection(proximityDisplay.FindClosest());
+            return;
+        }
+
+        var prism = proximityDisplay.FindClosest();
+        ShowInspection(prism);
+        if (prism && inspectionMission && inspectionMission.TryCollectLightFragment(prism))
+            hud.ShowLightFragmentCollected();
     }
 
     private void AdvanceInspection()

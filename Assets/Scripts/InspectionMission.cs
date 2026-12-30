@@ -65,6 +65,25 @@ public sealed class InspectionMission : MonoBehaviour
 
         definition = mission;
         objectives = configuredObjectives;
+        if (definition.collectLightFragments)
+        {
+            foreach (PrismProximity objective in objectives)
+            {
+                if (MissionRepository.HasCollectedLightFragment(missionId, objective.InspectionId))
+                    objective.HideLightFragment();
+            }
+        }
+
+        return true;
+    }
+
+    internal bool TryCollectLightFragment(PrismProximity prism)
+    {
+        if (definition?.collectLightFragments != true || Array.IndexOf(objectives, prism) < 0 ||
+            !MissionRepository.TryCollectLightFragment(missionId, prism.InspectionId))
+            return false;
+
+        prism.HideLightFragment();
         return true;
     }
 

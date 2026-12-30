@@ -841,6 +841,10 @@
       "text": "다음"
     },
     {
+      "id": "game.notice.lightFragmentCollected",
+      "text": "빛의 조각 획득 +1"
+    },
+    {
       "id": "game.chapter1.title",
       "text": "Chapter 1. 가디언의 일상"
     },

@@ -9,6 +9,19 @@ internal static class MissionRepository
     internal static bool HasOpenedPage(string missionId, string pageId) =>
         !string.IsNullOrWhiteSpace(pageId) && PlayerPrefs.HasKey(PageKey(missionId, pageId));
 
+    internal static bool HasCollectedLightFragment(string missionId, string inspectionId) =>
+        PlayerPrefs.HasKey(LightFragmentKey(missionId, inspectionId));
+
+    internal static bool TryCollectLightFragment(string missionId, string inspectionId)
+    {
+        if (HasCollectedLightFragment(missionId, inspectionId))
+            return false;
+
+        PlayerPrefs.SetInt(LightFragmentKey(missionId, inspectionId), 1);
+        PlayerPrefs.Save();
+        return true;
+    }
+
     internal static bool RecordPageOpened(string missionId, string pageId)
     {
         if (!MarkPageOpened(missionId, pageId))
@@ -92,5 +105,7 @@ internal static class MissionRepository
     }
 
     private static string PageKey(string missionId, string pageId) => $"mission.{missionId}.opened.{pageId}";
+    private static string LightFragmentKey(string missionId, string inspectionId) =>
+        $"mission.{missionId}.lightFragment.{inspectionId}";
     private static string CompletionKey(string missionId) => $"mission.{missionId}.completed";
 }
