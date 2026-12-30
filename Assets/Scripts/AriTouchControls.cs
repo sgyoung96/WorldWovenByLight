@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
@@ -12,6 +13,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private static readonly Color AttackButtonColor = new Color(0.65f, 0.46f, 0.24f, 0.98f);
     private static readonly Color ActionIconColor = new Color(1f, 0.97f, 0.92f);
     private static readonly Color DisabledIconColor = new Color(0.83f, 0.79f, 0.89f, 0.82f);
+    private const float DamageNumberDuration = 1f;
 
     [SerializeField] private PrismProximityDisplay proximityDisplay;
     [SerializeField] private SpriteRenderer ariSprite;
@@ -26,6 +28,7 @@ public sealed class AriTouchControls : MonoBehaviour
     [SerializeField] private TextAsset dialogueCharacters;
 
     private GameObject uiRoot;
+    private RectTransform damageNumbers;
     private RectTransform safeArea;
     private Rect lastSafeArea;
     private Vector2Int lastScreenSize;
@@ -50,6 +53,48 @@ public sealed class AriTouchControls : MonoBehaviour
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
     internal bool BlocksAttack => IsModalOpen || inspectedPrism;
     internal event Action AttackPressed;
+
+    internal void ShowDamageNumber(int damage, Vector3 hitPosition)
+    {
+        if (!isActiveAndEnabled)
+            return;
+
+        if (!damageNumbers)
+        {
+            var layer = new GameObject("Damage Numbers", typeof(RectTransform), typeof(Canvas));
+            damageNumbers = (RectTransform)layer.transform;
+            damageNumbers.SetParent(transform, false);
+            damageNumbers.localScale = Vector3.one * .01f;
+            var canvas = layer.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 10;
+        }
+
+        var label = CreateLabel(font, "Damage", damageNumbers, new Vector2(100f, 40f), 28);
+        label.text = damage.ToString();
+        label.fontStyle = FontStyle.Bold;
+        label.color = Gold;
+        var outline = label.gameObject.AddComponent<Outline>();
+        outline.effectColor = Color.black;
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
+
+        Vector3 start = hitPosition + Vector3.up * 1.65f;
+        label.rectTransform.position = start;
+        Destroy(label.gameObject, DamageNumberDuration);
+        StartCoroutine(RiseDamageNumber(label.rectTransform, start));
+    }
+
+    private static IEnumerator RiseDamageNumber(RectTransform label, Vector3 start)
+    {
+        const float riseHeight = .65f;
+        float startedAt = Time.time;
+        while (label)
+        {
+            float progress = Mathf.Clamp01((Time.time - startedAt) / DamageNumberDuration);
+            label.position = start + Vector3.up * (riseHeight * progress);
+            yield return null;
+        }
+    }
 
     private bool CanUseMissionEasterEgg => !BlocksAttack && hud.CanCompleteMainMission &&
         (!combatEnemies || combatEnemies.activeInHierarchy);

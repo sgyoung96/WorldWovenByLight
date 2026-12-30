@@ -25,10 +25,10 @@ public sealed class SatanAttack : MonoBehaviour
 
     internal bool IsStaggered => Time.time < staggerUntil;
 
-    internal void TakeDamage(int damage, Vector2 hitDirection)
+    internal bool TryTakeDamage(int damage, Vector2 hitDirection)
     {
         if (!isActiveAndEnabled || hp == 0)
-            return;
+            return false;
 
         hp = Mathf.Max(0, hp - damage);
         if (hp > 0)
@@ -36,11 +36,13 @@ public sealed class SatanAttack : MonoBehaviour
             staggerUntil = Time.time + StaggerDuration;
             if (movement && movement.isActiveAndEnabled)
                 movement.BeginKnockback(hitDirection);
-            return;
         }
-
-        gameObject.SetActive(false);
-        Destroy(gameObject);
+        else
+        {
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
+        return true;
     }
 
     private void Start()

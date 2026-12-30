@@ -170,7 +170,11 @@ public sealed class AriMovement : MonoBehaviour
             if (contact.TryGetComponent<SatanProjectile>(out var shot))
                 shot.Despawn();
             else if (contact.TryGetComponent<SatanAttack>(out var enemy) && struckEnemies.Add(enemy))
-                enemy.TakeDamage(AttackDamage, FacingDirection);
+            {
+                Vector3 hitPosition = enemy.transform.position;
+                if (enemy.TryTakeDamage(AttackDamage, FacingDirection) && touchControls)
+                    touchControls.ShowDamageNumber(AttackDamage, hitPosition);
+            }
         }
     }
 
