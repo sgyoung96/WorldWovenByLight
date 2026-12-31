@@ -11,6 +11,11 @@ internal sealed class MissionJournal
     private static readonly Color ListColor = new(.16f, .12f, .24f);
     private static readonly Color ButtonColor = new(.23f, .18f, .33f);
     private static readonly Color SelectedColor = new(.36f, .27f, .46f);
+    private static readonly Color ConditionsColor = new(.16f, .12f, .24f);
+    private static readonly Color RewardColor = new(.21f, .15f, .26f);
+    private static readonly Color GoldRule = new(Gold.r, Gold.g, Gold.b, .5f);
+    private static readonly Color DividerColor = new(.32f, .25f, .41f);
+    private static readonly Color MutedText = new(.82f, .77f, .88f);
 
     private readonly RectTransform safeArea;
     private readonly Font font;
@@ -48,7 +53,7 @@ internal sealed class MissionJournal
         list = CreateScrollArea("Mission List", new Vector2(0f, 0f), new Vector2(.36f, 1f),
             new Vector2(12f, 12f), new Vector2(-4f, -62f), ListColor, 6);
         details = CreateScrollArea("Mission Details", new Vector2(.36f, 0f), Vector2.one,
-            new Vector2(4f, 12f), new Vector2(-12f, -62f), PanelColor, 12);
+            new Vector2(4f, 12f), new Vector2(-12f, -62f), PanelColor, 10, 12f);
         Close();
     }
 
@@ -56,7 +61,7 @@ internal sealed class MissionJournal
     {
         Vector2 size = safeArea.rect.size;
         panel.sizeDelta = new Vector2(Mathf.Clamp(size.x - 28f, 0f, 660f),
-            Mathf.Clamp(size.y - 32f, 0f, 440f));
+            Mathf.Clamp(size.y - 32f, 0f, 460f));
     }
 
     internal void Open()
@@ -137,32 +142,87 @@ internal sealed class MissionJournal
             return;
         }
 
-        bool complete = MissionRepository.IsCompleted(mission.id);
-        AddText(details.content, "Title", mission.title, 27, Parchment, emphasized: true);
-        AddText(details.content, "Status",
-            SystemText.Get(complete ? "game.mission.complete" : "game.mission.active"), 16, Gold);
-        AddText(details.content, "Clear Conditions", SystemText.Get("game.mission.conditions"), 19, Gold, emphasized: true);
-        AddText(details.content, "Conditions", mission.description, 19, Parchment);
+        var header = CreateDetailRow(details.content, "Mission Header", 38f);
+        var title = AddText(header, "Title", mission.title, 27, Parchment, emphasized: true);
+        AllowTextToWrap(title);
 
-        if (mission.inspectionObjectives != null)
+        bool complete = MissionRepository.IsCompleted(mission.id);
+        var badge = CreateRect("Status Badge", header, Vector2.up, Vector2.zero, Vector2.zero);
+        var badgeSize = badge.gameObject.AddComponent<LayoutElement>();
+        badgeSize.minWidth = 66f;
+        badgeSize.minHeight = 26f;
+        badge.gameObject.AddComponent<Image>().color = complete ? RewardColor : ButtonColor;
+        AddButtonLabel(badge, SystemText.Get(complete ? "game.mission.complete" : "game.mission.active"), 15)
+            .color = complete ? Gold : MutedText;
+
+        var conditions = CreateDetailCard("Conditions Card", "game.mission.conditions", ConditionsColor, GoldRule);
+        AddText(conditions, "Conditions", mission.description, 18, Parchment);
+        if (mission.inspectionObjectives?.Length > 0)
         {
+            var divider = CreateRect("Objective Divider", conditions, Vector2.up, Vector2.zero, Vector2.zero);
+            divider.gameObject.AddComponent<Image>().color = DividerColor;
+            divider.gameObject.AddComponent<LayoutElement>().minHeight = 1f;
+
+            var objectives = CreateRect("Objectives", conditions, Vector2.up, Vector2.zero, Vector2.zero);
+            AddVerticalLayout(objectives, 0, 3f);
             foreach (var objective in mission.inspectionObjectives)
             {
                 if (objective?.pageIds == null || objective.pageIds.Length == 0)
                     continue;
 
+                var row = CreateDetailRow(objectives, "Objective Row", 22f);
+                AllowTextToWrap(AddText(row, "Objective", SystemText.Get(objective.id), 17, Parchment));
+
                 int opened = objective.pageIds.Count(pageId => MissionRepository.HasOpenedPage(mission.id, pageId));
                 string progress = SystemText.Format("game.mission.progress", opened, objective.pageIds.Length);
-                string caption = SystemText.Format("game.mission.objectiveProgress", SystemText.Get(objective.id), progress);
-                AddText(details.content, "Objective", caption, 17, Parchment);
+                var count = AddText(row, "Progress", progress, 16,
+                    opened == objective.pageIds.Length ? Gold : MutedText, emphasized: true);
+                count.alignment = TextAnchor.MiddleRight;
             }
         }
 
-        AddText(details.content, "Reward Heading", SystemText.Get("game.mission.reward"), 19, Gold, emphasized: true);
+        var rewardCard = CreateDetailCard("Reward Card", "game.mission.reward", RewardColor, Gold);
         string reward = mission.lightFragmentReward > 0
             ? SystemText.Format("game.notice.lightFragmentCollected", mission.lightFragmentReward)
             : SystemText.Get("game.mission.noReward");
-        AddText(details.content, "Reward", reward, 19, Parchment);
+        AddText(rewardCard, "Reward", reward, 19, Parchment, emphasized: true);
+    }
+
+    private RectTransform CreateDetailCard(string name, string headingKey, Color fill, Color accent)
+    {
+        var card = CreateRect(name, details.content, Vector2.up, Vector2.zero, Vector2.zero);
+        card.gameObject.AddComponent<Image>().color = fill;
+        AddVerticalLayout(card, 13, 7f);
+
+        var rule = CreateAnchoredRect("Gold Rule", card, Vector2.up, Vector2.one);
+        rule.offsetMin = new Vector2(0f, -1.5f);
+        rule.offsetMax = Vector2.zero;
+        rule.gameObject.AddComponent<Image>().color = accent;
+        rule.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+
+        AddText(card, "Section Heading", SystemText.Get(headingKey), 17, Gold, emphasized: true);
+        return card;
+    }
+
+    private static RectTransform CreateDetailRow(RectTransform parent, string name, float height)
+    {
+        var row = CreateRect(name, parent, Vector2.up, Vector2.zero, Vector2.zero);
+        row.gameObject.AddComponent<LayoutElement>().minHeight = height;
+        var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 10f;
+        layout.childAlignment = TextAnchor.MiddleLeft;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+        return row;
+    }
+
+    private static void AllowTextToWrap(Text label)
+    {
+        var width = label.gameObject.AddComponent<LayoutElement>();
+        width.preferredWidth = 0f;
+        width.flexibleWidth = 1f;
     }
 
     private Button CreateTab(string caption, float x, MissionCatalog.Category tabCategory)
@@ -185,7 +245,7 @@ internal sealed class MissionJournal
         return button;
     }
 
-    private void AddButtonLabel(RectTransform parent, string text, int size)
+    private Text AddButtonLabel(RectTransform parent, string text, int size)
     {
         var label = CreateLabel(font, "Label", parent, Vector2.zero, size);
         label.rectTransform.anchorMin = Vector2.zero;
@@ -196,9 +256,10 @@ internal sealed class MissionJournal
         label.resizeTextMinSize = 10;
         label.resizeTextMaxSize = size;
         label.text = text;
+        return label;
     }
 
-    private void AddText(RectTransform parent, string name, string text, int size, Color color, bool emphasized = false)
+    private Text AddText(RectTransform parent, string name, string text, int size, Color color, bool emphasized = false)
     {
         var label = CreateLabel(font, name, parent, Vector2.zero, size);
         label.alignment = TextAnchor.UpperLeft;
@@ -206,10 +267,11 @@ internal sealed class MissionJournal
         label.fontStyle = emphasized ? FontStyle.Bold : FontStyle.Normal;
         label.color = color;
         label.text = text;
+        return label;
     }
 
     private ScrollRect CreateScrollArea(string name, Vector2 minAnchor, Vector2 maxAnchor,
-        Vector2 minOffset, Vector2 maxOffset, Color color, int padding)
+        Vector2 minOffset, Vector2 maxOffset, Color color, int padding, float spacing = 7f)
     {
         var viewport = CreateAnchoredRect(name, panel, minAnchor, maxAnchor);
         viewport.offsetMin = minOffset;
@@ -219,12 +281,7 @@ internal sealed class MissionJournal
 
         var content = CreateAnchoredRect("Content", viewport, Vector2.up, Vector2.one);
         content.pivot = Vector2.up;
-        var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(padding, padding, padding, padding);
-        layout.spacing = 7f;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandHeight = false;
+        AddVerticalLayout(content, padding, spacing);
         content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         var scroll = viewport.gameObject.AddComponent<ScrollRect>();
@@ -234,6 +291,16 @@ internal sealed class MissionJournal
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = 24f;
         return scroll;
+    }
+
+    private static void AddVerticalLayout(RectTransform parent, int padding, float spacing)
+    {
+        var layout = parent.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(padding, padding, padding, padding);
+        layout.spacing = spacing;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandHeight = false;
     }
 
     private static void ScrollToTop(ScrollRect scroll)
