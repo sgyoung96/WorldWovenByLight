@@ -173,7 +173,11 @@ public sealed class AriMovement : MonoBehaviour
             {
                 Vector3 hitPosition = enemy.transform.position;
                 if (enemy.TryTakeDamage(AttackDamage, FacingDirection) && touchControls)
+                {
                     touchControls.ShowDamageNumber(AttackDamage, hitPosition);
+                    if (!enemy.isActiveAndEnabled)
+                        touchControls.OnEnemyDefeated(enemy);
+                }
             }
         }
     }

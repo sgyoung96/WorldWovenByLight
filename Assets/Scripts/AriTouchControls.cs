@@ -96,7 +96,7 @@ public sealed class AriTouchControls : MonoBehaviour
         }
     }
 
-    private bool CanUseMissionEasterEgg => !BlocksAttack && hud.CanCompleteMainMission &&
+    private bool CanCompleteMainMission => !BlocksAttack && hud.CanCompleteMainMission &&
         (!combatEnemies || combatEnemies.activeInHierarchy);
 
     private void Start()
@@ -116,9 +116,16 @@ public sealed class AriTouchControls : MonoBehaviour
             combatEnemies.SetActive(true);
     }
 
+    internal void OnEnemyDefeated(SatanAttack enemy)
+    {
+        if (combatEnemies && enemy.transform.IsChildOf(combatEnemies.transform) &&
+            !combatEnemies.GetComponentInChildren<SatanAttack>())
+            CompleteMainMission();
+    }
+
     private void CompleteMainMission()
     {
-        if (CanUseMissionEasterEgg && hud.TryCompleteMainMission() && combatEnemies)
+        if (CanCompleteMainMission && hud.TryCompleteMainMission() && combatEnemies)
             combatEnemies.SetActive(false);
     }
 
@@ -143,6 +150,7 @@ public sealed class AriTouchControls : MonoBehaviour
         scaler.matchWidthOrHeight = 1f;
 
         safeArea = CreateRect("Safe Area", uiRoot.transform, Vector2.zero, Vector2.zero, Vector2.zero);
+        SetSafeAreaAnchors(Screen.safeArea, new Vector2Int(Screen.width, Screen.height));
 
         const float stickDiameter = 112f;
         var stick = CreateDiscImage(disc, "Joystick", safeArea, Vector2.zero, stickDiameter,
@@ -246,14 +254,22 @@ public sealed class AriTouchControls : MonoBehaviour
         hud.Enable();
     }
 
+    private void SetSafeAreaAnchors(Rect area, Vector2Int screenSize)
+    {
+        if (screenSize.x <= 0 || screenSize.y <= 0)
+            return;
+
+        safeArea.anchorMin = new Vector2(area.xMin / screenSize.x, area.yMin / screenSize.y);
+        safeArea.anchorMax = new Vector2(area.xMax / screenSize.x, area.yMax / screenSize.y);
+    }
+
     private void LateUpdate()
     {
         Rect area = Screen.safeArea;
         var screenSize = new Vector2Int(Screen.width, Screen.height);
         if (area != lastSafeArea || screenSize != lastScreenSize)
         {
-            safeArea.anchorMin = new Vector2(area.xMin / screenSize.x, area.yMin / screenSize.y);
-            safeArea.anchorMax = new Vector2(area.xMax / screenSize.x, area.yMax / screenSize.y);
+            SetSafeAreaAnchors(area, screenSize);
             hud.PositionMissionHud();
             lastSafeArea = area;
             lastScreenSize = screenSize;
@@ -266,7 +282,7 @@ public sealed class AriTouchControls : MonoBehaviour
         if (combatActions.activeSelf != showCombatActions)
             combatActions.SetActive(showCombatActions);
 
-        missionTapTarget.enabled = CanUseMissionEasterEgg;
+        missionTapTarget.enabled = CanCompleteMainMission;
 
         bool available = inspectedPrism || proximityDisplay.FindClosest();
         if (inspectionButton.interactable != available)

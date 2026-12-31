@@ -8,6 +8,7 @@ public sealed class InspectionMission : MonoBehaviour
     [SerializeField] private string missionId;
 
     private MissionCatalog.Definition definition;
+    private string[] requiredPageIds = Array.Empty<string>();
     private PrismProximity[] objectives = Array.Empty<PrismProximity>();
 
     internal string Id => missionId;
@@ -15,8 +16,7 @@ public sealed class InspectionMission : MonoBehaviour
     public string Title => definition?.title ?? string.Empty;
     public string Description => definition?.description ?? string.Empty;
     public int ObjectiveCount => objectives.Length;
-    internal bool IsComplete => objectives.Length > 0 &&
-        objectives.All(objective => GetOpenedPageCount(objective) == objective.InspectionPageCount);
+    internal bool IsComplete => definition != null && MissionRepository.IsCompleted(missionId);
 
     public PrismProximity GetObjective(int index) => objectives[index];
 
@@ -28,8 +28,8 @@ public sealed class InspectionMission : MonoBehaviour
             return false;
         }
 
-        string[] targetIds = mission.inspectionObjectives;
-        if (targetIds == null || targetIds.Length == 0)
+        var targets = mission.inspectionObjectives;
+        if (targets == null || targets.Length == 0)
         {
             Debug.LogError($"Mission '{missionId}' needs at least one inspection objective.", this);
             return false;
@@ -37,14 +37,22 @@ public sealed class InspectionMission : MonoBehaviour
 
         var scenePrisms = gameObject.scene.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<PrismProximity>(true)).ToArray();
-        var configuredObjectives = new PrismProximity[targetIds.Length];
+        var configuredObjectives = new PrismProximity[targets.Length];
         var seenIds = new HashSet<string>(StringComparer.Ordinal);
-        for (int index = 0; index < targetIds.Length; index++)
+        for (int index = 0; index < targets.Length; index++)
         {
-            string targetId = targetIds[index];
+            var target = targets[index];
+            string targetId = target?.id;
             if (string.IsNullOrWhiteSpace(targetId) || !seenIds.Add(targetId))
             {
                 Debug.LogError($"Mission '{missionId}' has a blank or repeated inspection objective: '{targetId}'.", this);
+                return false;
+            }
+
+            if (target.pageIds == null || target.pageIds.Length == 0 ||
+                Array.Exists(target.pageIds, string.IsNullOrWhiteSpace))
+            {
+                Debug.LogError($"Inspection objective '{targetId}' in mission '{missionId}' needs valid page IDs.", this);
                 return false;
             }
 
@@ -60,6 +68,11 @@ public sealed class InspectionMission : MonoBehaviour
 
         definition = mission;
         objectives = configuredObjectives;
+        for (int index = 0; index < objectives.Length; index++)
+            objectives[index].ConfigureInspectionPages(targets[index].pageIds);
+
+        requiredPageIds = targets.SelectMany(target => target.pageIds).ToArray();
+        MissionRepository.RecordInspectionPages(missionId, requiredPageIds);
         if (definition.collectLightFragments)
         {
             foreach (PrismProximity objective in objectives)
@@ -87,19 +100,10 @@ public sealed class InspectionMission : MonoBehaviour
         if (Array.IndexOf(objectives, prism) < 0)
             return false;
 
-        return MissionRepository.RecordPageOpened(missionId, prism.GetInspectionPageKey(page));
+        return MissionRepository.RecordInspectionPages(missionId, requiredPageIds, prism.GetInspectionPageKey(page));
     }
 
-    internal bool TryComplete() => MissionRepository.RecordPagesOpened(missionId, GetObjectivePageKeys());
-
-    private IEnumerable<string> GetObjectivePageKeys()
-    {
-        foreach (PrismProximity objective in objectives)
-        {
-            for (int page = 0; page < objective.InspectionPageCount; page++)
-                yield return objective.GetInspectionPageKey(page);
-        }
-    }
+    internal bool TryComplete() => MissionRepository.RecordInspectionPages(missionId, requiredPageIds, requiredPageIds);
 
     public int GetOpenedPageCount(PrismProximity prism)
     {

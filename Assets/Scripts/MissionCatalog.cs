@@ -7,13 +7,21 @@ internal static class MissionCatalog
     internal enum Category { Main, Sub }
 
     [Serializable]
+    internal sealed class InspectionObjective
+    {
+        public string id;
+        public string[] pageIds;
+    }
+
+    [Serializable]
     internal sealed class Definition
     {
         public string id;
         public string title;
         public string description;
+        public string reward;
         public bool collectLightFragments;
-        public string[] inspectionObjectives;
+        public InspectionObjective[] inspectionObjectives;
         internal Category MissionCategory { get; set; }
         internal int Number { get; set; }
     }
@@ -26,6 +34,11 @@ internal static class MissionCatalog
     }
 
     private static Dictionary<string, Definition> definitions;
+
+    internal static IEnumerable<Definition> All => (definitions ??= Load()).Values;
+
+    internal static string GetCategoryText(Category category) =>
+        SystemText.Get(category == Category.Main ? "game.mission.main" : "game.mission.sub");
 
     internal static bool TryGet(string id, out Definition definition)
     {

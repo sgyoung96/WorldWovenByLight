@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 internal static class MissionRepository
@@ -22,20 +23,22 @@ internal static class MissionRepository
         return true;
     }
 
-    internal static bool RecordPageOpened(string missionId, string pageId)
+    internal static bool RecordInspectionPages(string missionId, IReadOnlyList<string> requiredPageIds,
+        params string[] openedPageIds)
     {
-        if (!MarkPageOpened(missionId, pageId))
-            return false;
+        bool changed = !IsAccepted(missionId);
+        if (changed)
+            PlayerPrefs.SetInt(AcceptanceKey(missionId), 1);
 
-        SaveProgress(missionId);
-        return true;
-    }
-
-    internal static bool RecordPagesOpened(string missionId, IEnumerable<string> pageIds)
-    {
-        bool changed = false;
-        foreach (string pageId in pageIds)
+        foreach (string pageId in openedPageIds)
             changed |= MarkPageOpened(missionId, pageId);
+
+        if (!IsCompleted(missionId) && requiredPageIds.Count > 0 &&
+            requiredPageIds.All(pageId => HasOpenedPage(missionId, pageId)))
+        {
+            PlayerPrefs.SetInt(CompletionKey(missionId), 1);
+            changed = true;
+        }
 
         if (changed)
             SaveProgress(missionId);
@@ -46,10 +49,17 @@ internal static class MissionRepository
 
     internal static bool HasDialogueMission(string missionId) => PlayerPrefs.HasKey(DialogueNodeKey(missionId));
 
+    internal static bool IsAccepted(string missionId) =>
+        PlayerPrefs.HasKey(AcceptanceKey(missionId)) || PlayerPrefs.HasKey(IntroKey(missionId)) ||
+        HasDialogueMission(missionId) || IsCompleted(missionId);
+
     internal static void BeginDialogueMission(string missionId)
     {
-        if (!HasDialogueMission(missionId) && !IsCompleted(missionId))
-            SaveDialogueNode(missionId, string.Empty);
+        if (HasDialogueMission(missionId) || IsCompleted(missionId))
+            return;
+
+        PlayerPrefs.SetString(DialogueNodeKey(missionId), string.Empty);
+        SaveProgress(missionId);
     }
 
     internal static string ReadDialogueNode(string missionId) => PlayerPrefs.GetString(DialogueNodeKey(missionId));
@@ -95,7 +105,7 @@ internal static class MissionRepository
 
     internal static bool TryMarkIntroSeen(string missionId)
     {
-        string key = $"mission.{missionId}.introSeen";
+        string key = IntroKey(missionId);
         if (PlayerPrefs.HasKey(key))
             return false;
 
@@ -107,5 +117,7 @@ internal static class MissionRepository
     private static string PageKey(string missionId, string pageId) => $"mission.{missionId}.opened.{pageId}";
     private static string LightFragmentKey(string missionId, string inspectionId) =>
         $"mission.{missionId}.lightFragment.{inspectionId}";
+    private static string IntroKey(string missionId) => $"mission.{missionId}.introSeen";
+    private static string AcceptanceKey(string missionId) => $"mission.{missionId}.accepted";
     private static string CompletionKey(string missionId) => $"mission.{missionId}.completed";
 }

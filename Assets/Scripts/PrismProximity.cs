@@ -10,6 +10,8 @@ public sealed class PrismProximity : MonoBehaviour
     internal string InspectionId => proximityTextKey;
     public int InspectionPageCount => Mathf.Max(1, inspectionTextKeys?.Length ?? 0);
 
+    internal void ConfigureInspectionPages(string[] pageIds) => inspectionTextKeys = pageIds;
+
     internal void HideLightFragment()
     {
         if (TryGetComponent(out SpriteRenderer fragment))

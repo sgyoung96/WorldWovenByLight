@@ -870,7 +870,31 @@
     },
     {
       "id": "game.mission.empty",
-      "text": "진행 중인 미션이 없습니다."
+      "text": "수락한 미션이 없습니다."
+    },
+    {
+      "id": "game.mission.active",
+      "text": "진행 중"
+    },
+    {
+      "id": "game.mission.conditions",
+      "text": "클리어 조건"
+    },
+    {
+      "id": "game.mission.reward",
+      "text": "보상"
+    },
+    {
+      "id": "game.mission.noReward",
+      "text": "별도 보상 없음"
+    },
+    {
+      "id": "game.mission.number",
+      "text": "{0} {1}."
+    },
+    {
+      "id": "game.mission.objectiveProgress",
+      "text": "{0}  {1}"
     },
     {
       "id": "game.mission.progress",
