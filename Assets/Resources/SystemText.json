@@ -842,7 +842,11 @@
     },
     {
       "id": "game.notice.lightFragmentCollected",
-      "text": "빛의 조각 획득 +1"
+      "text": "빛의 조각 획득 +{0}"
+    },
+    {
+      "id": "game.notice.missionReward",
+      "text": "클리어 보상 : {0}"
     },
     {
       "id": "game.chapter1.title",

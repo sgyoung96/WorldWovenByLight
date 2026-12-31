@@ -4,7 +4,7 @@
       "id": "chapter1.arisPast",
       "title": "아리의 과거",
       "description": "아리의 집에서 조사 대상 4개의 모든 페이지를 확인하세요.",
-      "reward": "빛의 조각 4개 (조사 중 획득)",
+      "lightFragmentReward": 5,
       "collectLightFragments": true,
       "inspectionObjectives": [
         {

@@ -43,6 +43,7 @@ internal sealed class GameplayHud
     private GameObject gameOverScreen;
     private GameObject missionAcceptanceNotice;
     private GameObject lightFragmentNotice;
+    private GameObject missionRewardNotice;
 
     internal bool IsModalOpen => settingsMenu.IsOpen || missionJournal.IsOpen || missionDialogue != null || gameOverScreen;
     internal bool CanCompleteMainMission => currentMission?.MissionCategory == MissionCatalog.Category.Main &&
@@ -76,7 +77,9 @@ internal sealed class GameplayHud
 
     internal void Enable()
     {
+        MissionRepository.RestoreCompletionRewards();
         MissionRepository.ProgressSaved += OnProgressSaved;
+        MissionRepository.LightFragmentRewardGranted += ShowMissionReward;
         RefreshMissionHud();
         if (inspectionMission && inspectionMission.Definition != null)
             TryShowMissionAcceptanceNotice(inspectionMission.Definition);
@@ -128,10 +131,12 @@ internal sealed class GameplayHud
     internal void Disable()
     {
         MissionRepository.ProgressSaved -= OnProgressSaved;
+        MissionRepository.LightFragmentRewardGranted -= ShowMissionReward;
         settingsMenu.Close();
         missionJournal.Close();
         UnityEngine.Object.Destroy(missionAcceptanceNotice);
         UnityEngine.Object.Destroy(lightFragmentNotice);
+        UnityEngine.Object.Destroy(missionRewardNotice);
     }
 
     private void TryShowMissionAcceptanceNotice(MissionCatalog.Definition mission)
@@ -142,30 +147,48 @@ internal sealed class GameplayHud
         string message = SystemText.Format("game.mission.acceptance",
             MissionCatalog.GetCategoryText(mission.MissionCategory), mission.Number, mission.title);
         UnityEngine.Object.Destroy(missionAcceptanceNotice);
-        var label = CreateSystemNotice("Mission Acceptance Notice", message, SystemNoticeTopInset);
-        missionAcceptanceNotice = label.gameObject;
+        missionAcceptanceNotice = CreateSystemNotice("Mission Acceptance Notice", message);
         missionAcceptanceNotice.AddComponent<MissionIntroFade>().ShowThenFade(MissionNoticeHoldSeconds);
-
-        if (lightFragmentNotice)
-            ((RectTransform)lightFragmentNotice.transform).anchoredPosition =
-                new Vector2(0f, -(SystemNoticeTopInset + SystemNoticeRowHeight));
+        PositionSystemNotices();
     }
 
     internal void ShowLightFragmentCollected()
     {
         UnityEngine.Object.Destroy(lightFragmentNotice);
-        float topInset = missionAcceptanceNotice ? SystemNoticeTopInset + SystemNoticeRowHeight : SystemNoticeTopInset;
-        var label = CreateSystemNotice("Light Fragment Notice", SystemText.Get("game.notice.lightFragmentCollected"), topInset);
-        lightFragmentNotice = label.gameObject;
+        lightFragmentNotice = CreateSystemNotice("Light Fragment Notice",
+            SystemText.Format("game.notice.lightFragmentCollected", 1));
         lightFragmentNotice.AddComponent<MissionIntroFade>();
+        PositionSystemNotices();
     }
 
-    private Text CreateSystemNotice(string name, string message, float topInset)
+    private void ShowMissionReward(int amount)
+    {
+        UnityEngine.Object.Destroy(missionRewardNotice);
+        string reward = SystemText.Format("game.notice.lightFragmentCollected", amount);
+        missionRewardNotice = CreateSystemNotice("Mission Reward Notice",
+            SystemText.Format("game.notice.missionReward", reward));
+        missionRewardNotice.AddComponent<MissionIntroFade>().ShowThenFade(MissionNoticeHoldSeconds);
+        PositionSystemNotices();
+    }
+
+    private void PositionSystemNotices()
+    {
+        float topInset = SystemNoticeTopInset;
+        foreach (var notice in new[] { missionAcceptanceNotice, missionRewardNotice, lightFragmentNotice })
+        {
+            if (!notice)
+                continue;
+
+            ((RectTransform)notice.transform).anchoredPosition = new Vector2(0f, -topInset);
+            topInset += SystemNoticeRowHeight;
+        }
+    }
+
+    private GameObject CreateSystemNotice(string name, string message)
     {
         var label = CreateLabel(font, name, systemNoticeLayer, new Vector2(0f, SystemNoticeRowHeight), 30);
         label.rectTransform.anchorMin = new Vector2(0.05f, 1f);
         label.rectTransform.anchorMax = new Vector2(0.95f, 1f);
-        label.rectTransform.anchoredPosition = new Vector2(0f, -topInset);
         label.fontStyle = FontStyle.Bold;
         label.resizeTextForBestFit = true;
         label.resizeTextMinSize = 16;
@@ -175,7 +198,7 @@ internal sealed class GameplayHud
         var outline = label.gameObject.AddComponent<Outline>();
         outline.effectColor = Ink;
         outline.effectDistance = new Vector2(1f, -1f);
-        return label;
+        return label.gameObject;
     }
 
     private void OnProgressSaved(string _) => RefreshMissionHud();

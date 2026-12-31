@@ -6,6 +6,7 @@ using UnityEngine;
 internal static class MissionRepository
 {
     internal static event Action<string> ProgressSaved;
+    internal static event Action<int> LightFragmentRewardGranted;
 
     internal static bool HasOpenedPage(string missionId, string pageId) =>
         !string.IsNullOrWhiteSpace(pageId) && PlayerPrefs.HasKey(PageKey(missionId, pageId));
@@ -36,8 +37,7 @@ internal static class MissionRepository
         if (!IsCompleted(missionId) && requiredPageIds.Count > 0 &&
             requiredPageIds.All(pageId => HasOpenedPage(missionId, pageId)))
         {
-            PlayerPrefs.SetInt(CompletionKey(missionId), 1);
-            changed = true;
+            return TryMarkCompleted(missionId);
         }
 
         if (changed)
@@ -78,8 +78,34 @@ internal static class MissionRepository
             return false;
 
         PlayerPrefs.SetInt(CompletionKey(missionId), 1);
+        int reward = MissionCatalog.TryGet(missionId, out var mission) ? StoreLightFragmentReward(mission) : 0;
         SaveProgress(missionId);
+        if (reward > 0)
+            LightFragmentRewardGranted?.Invoke(reward);
         return true;
+    }
+
+    internal static void RestoreCompletionRewards()
+    {
+        bool changed = false;
+        foreach (var mission in MissionCatalog.All)
+        {
+            if (mission.lightFragmentReward > 0 && IsCompleted(mission.id))
+                changed |= StoreLightFragmentReward(mission) > 0;
+        }
+
+        if (changed)
+            PlayerPrefs.Save();
+    }
+
+    private static int StoreLightFragmentReward(MissionCatalog.Definition mission)
+    {
+        string key = $"mission.{mission.id}.lightFragmentReward";
+        if (mission.lightFragmentReward <= 0 || PlayerPrefs.HasKey(key))
+            return 0;
+
+        PlayerPrefs.SetInt(key, mission.lightFragmentReward);
+        return mission.lightFragmentReward;
     }
 
     private static bool MarkPageOpened(string missionId, string pageId)

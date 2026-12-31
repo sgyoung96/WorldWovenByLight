@@ -19,7 +19,7 @@ internal static class MissionCatalog
         public string id;
         public string title;
         public string description;
-        public string reward;
+        public int lightFragmentReward;
         public bool collectLightFragments;
         public InspectionObjective[] inspectionObjectives;
         internal Category MissionCategory { get; set; }

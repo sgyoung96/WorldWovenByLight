@@ -159,7 +159,9 @@ internal sealed class MissionJournal
         }
 
         AddText(details.content, "Reward Heading", SystemText.Get("game.mission.reward"), 19, Gold, emphasized: true);
-        string reward = string.IsNullOrWhiteSpace(mission.reward) ? SystemText.Get("game.mission.noReward") : mission.reward;
+        string reward = mission.lightFragmentReward > 0
+            ? SystemText.Format("game.notice.lightFragmentCollected", mission.lightFragmentReward)
+            : SystemText.Get("game.mission.noReward");
         AddText(details.content, "Reward", reward, 19, Parchment);
     }
 
