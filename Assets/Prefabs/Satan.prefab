@@ -110,6 +110,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   projectile: {fileID: 4842000000000000003, guid: 5994d3a341ed5651a11749702ef28828, type: 3}
+  lightFragmentDrop: {fileID: 7105162966014001004, guid: d0a8a61b2cdb4ccb915eefd79034b5f2, type: 3}
   attackKind: 0
   detectionRadius: 3.2
   attackInterval: 2

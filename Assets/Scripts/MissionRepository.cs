@@ -5,6 +5,8 @@ using UnityEngine;
 
 internal static class MissionRepository
 {
+    private const string DroppedLightFragmentCountKey = "inventory.lightFragments.enemyDrops";
+
     internal static event Action<string> ProgressSaved;
     internal static event Action<int> LightFragmentRewardGranted;
 
@@ -22,6 +24,13 @@ internal static class MissionRepository
         PlayerPrefs.SetInt(LightFragmentKey(missionId, inspectionId), 1);
         PlayerPrefs.Save();
         return true;
+    }
+
+    internal static void CollectDroppedLightFragment()
+    {
+        int collected = PlayerPrefs.GetInt(DroppedLightFragmentCountKey);
+        PlayerPrefs.SetInt(DroppedLightFragmentCountKey, collected + 1);
+        PlayerPrefs.Save();
     }
 
     internal static bool RecordInspectionPages(string missionId, IReadOnlyList<string> requiredPageIds,

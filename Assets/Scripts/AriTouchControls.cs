@@ -50,6 +50,7 @@ public sealed class AriTouchControls : MonoBehaviour
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
     internal void SetHealth(int current, int maximum) => hud.SetHealth(current, maximum);
+    internal void ShowLightFragmentCollected() => hud.ShowLightFragmentCollected();
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
     internal bool BlocksAttack => IsModalOpen || inspectedPrism;
     internal event Action AttackPressed;
@@ -306,7 +307,7 @@ public sealed class AriTouchControls : MonoBehaviour
         var prism = proximityDisplay.FindClosest();
         ShowInspection(prism);
         if (prism && inspectionMission && inspectionMission.TryCollectLightFragment(prism))
-            hud.ShowLightFragmentCollected();
+            ShowLightFragmentCollected();
     }
 
     private void AdvanceInspection()

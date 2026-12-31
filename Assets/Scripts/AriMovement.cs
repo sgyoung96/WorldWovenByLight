@@ -53,6 +53,17 @@ public sealed class AriMovement : MonoBehaviour
     internal bool BlocksCombat => touchControls && touchControls.BlocksAttack;
     internal float MoveSpeed => moveSpeed;
 
+    internal bool TryCollectDroppedLightFragment()
+    {
+        if (!isActiveAndEnabled || BlocksCombat)
+            return false;
+
+        MissionRepository.CollectDroppedLightFragment();
+        if (touchControls)
+            touchControls.ShowLightFragmentCollected();
+        return true;
+    }
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();

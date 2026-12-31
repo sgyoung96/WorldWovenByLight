@@ -8,6 +8,7 @@ public sealed class SatanAttack : MonoBehaviour
     private const float StaggerDuration = .3f;
 
     [SerializeField] private SatanProjectile projectile;
+    [SerializeField] private LightFragmentPickup lightFragmentDrop;
     [SerializeField] private SatanProjectile.Kind attackKind = SatanProjectile.Kind.Fireball;
     [SerializeField, Min(0.1f)] private float detectionRadius = 3.2f;
     [SerializeField, Min(0.1f)] private float attackInterval = 2f;
@@ -39,6 +40,8 @@ public sealed class SatanAttack : MonoBehaviour
         }
         else
         {
+            if (lightFragmentDrop)
+                Instantiate(lightFragmentDrop, transform.position, Quaternion.identity);
             gameObject.SetActive(false);
             Destroy(gameObject);
         }
