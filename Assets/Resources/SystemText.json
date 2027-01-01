@@ -885,8 +885,16 @@
       "text": "클리어 조건"
     },
     {
+      "id": "game.mission.title",
+      "text": "미션"
+    },
+    {
       "id": "game.mission.reward",
       "text": "보상"
+    },
+    {
+      "id": "game.mission.fragmentReward",
+      "text": "빛의 조각 +{0}"
     },
     {
       "id": "game.mission.noReward",

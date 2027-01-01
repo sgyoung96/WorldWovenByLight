@@ -7,22 +7,20 @@ using static HudWidgets;
 
 internal sealed class MissionJournal
 {
-    private static readonly Color PanelColor = new(Ink.r, Ink.g, Ink.b);
-    private static readonly Color ListColor = new(.16f, .12f, .24f);
-    private static readonly Color ButtonColor = new(.23f, .18f, .33f);
-    private static readonly Color SelectedColor = new(.36f, .27f, .46f);
-    private static readonly Color ConditionsColor = new(.16f, .12f, .24f);
-    private static readonly Color RewardColor = new(.21f, .15f, .26f);
-    private static readonly Color GoldRule = new(Gold.r, Gold.g, Gold.b, .5f);
+    private static readonly Color SelectedColor = new(.34f, .236f, .363f);
     private static readonly Color DividerColor = new(.32f, .25f, .41f);
-    private static readonly Color MutedText = new(.82f, .77f, .88f);
+    private static readonly Color FragmentColor = new(.82f, .72f, 1f);
+    private const float SidebarWidth = 272f;
+    private const float PanelInset = 24f;
 
     private readonly RectTransform safeArea;
     private readonly Font font;
+    private readonly HudActionIcons icons;
     private readonly RectTransform overlay;
+    private readonly RectTransform journalArea;
     private readonly RectTransform panel;
-    private readonly Button mainTab;
-    private readonly Button subTab;
+    private readonly (Button Button, Image Trim, Text Label) mainTab;
+    private readonly (Button Button, Image Trim, Text Label) subTab;
     private readonly ScrollRect list;
     private readonly ScrollRect details;
     private MissionCatalog.Category category;
@@ -30,42 +28,65 @@ internal sealed class MissionJournal
 
     internal bool IsOpen => overlay.gameObject.activeSelf;
 
-    internal MissionJournal(RectTransform safeArea, Font font)
+    internal MissionJournal(RectTransform safeArea, Font font, HudActionIcons icons)
     {
         this.safeArea = safeArea;
         this.font = font;
-        overlay = CreateAnchoredRect("Mission Journal", safeArea, Vector2.zero, Vector2.one);
-        var backdropRect = CreateAnchoredRect("Dismiss Journal", overlay, Vector2.zero, Vector2.one);
-        var backdrop = AddButton(backdropRect, new Color(0f, 0f, 0f, .55f), Close);
+        this.icons = icons;
+        overlay = CreateAnchoredRect("Mission Journal", safeArea.parent, Vector2.zero, Vector2.one);
+        var backdrop = AddButton(CreateAnchoredRect("Dismiss Journal", overlay, Vector2.zero, Vector2.one),
+            MenuBackdrop, Close);
         backdrop.transition = Selectable.Transition.None;
 
-        panel = CreateRect("Journal Panel", overlay, Vector2.one * .5f, Vector2.zero, Vector2.zero);
-        panel.gameObject.AddComponent<Image>().color = PanelColor;
+        journalArea = CreateAnchoredRect("Journal Safe Area", overlay, safeArea.anchorMin, safeArea.anchorMax);
+        panel = CreateRect("Journal Panel", journalArea, Vector2.one * .5f, Vector2.zero, Vector2.zero);
+        AddSurface(panel, MenuSurface);
+        panel.GetComponent<Image>().raycastTarget = true;
 
-        mainTab = CreateTab("Main", 12f, MissionCatalog.Category.Main);
-        subTab = CreateTab("Sub", 102f, MissionCatalog.Category.Sub);
+        var back = CreateRect("Close", panel, Vector2.up, new Vector2(110f, 43f), new Vector2(79f, -42f));
+        AddButton(back, MenuTile, Close);
+        CreateMenuFrame(back, icons.Frame, MenuTrim);
+        AddButtonLabel(back, "←  뒤로", 17, Parchment);
+        CreateDiscImage(icons.Mission, "Mission Icon", panel, Vector2.up, 32f, new Vector2(170f, -42f), Gold);
+        var heading = CreateLabel(font, "Journal Title", panel, new Vector2(138f, 43f), 28);
+        heading.rectTransform.anchorMin = heading.rectTransform.anchorMax = Vector2.up;
+        heading.rectTransform.anchoredPosition = new Vector2(264f, -42f);
+        heading.alignment = TextAnchor.MiddleLeft;
+        heading.fontStyle = FontStyle.Bold;
+        heading.text = SystemText.Get("game.mission.title");
+        heading.color = Gold;
 
-        var close = CreateRect("Close", panel, Vector2.one, new Vector2(64f, 40f), new Vector2(-12f, -12f));
-        close.pivot = Vector2.one;
-        AddButton(close, ButtonColor, Close);
-        AddButtonLabel(close, SystemText.Get("game.action.close"), 17);
+        var sidebar = CreateAnchoredRect("Mission Sidebar", panel, Vector2.zero, Vector2.up);
+        sidebar.offsetMin = new Vector2(PanelInset, PanelInset);
+        sidebar.offsetMax = new Vector2(PanelInset + SidebarWidth, -83f);
+        AddSurface(sidebar, MenuCard);
 
-        list = CreateScrollArea("Mission List", new Vector2(0f, 0f), new Vector2(.36f, 1f),
-            new Vector2(12f, 12f), new Vector2(-4f, -62f), ListColor, 6);
-        details = CreateScrollArea("Mission Details", new Vector2(.36f, 0f), Vector2.one,
-            new Vector2(4f, 12f), new Vector2(-12f, -62f), PanelColor, 10, 12f);
+        mainTab = CreateTab(sidebar, "Main", 12f, MissionCatalog.Category.Main);
+        subTab = CreateTab(sidebar, "Sub", 139f, MissionCatalog.Category.Sub);
+        list = CreateScrollArea("Mission List", sidebar, new Vector2(12f, 12f), new Vector2(-12f, -65f), 2, 8f);
+
+        var detailPanel = CreateAnchoredRect("Mission Detail Panel", panel, Vector2.zero, Vector2.one);
+        detailPanel.offsetMin = new Vector2(PanelInset + SidebarWidth + 16f, PanelInset);
+        detailPanel.offsetMax = new Vector2(-PanelInset, -83f);
+        AddSurface(detailPanel, MenuCard);
+        details = CreateScrollArea("Mission Details", detailPanel, new Vector2(12f, 12f),
+            new Vector2(-12f, -12f), 8, 12f);
         Close();
     }
 
     internal void Resize()
     {
-        Vector2 size = safeArea.rect.size;
-        panel.sizeDelta = new Vector2(Mathf.Clamp(size.x - 28f, 0f, 660f),
-            Mathf.Clamp(size.y - 32f, 0f, 460f));
+        journalArea.anchorMin = safeArea.anchorMin;
+        journalArea.anchorMax = safeArea.anchorMax;
+        Vector2 size = safeArea.rect.size - Vector2.one * PanelInset;
+        panel.sizeDelta = new Vector2(Mathf.Clamp(size.x, 620f, 1120f), Mathf.Clamp(size.y, 370f, 618f));
+        float scale = Mathf.Clamp(Mathf.Min(size.x / panel.sizeDelta.x, size.y / panel.sizeDelta.y), .01f, 1f);
+        panel.localScale = new Vector3(scale, scale, 1f);
     }
 
     internal void Open()
     {
+        overlay.SetAsLastSibling();
         Resize();
         overlay.gameObject.SetActive(true);
         Refresh();
@@ -100,9 +121,9 @@ internal sealed class MissionJournal
             return;
 
         category = nextCategory;
+        SetTabSelected(mainTab, category == MissionCatalog.Category.Main);
+        SetTabSelected(subTab, category == MissionCatalog.Category.Sub);
         selectedId = null;
-        mainTab.targetGraphic.color = category == MissionCatalog.Category.Main ? SelectedColor : ButtonColor;
-        subTab.targetGraphic.color = category == MissionCatalog.Category.Sub ? SelectedColor : ButtonColor;
         Refresh();
         ScrollToTop(list);
         ScrollToTop(details);
@@ -113,14 +134,16 @@ internal sealed class MissionJournal
         if (missions.Length == 0)
             return;
 
-        AddText(list.content, "Section", SystemText.Get(headingKey), 16, Gold, emphasized: true);
+        var heading = AddText(list.content, "Section", SystemText.Get(headingKey), 17, Gold, emphasized: true);
+        heading.alignment = TextAnchor.MiddleLeft;
+        heading.gameObject.AddComponent<LayoutElement>().minHeight = 31f;
         foreach (var mission in missions)
         {
-            string rowText = SystemText.Format("game.mission.number",
-                MissionCatalog.GetCategoryText(mission.MissionCategory), mission.Number);
+            string rowText = MissionNumber(mission);
+            bool selected = mission.id == selectedId;
             var row = CreateRect(rowText, list.content, Vector2.up, Vector2.zero, Vector2.zero);
-            row.gameObject.AddComponent<LayoutElement>().minHeight = 40f;
-            AddButton(row, mission.id == selectedId ? SelectedColor : ButtonColor, () =>
+            row.gameObject.AddComponent<LayoutElement>().minHeight = 49f;
+            AddButton(row, selected ? SelectedColor : MenuTile, () =>
             {
                 if (mission.id == selectedId)
                     return;
@@ -129,7 +152,12 @@ internal sealed class MissionJournal
                 Refresh();
                 ScrollToTop(details);
             });
-            AddButtonLabel(row, rowText, 17);
+            CreateMenuFrame(row, icons.Frame, selected ? Gold : MenuTrim);
+            Color textColor = selected ? Gold : Parchment;
+            CreateDiscImage(icons.Mission, "Mission Icon", row, new Vector2(0f, .5f), 22f, new Vector2(24f, 0f), textColor);
+            var label = AddButtonLabel(row, rowText, 17, textColor);
+            label.alignment = TextAnchor.MiddleLeft;
+            label.rectTransform.offsetMin = new Vector2(45f, 2f);
         }
     }
 
@@ -138,70 +166,98 @@ internal sealed class MissionJournal
         Clear(details.content);
         if (mission == null)
         {
-            AddText(details.content, "Empty", SystemText.Get("game.mission.empty"), 19, Parchment);
+            var empty = CreateRect("Empty State", details.content, Vector2.up, Vector2.zero, Vector2.zero);
+            empty.gameObject.AddComponent<LayoutElement>().minHeight = 181f;
+            CreateDiscImage(icons.Mission, "Empty Icon", empty, new Vector2(.5f, 1f), 45f,
+                new Vector2(0f, -73f), MenuTrim);
+            var message = AddButtonLabel(empty, SystemText.Get("game.mission.empty"), 19, MenuMuted);
+            message.rectTransform.offsetMax = new Vector2(-4f, -86f);
             return;
         }
 
-        var header = CreateDetailRow(details.content, "Mission Header", 38f);
-        var title = AddText(header, "Title", mission.title, 27, Parchment, emphasized: true);
-        AllowTextToWrap(title);
+        var header = CreateDetailCard("Mission Header", MenuSurface);
+        var meta = CreateDetailRow(header, "Mission Metadata", 28f);
+        var number = AddText(meta, "Mission Number", MissionNumber(mission), 17, Gold, emphasized: true);
+        AllowTextToWrap(number);
+        number.alignment = TextAnchor.MiddleLeft;
 
         bool complete = MissionRepository.IsCompleted(mission.id);
-        var badge = CreateRect("Status Badge", header, Vector2.up, Vector2.zero, Vector2.zero);
+        var badge = CreateRect("Status Badge", meta, Vector2.up, Vector2.zero, Vector2.zero);
         var badgeSize = badge.gameObject.AddComponent<LayoutElement>();
-        badgeSize.minWidth = 66f;
-        badgeSize.minHeight = 26f;
-        badge.gameObject.AddComponent<Image>().color = complete ? RewardColor : ButtonColor;
-        AddButtonLabel(badge, SystemText.Get(complete ? "game.mission.complete" : "game.mission.active"), 15)
-            .color = complete ? Gold : MutedText;
+        badgeSize.minWidth = 78f;
+        badgeSize.minHeight = 28f;
+        AddSurface(badge, complete ? SelectedColor : MenuTile);
+        AddButtonLabel(badge, SystemText.Get(complete ? "game.mission.complete" : "game.mission.active"),
+            15, complete ? Gold : Parchment);
+        AddText(header, "Title", mission.title, 29, Parchment, emphasized: true);
 
-        var conditions = CreateDetailCard("Conditions Card", "game.mission.conditions", ConditionsColor, GoldRule);
-        AddText(conditions, "Conditions", mission.description, 18, Parchment);
+        var conditions = CreateDetailCard("Conditions Card", MenuTile);
+        AddText(conditions, "Section Heading", SystemText.Get("game.mission.conditions"), 19, Gold, emphasized: true);
+        AddText(conditions, "Conditions", mission.description, 19, Parchment);
         if (mission.inspectionObjectives?.Length > 0)
         {
             var divider = CreateRect("Objective Divider", conditions, Vector2.up, Vector2.zero, Vector2.zero);
-            divider.gameObject.AddComponent<Image>().color = DividerColor;
+            var rule = divider.gameObject.AddComponent<Image>();
+            rule.color = DividerColor;
+            rule.raycastTarget = false;
             divider.gameObject.AddComponent<LayoutElement>().minHeight = 1f;
 
-            var objectives = CreateRect("Objectives", conditions, Vector2.up, Vector2.zero, Vector2.zero);
-            AddVerticalLayout(objectives, 0, 3f);
             foreach (var objective in mission.inspectionObjectives)
             {
                 if (objective?.pageIds == null || objective.pageIds.Length == 0)
                     continue;
 
-                var row = CreateDetailRow(objectives, "Objective Row", 22f);
+                int opened = objective.pageIds.Count(pageId => MissionRepository.HasOpenedPage(mission.id, pageId));
+                bool objectiveComplete = opened == objective.pageIds.Length;
+                var row = CreateDetailRow(conditions, "Objective Row", 27f);
+                var marker = CreateRect("Objective Gem", row, Vector2.up, Vector2.zero, Vector2.zero);
+                var markerSize = marker.gameObject.AddComponent<LayoutElement>();
+                markerSize.minWidth = markerSize.minHeight = 17f;
+                CreateDiscImage(icons.Fragment, "Gem", marker, Vector2.one * .5f, 16f, Vector2.zero,
+                    objectiveComplete ? Gold : MenuMuted);
                 AllowTextToWrap(AddText(row, "Objective", SystemText.Get(objective.id), 17, Parchment));
 
-                int opened = objective.pageIds.Count(pageId => MissionRepository.HasOpenedPage(mission.id, pageId));
                 string progress = SystemText.Format("game.mission.progress", opened, objective.pageIds.Length);
-                var count = AddText(row, "Progress", progress, 16,
-                    opened == objective.pageIds.Length ? Gold : MutedText, emphasized: true);
+                var count = AddText(row, "Progress", progress, 17, objectiveComplete ? Gold : MenuMuted, emphasized: true);
                 count.alignment = TextAnchor.MiddleRight;
             }
         }
 
-        var rewardCard = CreateDetailCard("Reward Card", "game.mission.reward", RewardColor, Gold);
-        string reward = mission.lightFragmentReward > 0
-            ? SystemText.Format("game.notice.lightFragmentCollected", mission.lightFragmentReward)
-            : SystemText.Get("game.mission.noReward");
-        AddText(rewardCard, "Reward", reward, 19, Parchment, emphasized: true);
+        var rewardCard = CreateDetailCard("Reward Card", MenuTile);
+        AddText(rewardCard, "Section Heading", SystemText.Get("game.mission.reward"), 19, Gold, emphasized: true);
+        if (mission.lightFragmentReward > 0)
+        {
+            var rewardRow = CreateDetailRow(rewardCard, "Fragment Reward", 37f);
+            var icon = CreateRect("Reward Icon", rewardRow, Vector2.up, Vector2.zero, Vector2.zero);
+            var iconSize = icon.gameObject.AddComponent<LayoutElement>();
+            iconSize.minWidth = iconSize.minHeight = 36f;
+            CreateDiscImage(icons.Fragment, "Light Fragment", icon, Vector2.one * .5f, 35f, Vector2.zero, FragmentColor);
+            string reward = SystemText.Format("game.mission.fragmentReward", mission.lightFragmentReward);
+            AllowTextToWrap(AddText(rewardRow, "Reward", reward, 21, Parchment, emphasized: true));
+        }
+        else
+        {
+            AddText(rewardCard, "Reward", SystemText.Get("game.mission.noReward"), 19, MenuMuted);
+        }
     }
 
-    private RectTransform CreateDetailCard(string name, string headingKey, Color fill, Color accent)
+    private static string MissionNumber(MissionCatalog.Definition mission) => SystemText.Format("game.mission.number",
+        MissionCatalog.GetCategoryText(mission.MissionCategory), mission.Number);
+
+    private RectTransform CreateDetailCard(string name, Color fill)
     {
         var card = CreateRect(name, details.content, Vector2.up, Vector2.zero, Vector2.zero);
-        card.gameObject.AddComponent<Image>().color = fill;
-        AddVerticalLayout(card, 13, 7f);
-
-        var rule = CreateAnchoredRect("Gold Rule", card, Vector2.up, Vector2.one);
-        rule.offsetMin = new Vector2(0f, -1.5f);
-        rule.offsetMax = Vector2.zero;
-        rule.gameObject.AddComponent<Image>().color = accent;
-        rule.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-
-        AddText(card, "Section Heading", SystemText.Get(headingKey), 17, Gold, emphasized: true);
+        AddSurface(card, fill);
+        AddVerticalLayout(card, 16, 7f);
         return card;
+    }
+
+    private void AddSurface(RectTransform rect, Color color)
+    {
+        var image = rect.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        CreateMenuFrame(rect, icons.Frame, MenuTrim);
     }
 
     private static RectTransform CreateDetailRow(RectTransform parent, string name, float height)
@@ -209,7 +265,7 @@ internal sealed class MissionJournal
         var row = CreateRect(name, parent, Vector2.up, Vector2.zero, Vector2.zero);
         row.gameObject.AddComponent<LayoutElement>().minHeight = height;
         var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 10f;
+        layout.spacing = 9f;
         layout.childAlignment = TextAnchor.MiddleLeft;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -225,13 +281,21 @@ internal sealed class MissionJournal
         width.flexibleWidth = 1f;
     }
 
-    private Button CreateTab(string caption, float x, MissionCatalog.Category tabCategory)
+    private (Button Button, Image Trim, Text Label) CreateTab(RectTransform parent, string caption, float x,
+        MissionCatalog.Category tabCategory)
     {
-        var tab = CreateRect(caption, panel, Vector2.up, new Vector2(82f, 40f), new Vector2(x, -12f));
-        tab.pivot = Vector2.up;
-        var button = AddButton(tab, category == tabCategory ? SelectedColor : ButtonColor, () => SelectCategory(tabCategory));
-        AddButtonLabel(tab, caption, 18);
-        return button;
+        var rect = CreateRect(caption, parent, Vector2.up, new Vector2(121f, 42f), new Vector2(x + 60.5f, -34f));
+        var tab = (AddButton(rect, MenuTile, () => SelectCategory(tabCategory)),
+            CreateMenuFrame(rect, icons.Frame, MenuTrim), AddButtonLabel(rect, caption, 18, Parchment));
+        SetTabSelected(tab, category == tabCategory);
+        return tab;
+    }
+
+    private static void SetTabSelected((Button Button, Image Trim, Text Label) tab, bool selected)
+    {
+        tab.Button.targetGraphic.color = selected ? SelectedColor : MenuTile;
+        tab.Trim.color = selected ? Gold : MenuTrim;
+        tab.Label.color = selected ? Gold : Parchment;
     }
 
     private static Button AddButton(RectTransform rect, Color color, UnityAction action)
@@ -245,7 +309,7 @@ internal sealed class MissionJournal
         return button;
     }
 
-    private Text AddButtonLabel(RectTransform parent, string text, int size)
+    private Text AddButtonLabel(RectTransform parent, string text, int size, Color color)
     {
         var label = CreateLabel(font, "Label", parent, Vector2.zero, size);
         label.rectTransform.anchorMin = Vector2.zero;
@@ -253,8 +317,10 @@ internal sealed class MissionJournal
         label.rectTransform.offsetMin = new Vector2(4f, 2f);
         label.rectTransform.offsetMax = new Vector2(-4f, -2f);
         label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 10;
+        label.resizeTextMinSize = 11;
         label.resizeTextMaxSize = size;
+        label.fontStyle = FontStyle.Bold;
+        label.color = color;
         label.text = text;
         return label;
     }
@@ -270,13 +336,15 @@ internal sealed class MissionJournal
         return label;
     }
 
-    private ScrollRect CreateScrollArea(string name, Vector2 minAnchor, Vector2 maxAnchor,
-        Vector2 minOffset, Vector2 maxOffset, Color color, int padding, float spacing = 7f)
+    private static ScrollRect CreateScrollArea(string name, RectTransform parent,
+        Vector2 minOffset, Vector2 maxOffset, int padding, float spacing)
     {
-        var viewport = CreateAnchoredRect(name, panel, minAnchor, maxAnchor);
+        var viewport = CreateAnchoredRect(name, parent, Vector2.zero, Vector2.one);
         viewport.offsetMin = minOffset;
         viewport.offsetMax = maxOffset;
-        viewport.gameObject.AddComponent<Image>().color = color;
+        var scrollTarget = viewport.gameObject.AddComponent<Image>();
+        scrollTarget.color = Color.clear;
+        scrollTarget.canvasRenderer.cullTransparentMesh = false;
         viewport.gameObject.AddComponent<RectMask2D>();
 
         var content = CreateAnchoredRect("Content", viewport, Vector2.up, Vector2.one);

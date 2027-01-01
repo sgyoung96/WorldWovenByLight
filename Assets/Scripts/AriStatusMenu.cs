@@ -6,11 +6,6 @@ using static HudWidgets;
 internal sealed class AriStatusMenu
 {
     private static readonly Vector2 DesignSize = new(1120f, 618f);
-    private static readonly Color Surface = new(.12f, .082f, .17f, .99f);
-    private static readonly Color Card = new(.179f, .122f, .233f);
-    private static readonly Color Tile = new(.233f, .158f, .298f);
-    private static readonly Color Trim = new(.64f, .47f, .30f);
-    private static readonly Color Muted = new(.76f, .68f, .80f);
     private static readonly Color HealthColor = new(.83f, .32f, .40f);
     private static readonly Color ManaColor = new(.35f, .64f, .90f);
 
@@ -46,26 +41,26 @@ internal sealed class AriStatusMenu
         this.icons = icons;
         this.progression = progression;
         overlay = CreateAnchoredRect("Ari Status Overlay", safeArea.parent, Vector2.zero, Vector2.one);
-        overlay.gameObject.AddComponent<Image>().color = new Color(.055f, .034f, .086f, .80f);
+        overlay.gameObject.AddComponent<Image>().color = MenuBackdrop;
         var contentArea = CreateAnchoredRect("Status Safe Area", overlay, Vector2.zero, Vector2.one);
         layout = CreateRect("Status Layout", contentArea, Vector2.one * .5f, DesignSize, Vector2.zero);
 
-        Panel(layout, "Status Backing", 0f, 0f, 1120f, 618f, Surface, Trim);
+        Panel(layout, "Status Backing", 0f, 0f, 1120f, 618f, MenuSurface, MenuTrim);
         Control(layout, "Back", "←  뒤로", 24f, 20f, 110f, 43f, Close);
         Label(layout, "Title", "상태", 153f, 20f, 180f, 43f, 28, Gold, TextAnchor.MiddleLeft);
-        var purse = Panel(layout, "Fragment Purse", 808f, 18f, 288f, 49f, Card, Trim);
+        var purse = Panel(layout, "Fragment Purse", 808f, 18f, 288f, 49f, MenuCard, MenuTrim);
         Glyph(purse, "Light Fragment", icons.Fragment, 12f, 6f, 36f, new Color(.82f, .72f, 1f));
         balance = Label(purse, "Fragment Balance", "", 58f, 0f, 216f, 49f, 23, Gold, TextAnchor.MiddleLeft);
         CreateProfile(portrait, out level, out hp, out mp, out xp, out attack);
 
-        var growth = Panel(layout, "Growth", 338f, 83f, 758f, 163f, Card, Trim);
+        var growth = Panel(layout, "Growth", 338f, 83f, 758f, 163f, MenuCard, MenuTrim);
         SectionTitle(growth, "성장 강화", 758f);
         experienceExchange = ExchangeRow(growth, "EXP로 교환", "빛의 조각 1개   ›   EXP +100",
             icons.Skills[0], 43f, () => progression.ExchangeExperience());
         attackExchange = ExchangeRow(growth, "공격력으로 교환", "빛의 조각 1개   ›   공격력 +10",
             icons.Attack, 99f, () => progression.ExchangeAttack());
 
-        var equipped = Panel(layout, "Equipped Skills", 338f, 261f, 166f, 333f, Card, Trim);
+        var equipped = Panel(layout, "Equipped Skills", 338f, 261f, 166f, 333f, MenuCard, MenuTrim);
         slotCount = SectionTitle(equipped, "", 166f);
         for (int i = 0; i < slots.Length; i++)
         {
@@ -79,13 +74,13 @@ internal sealed class AriStatusMenu
                     progression.ToggleEquipment(slot, selectedSkill);
             }, iconOnly: true);
             slots[i].Button = plate.Button;
-            Frame(plate.Button.transform, 90f, 84f, Trim);
-            slots[i].Empty = Label(plate.Button.transform, "Empty Slot", "+", 0f, 0f, 90f, 84f, 31, Muted);
+            CreateMenuFrame(plate.Button.transform, icons.Frame, MenuTrim);
+            slots[i].Empty = Label(plate.Button.transform, "Empty Slot", "+", 0f, 0f, 90f, 84f, 31, MenuMuted);
             slots[i].Icon = Glyph(plate.Button.transform, "Equipped Icon", null, 19f, 16f, 52f, Gold);
-            slots[i].Label = Label(equipped, "Equipped Skill Name", "", 8f, 138f + i * 132f, 150f, 31f, 14, Muted);
+            slots[i].Label = Label(equipped, "Equipped Skill Name", "", 8f, 138f + i * 132f, 150f, 31f, 14, MenuMuted);
         }
 
-        var list = Panel(layout, "Skill List", 519f, 261f, 577f, 333f, Card, Trim);
+        var list = Panel(layout, "Skill List", 519f, 261f, 577f, 333f, MenuCard, MenuTrim);
         skillCount = SectionTitle(list, "", 577f);
         for (int i = 0; i < tiles.Length; i++)
         {
@@ -93,7 +88,7 @@ internal sealed class AriStatusMenu
             float x = 14f + (i % 5) * 111f;
             float y = 44f + (i / 5) * 78f;
             var control = Control(list, AriSkills.All[i].Name, "", x, y, 105f, 72f, () => SelectSkill(skill), iconOnly: true);
-            var frame = Frame(control.Button.transform, 105f, 72f, Trim);
+            var frame = CreateMenuFrame(control.Button.transform, icons.Frame, MenuTrim);
             var icon = Glyph(control.Button.transform, "Skill Icon", icons.Skills[i], 34f, 3f, 37f, AriSkills.All[i].Color);
             var glow = icon.gameObject.AddComponent<Shadow>();
             glow.effectColor = new Color(AriSkills.All[i].Color.r, AriSkills.All[i].Color.g, AriSkills.All[i].Color.b, .48f);
@@ -102,9 +97,9 @@ internal sealed class AriStatusMenu
             tiles[i] = (frame, icon, rank);
         }
 
-        var detail = Panel(list, "Skill Details", 14f, 205f, 549f, 112f, Surface, Trim);
+        var detail = Panel(list, "Skill Details", 14f, 205f, 549f, 112f, MenuSurface, MenuTrim);
         skillName = Label(detail, "Selected Skill", "", 12f, 5f, 525f, 26f, 20, Gold, TextAnchor.MiddleLeft);
-        skillDescription = Label(detail, "Skill Information", "", 12f, 30f, 525f, 23f, 15, Muted, TextAnchor.MiddleLeft);
+        skillDescription = Label(detail, "Skill Information", "", 12f, 30f, 525f, 23f, 15, MenuMuted, TextAnchor.MiddleLeft);
         improve = Control(detail, "Improve Skill", "", 12f, 61f, 229f, 37f, () => progression.ImproveSkill(selectedSkill));
         for (int i = 0; i < equip.Length; i++)
         {
@@ -164,8 +159,8 @@ internal sealed class AriStatusMenu
         SetMeter(xp, progression.Experience, progression.ExperienceToLevel);
         experienceExchange.Button.interactable = fragments >= 1;
         attackExchange.Button.interactable = fragments >= 1 && progression.Attack <= int.MaxValue - AriProgression.AttackIncrease;
-        experienceExchange.Label.color = experienceExchange.Button.interactable ? Surface : Muted;
-        attackExchange.Label.color = attackExchange.Button.interactable ? Surface : Muted;
+        experienceExchange.Label.color = experienceExchange.Button.interactable ? MenuSurface : MenuMuted;
+        attackExchange.Label.color = attackExchange.Button.interactable ? MenuSurface : MenuMuted;
 
         int unlocked = 0;
         for (int i = 0; i < tiles.Length; i++)
@@ -173,11 +168,11 @@ internal sealed class AriStatusMenu
             int rank = progression.Rank(i);
             if (rank > 0)
                 unlocked++;
-            tiles[i].Frame.color = i == selectedSkill ? Gold : Trim;
+            tiles[i].Frame.color = i == selectedSkill ? Gold : MenuTrim;
             tiles[i].Icon.color = rank > 0 || i == selectedSkill ? AriSkills.All[i].Color :
-                Color.Lerp(AriSkills.All[i].Color, Card, .45f);
+                Color.Lerp(AriSkills.All[i].Color, MenuCard, .45f);
             tiles[i].Rank.text = rank == 0 ? "잠김" : $"Lv. {rank}/{AriProgression.MaxRank}";
-            tiles[i].Rank.color = rank == 0 ? Muted : Parchment;
+            tiles[i].Rank.color = rank == 0 ? MenuMuted : Parchment;
         }
         skillCount.text = $"스킬 목록  ({unlocked}/{tiles.Length})";
 
@@ -223,8 +218,8 @@ internal sealed class AriStatusMenu
     private void CreateProfile(Texture2D portrait, out Text level, out (Text, RectTransform) hp,
         out (Text, RectTransform) mp, out (Text, RectTransform) xp, out Text attack)
     {
-        var profile = Panel(layout, "Ari Profile", 24f, 83f, 296f, 511f, Card, Trim);
-        var portraitPlate = Panel(profile, "Portrait Frame", 18f, 17f, 260f, 252f, Surface, Trim);
+        var profile = Panel(layout, "Ari Profile", 24f, 83f, 296f, 511f, MenuCard, MenuTrim);
+        var portraitPlate = Panel(profile, "Portrait Frame", 18f, 17f, 260f, 252f, MenuSurface, MenuTrim);
         if (portrait)
         {
             var portraitImage = Place(portraitPlate, "Ari Portrait", 8f, 4f, 244f, 244f).gameObject.AddComponent<RawImage>();
@@ -233,9 +228,9 @@ internal sealed class AriStatusMenu
         }
         else
         {
-            Glyph(portraitPlate, "Ari Silhouette", icons.Status, 69f, 58f, 122f, Muted);
+            Glyph(portraitPlate, "Ari Silhouette", icons.Status, 69f, 58f, 122f, MenuMuted);
         }
-        var nameplate = Panel(profile, "Nameplate", 30f, 253f, 236f, 36f, Tile, Trim);
+        var nameplate = Panel(profile, "Nameplate", 30f, 253f, 236f, 36f, MenuTile, MenuTrim);
         Label(nameplate, "Character Name", "아리", 0f, 0f, 236f, 36f, 22, Gold);
         level = Label(profile, "Level", "", 15f, 293f, 266f, 32f, 25, Parchment);
         hp = Meter(profile, "HP", 335f, HealthColor);
@@ -250,7 +245,7 @@ internal sealed class AriStatusMenu
     {
         Label(parent, name, name, 22f, y, 48f, 26f, 17, Parchment, TextAnchor.MiddleLeft);
         var track = Place(parent, name + " Track", 73f, y + 3f, 199f, 20f);
-        track.gameObject.AddComponent<Image>().color = Surface;
+        track.gameObject.AddComponent<Image>().color = MenuSurface;
         var fill = CreateAnchoredRect(name + " Fill", track, Vector2.zero, Vector2.one);
         fill.gameObject.AddComponent<Image>().color = color;
         var label = Label(parent, name + " Value", "", 73f, y, 193f, 26f, 15, Color.white, TextAnchor.MiddleRight);
@@ -268,7 +263,7 @@ internal sealed class AriStatusMenu
     private (Button Button, Text Label) ExchangeRow(RectTransform parent, string title, string rate,
         Sprite icon, float y, UnityAction exchange)
     {
-        var row = Panel(parent, title, 14f, y, 730f, 49f, Tile, Trim);
+        var row = Panel(parent, title, 14f, y, 730f, 49f, MenuTile, MenuTrim);
         Glyph(row, "Exchange Icon", icon, 12f, 5f, 38f, Gold);
         Label(row, "Exchange Title", title, 62f, 0f, 206f, 49f, 20, Parchment, TextAnchor.MiddleLeft);
         Label(row, "Exchange Rate", rate, 276f, 0f, 304f, 49f, 18, Parchment, TextAnchor.MiddleLeft);
@@ -284,18 +279,8 @@ internal sealed class AriStatusMenu
         var image = Place(rect, "Surface", 2f, 2f, w - 4f, h - 4f).gameObject.AddComponent<Image>();
         image.color = fill;
         image.raycastTarget = false;
-        Frame(rect, w, h, edge);
+        CreateMenuFrame(rect, icons.Frame, edge);
         return rect;
-    }
-
-    private Image Frame(Transform parent, float w, float h, Color color)
-    {
-        var edge = Place(parent, "Gold Trim", 0f, 0f, w, h).gameObject.AddComponent<Image>();
-        edge.sprite = icons.Frame;
-        edge.type = Image.Type.Sliced;
-        edge.color = color;
-        edge.raycastTarget = false;
-        return edge;
     }
 
     private (Button Button, Text Label) Control(Transform parent, string name, string caption, float x, float y,
@@ -307,7 +292,7 @@ internal sealed class AriStatusMenu
         var button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = face;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
-        Color normal = gold ? new Color(.85f, .65f, .38f) : Tile;
+        Color normal = gold ? new Color(.85f, .65f, .38f) : MenuTile;
         button.colors = new ColorBlock
         {
             normalColor = normal,
@@ -322,7 +307,7 @@ internal sealed class AriStatusMenu
         if (iconOnly)
             return (button, null);
 
-        Frame(rect, w, h, gold ? Gold : Trim);
+        CreateMenuFrame(rect, icons.Frame, gold ? Gold : MenuTrim);
         var label = Label(rect, "Button Label", caption, 0f, 0f, w, h, 16, Parchment);
         return (button, label);
     }

@@ -69,7 +69,7 @@ internal sealed class GameplayHud
         if (inspectionMission && inspectionMission.TryInitialize())
             currentMission = inspectionMission.Definition;
         CreateMenuRow(icons, releaseJoystick);
-        missionJournal = new MissionJournal(safeArea, font);
+        missionJournal = new MissionJournal(safeArea, font, icons);
         settingsMenu = new SettingsMenu(safeArea, font);
         statusMenu = new AriStatusMenu(safeArea, font, icons, portrait, progression);
         PositionMissionHud();
