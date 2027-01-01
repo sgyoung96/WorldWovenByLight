@@ -37,6 +37,7 @@ public sealed class AriTouchControls : MonoBehaviour
     private AriJoystick joystick;
     private HudActionIcons actionIcons;
     private GameObject combatActions;
+    private readonly (Button Button, Image Icon)[] skillButtons = new (Button, Image)[AriProgression.SlotCount];
     private Button inspectionButton;
     private Image inspectionIcon;
     private Text inspectionButtonLabel;
@@ -49,11 +50,19 @@ public sealed class AriTouchControls : MonoBehaviour
     private AriMissionTapTarget missionTapTarget;
 
     public Vector2 Direction => joystick ? joystick.Direction : Vector2.zero;
-    internal void SetHealth(int current, int maximum) => hud.SetHealth(current, maximum);
+    private AriProgression progression;
+    internal AriProgression Progression => progression ??= new AriProgression();
+    internal bool IsStatusOpen => hud != null && hud.IsStatusOpen;
+    internal void SetVitals(int health, int maxHealth, int mana, int maxMana)
+    {
+        hud.SetVitals(health, maxHealth, mana, maxMana);
+        RefreshSkillButtons(mana);
+    }
     internal void ShowLightFragmentCollected() => hud.ShowLightFragmentCollected();
     internal bool IsModalOpen => hud != null && hud.IsModalOpen;
     internal bool BlocksAttack => IsModalOpen || inspectedPrism;
     internal event Action AttackPressed;
+    internal event Action<int> SkillPressed;
 
     internal void ShowDamageNumber(int damage, Vector3 hitPosition)
     {
@@ -102,9 +111,17 @@ public sealed class AriTouchControls : MonoBehaviour
 
     private void Start()
     {
-        if (string.IsNullOrEmpty(sceneMissionId) ||
-            (!MissionRepository.HasDialogueMission(sceneMissionId) && !MissionRepository.IsCompleted(sceneMissionId)) ||
-            !MissionCatalog.TryGet(sceneMissionId, out var mission))
+        if (string.IsNullOrEmpty(sceneMissionId) || !MissionCatalog.TryGet(sceneMissionId, out var mission))
+            return;
+
+        if (MissionRepository.IsCompleted(sceneMissionId))
+        {
+            if (mission.repeatCombatOnReentry)
+                StartCombat();
+            return;
+        }
+
+        if (!MissionRepository.HasDialogueMission(sceneMissionId))
             return;
 
         var dialogue = MissionDialogue.Load(missionDialogueGraph, dialogueTexts, dialogueCharacters);
@@ -169,10 +186,12 @@ public sealed class AriTouchControls : MonoBehaviour
         combatActions = combatArea.gameObject;
         CreateActionButton("Spirit Shift", combatArea, new Vector2(-108f, 138f), 58f,
             actionIcons.Shift, UtilityButtonColor);
-        CreateActionButton("Skill 1", combatArea, new Vector2(-214f, 45f), 64f,
-            actionIcons.SkillOne, UtilityButtonColor);
-        CreateActionButton("Skill 2", combatArea, new Vector2(-144f, 45f), 64f,
-            actionIcons.SkillTwo, UtilityButtonColor);
+        for (int i = 0; i < skillButtons.Length; i++)
+        {
+            int slot = i;
+            skillButtons[i] = CreateActionButton($"Skill {i + 1}", combatArea, new Vector2(-214f + i * 70f, 45f), 64f,
+                actionIcons.Skills[i], UtilityButtonColor, () => SkillPressed?.Invoke(slot));
+        }
         CreateActionButton("Attack", combatArea, new Vector2(-58f, 58f), 90f,
             actionIcons.Attack, AttackButtonColor, () => AttackPressed?.Invoke());
 
@@ -212,7 +231,7 @@ public sealed class AriTouchControls : MonoBehaviour
         inspectionText.resizeTextMinSize = 16;
         inspectionText.resizeTextMaxSize = 30;
         inspectionPanel.SetActive(false);
-        hud = new GameplayHud(safeArea, font, disc, actionIcons, inspectionMission, joystick.Release);
+        hud = new GameplayHud(safeArea, font, disc, actionIcons, inspectionMission, joystick.Release, ariDialoguePortrait, Progression);
 
         var tapTarget = CreateRect("Ari Mission Tap Target", safeArea, Vector2.zero, Vector2.zero, Vector2.zero);
         tapTarget.anchorMax = Vector2.one;
@@ -249,10 +268,51 @@ public sealed class AriTouchControls : MonoBehaviour
         return (button, glyph);
     }
 
+    private void RefreshSkillButtons(int mana)
+    {
+        for (int i = 0; i < skillButtons.Length; i++)
+        {
+            int skill = Progression.Equipped(i);
+            bool equipped = skill >= 0;
+            var (button, icon) = skillButtons[i];
+            button.interactable = equipped && mana >= AriProgression.SkillManaCost;
+            button.targetGraphic.raycastTarget = equipped;
+            icon.sprite = actionIcons.Skills[equipped ? skill : i];
+            icon.color = button.interactable ? AriSkills.All[skill].Color : DisabledIconColor;
+        }
+    }
+
+    internal void ShowSkillEffect(int skill, Vector2 position)
+    {
+        var effect = new GameObject(AriSkills.All[skill].Name, typeof(SpriteRenderer));
+        effect.transform.SetParent(transform.parent, false);
+        effect.transform.position = position;
+        var renderer = effect.GetComponent<SpriteRenderer>();
+        renderer.sprite = actionIcons.Skills[skill];
+        renderer.sortingLayerID = ariSprite.sortingLayerID;
+        renderer.sortingOrder = ariSprite.sortingOrder + 1;
+        Destroy(effect, .34f);
+        StartCoroutine(FadeSkillEffect(renderer, AriSkills.All[skill].Color));
+    }
+
+    private static IEnumerator FadeSkillEffect(SpriteRenderer effect, Color color)
+    {
+        float start = Time.time;
+        while (effect)
+        {
+            float elapsed = Mathf.Clamp01((Time.time - start) / .34f);
+            color.a = 1f - elapsed;
+            effect.color = color;
+            effect.transform.localScale = Vector3.one * Mathf.Lerp(1.1f, 3.8f, elapsed);
+            yield return null;
+        }
+    }
+
     private void OnEnable()
     {
         uiRoot.SetActive(true);
         hud.Enable();
+        RefreshSkillButtons(Progression.MaxMana);
     }
 
     private void SetSafeAreaAnchors(Rect area, Vector2Int screenSize)

@@ -482,3 +482,4 @@ MonoBehaviour:
   proximityDisplay: {fileID: 306455687}
   ariSprite: {fileID: 860289277}
   font: {fileID: 12800000, guid: 43c28444ee344121a3d20f48b03b146d, type: 3}
+  ariDialoguePortrait: {fileID: 2800000, guid: 2c55b68b20274cc98353842576a993b7, type: 3}

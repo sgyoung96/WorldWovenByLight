@@ -11,6 +11,8 @@ internal sealed class GameplayHud
     private readonly Sprite disc;
     private readonly InspectionMission inspectionMission;
     private readonly SettingsMenu settingsMenu;
+    private readonly AriStatusMenu statusMenu;
+    private readonly AriProgression progression;
     private readonly RectTransform systemNoticeLayer;
     private const float HudInset = 18f;
     private const float StatusPanelWidth = 184f;
@@ -23,19 +25,25 @@ internal sealed class GameplayHud
     private const float MissionNoticeHoldSeconds = 3f;
     private static readonly Color MenuButtonColor = new(0.14f, 0.13f, 0.22f, 0.93f);
 
-    private RectTransform healthFill;
+    private RectTransform healthFill, manaFill, experienceFill;
+    private Text healthAmount, manaAmount, level;
 
-    private Text healthAmount;
-
-    internal void SetHealth(int current, int maximum)
+    internal void SetVitals(int health, int maxHealth, int mana, int maxMana)
     {
-        healthFill.anchorMax = new Vector2((float)current / maximum, 1f);
-        healthAmount.text = $"{current}/{maximum}";
+        healthFill.anchorMax = new Vector2((float)health / maxHealth, 1f);
+        healthAmount.text = $"{health}/{maxHealth}";
+        manaFill.anchorMax = new Vector2((float)mana / maxMana, 1f);
+        manaAmount.text = $"{mana}/{maxMana}";
+        statusMenu.SetVitals(health, maxHealth, mana, maxMana);
     }
+
+    internal bool IsStatusOpen => statusMenu.IsOpen;
 
     private RectTransform menuRow;
     private Button missionButton;
     private Button settingsButton;
+    private Button statusButton;
+    private GameObject statusBadge;
     private GameObject missionBadge;
     private readonly MissionJournal missionJournal;
     private MissionCatalog.Definition currentMission;
@@ -45,24 +53,34 @@ internal sealed class GameplayHud
     private GameObject lightFragmentNotice;
     private GameObject missionRewardNotice;
 
-    internal bool IsModalOpen => settingsMenu.IsOpen || missionJournal.IsOpen || missionDialogue != null || gameOverScreen;
+    internal bool IsModalOpen => statusMenu.IsOpen || settingsMenu.IsOpen || missionJournal.IsOpen || missionDialogue != null || gameOverScreen;
     internal bool CanCompleteMainMission => currentMission?.MissionCategory == MissionCatalog.Category.Main &&
         !MissionRepository.IsCompleted(currentMission.id);
 
     internal GameplayHud(RectTransform safeArea, Font font, Sprite disc, HudActionIcons icons,
-        InspectionMission inspectionMission, Action releaseJoystick)
+        InspectionMission inspectionMission, Action releaseJoystick, Texture2D portrait, AriProgression progression)
     {
         this.safeArea = safeArea;
         this.font = font;
         this.disc = disc;
         this.inspectionMission = inspectionMission;
+        this.progression = progression;
         CreateAriStatusPanel();
         if (inspectionMission && inspectionMission.TryInitialize())
             currentMission = inspectionMission.Definition;
         CreateMenuRow(icons, releaseJoystick);
         missionJournal = new MissionJournal(safeArea, font);
-        PositionMissionHud();
         settingsMenu = new SettingsMenu(safeArea, font);
+        statusMenu = new AriStatusMenu(safeArea, font, icons, portrait, progression);
+        PositionMissionHud();
+        statusButton.onClick.AddListener(() =>
+        {
+            if (IsModalOpen)
+                return;
+            releaseJoystick();
+            statusMenu.Open();
+            RefreshStatusBadge();
+        });
         systemNoticeLayer = CreateAnchoredRect("System Notices", safeArea, Vector2.zero, Vector2.one);
         var noticeCanvas = systemNoticeLayer.gameObject.AddComponent<Canvas>();
         noticeCanvas.overrideSorting = true;
@@ -78,6 +96,9 @@ internal sealed class GameplayHud
     internal void Enable()
     {
         MissionRepository.RestoreCompletionRewards();
+        progression.Changed += RefreshGrowth;
+        RefreshGrowth();
+        RefreshStatusBadge();
         MissionRepository.ProgressSaved += OnProgressSaved;
         MissionRepository.LightFragmentRewardGranted += ShowMissionReward;
         RefreshMissionHud();
@@ -132,6 +153,8 @@ internal sealed class GameplayHud
     {
         MissionRepository.ProgressSaved -= OnProgressSaved;
         MissionRepository.LightFragmentRewardGranted -= ShowMissionReward;
+        progression.Changed -= RefreshGrowth;
+        statusMenu.Close();
         settingsMenu.Close();
         missionJournal.Close();
         UnityEngine.Object.Destroy(missionAcceptanceNotice);
@@ -154,6 +177,7 @@ internal sealed class GameplayHud
 
     internal void ShowLightFragmentCollected()
     {
+        RefreshStatusBadge();
         UnityEngine.Object.Destroy(lightFragmentNotice);
         lightFragmentNotice = CreateSystemNotice("Light Fragment Notice",
             SystemText.Format("game.notice.lightFragmentCollected", 1));
@@ -163,6 +187,7 @@ internal sealed class GameplayHud
 
     private void ShowMissionReward(int amount)
     {
+        RefreshStatusBadge();
         UnityEngine.Object.Destroy(missionRewardNotice);
         string reward = SystemText.Format("game.notice.lightFragmentCollected", amount);
         missionRewardNotice = CreateSystemNotice("Mission Reward Notice",
@@ -207,6 +232,7 @@ internal sealed class GameplayHud
     {
         missionButton.interactable = !inspecting;
         settingsButton.interactable = !inspecting;
+        statusButton.interactable = !inspecting;
         if (inspecting)
             missionJournal.Close();
     }
@@ -220,7 +246,7 @@ internal sealed class GameplayHud
         background.color = Ink;
         background.raycastTarget = false;
 
-        var level = CreateLabel(font, "Level", panel, Vector2.zero, 16);
+        level = CreateLabel(font, "Level", panel, Vector2.zero, 16);
         level.rectTransform.anchorMin = Vector2.up;
         level.rectTransform.anchorMax = Vector2.one;
         level.rectTransform.offsetMin = new Vector2(10f, -27f);
@@ -228,17 +254,34 @@ internal sealed class GameplayHud
         level.alignment = TextAnchor.MiddleLeft;
         level.fontStyle = FontStyle.Bold;
         level.color = Gold;
-        level.text = SystemText.Format("game.stat.level", 1);
+
 
         healthFill = CreateStatBar(panel, "HP", SystemText.Get("game.stat.hp"), -39f, 1f, new Color(.93f, .38f, .38f));
-        healthAmount = CreateLabel(font, "HP Amount", healthFill.parent, new Vector2(100f, 22f), 14);
-        healthAmount.fontStyle = FontStyle.Bold;
-        var shadow = healthAmount.gameObject.AddComponent<Shadow>();
+        healthAmount = CreateStatAmount("HP Amount", healthFill.parent);
+        manaFill = CreateStatBar(panel, "MP", SystemText.Get("game.stat.mp"), -63f, 1f, new Color(.37f, .69f, .96f));
+        manaAmount = CreateStatAmount("MP Amount", manaFill.parent);
+        experienceFill = CreateStatBar(panel, "EXP", SystemText.Get("game.stat.exp"), -87f, 0f, Gold);
+    }
+
+    private Text CreateStatAmount(string name, Transform parent)
+    {
+        var amount = CreateLabel(font, name, parent, new Vector2(114f, 22f), 14);
+        amount.fontStyle = FontStyle.Bold;
+        var shadow = amount.gameObject.AddComponent<Shadow>();
         shadow.effectColor = Color.black;
         shadow.effectDistance = new Vector2(1f, -1f);
-        CreateStatBar(panel, "MP", SystemText.Get("game.stat.mp"), -63f, 1f, new Color(.37f, .69f, .96f));
-        CreateStatBar(panel, "EXP", SystemText.Get("game.stat.exp"), -87f, 0f, Gold);
+        return amount;
     }
+
+    private void RefreshGrowth()
+    {
+        level.text = SystemText.Format("game.stat.level", progression.Level);
+        experienceFill.anchorMax = new Vector2((float)progression.Experience / progression.ExperienceToLevel, 1f);
+        if (statusMenu.IsOpen)
+            statusMenu.Refresh();
+    }
+
+    private void RefreshStatusBadge() => statusBadge.SetActive(progression.HasNewFragments);
 
     private RectTransform CreateStatBar(RectTransform panel, string name, string caption, float y, float fraction, Color color)
     {
@@ -267,7 +310,10 @@ internal sealed class GameplayHud
         menuRow.pivot = Vector2.one;
 
         missionButton = CreateMenuButton("Mission", icons.MenuTile, icons.Mission, 0, true);
-        CreateMenuButton("Status", icons.MenuTile, icons.Status, 1, false);
+        statusButton = CreateMenuButton("Status", icons.MenuTile, icons.Status, 1, true);
+        statusBadge = CreateDiscImage(disc, "New Light Fragments Badge", statusButton.transform, Vector2.one, 11f,
+            new Vector2(-6f, -6f), new Color(1f, .24f, .29f)).gameObject;
+        statusBadge.SetActive(false);
         CreateMenuButton("Collection", icons.MenuTile, icons.Collection, 2, false);
         settingsButton = CreateMenuButton("Settings", icons.MenuTile, icons.Settings, 3, true);
 
@@ -313,6 +359,7 @@ internal sealed class GameplayHud
         missionDialogue?.SetSafeArea(safeArea.anchorMin, safeArea.anchorMax);
 
         missionJournal.Resize();
+        statusMenu.Resize();
 
         const float gap = 10f;
         float minimumWidth = HudInset * 2f + StatusPanelWidth + gap + menuRow.rect.width;

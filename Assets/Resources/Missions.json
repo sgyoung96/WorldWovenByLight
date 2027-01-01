@@ -32,7 +32,9 @@
     {
       "id": "chapter1.defeatSatan",
       "title": "사탄을 멸하라",
-      "description": "사탄을 물리치세요."
+      "description": "사탄을 물리치세요.",
+      "lightFragmentReward": 20,
+      "repeatCombatOnReentry": true
     }
   ],
   "subMissions": []

@@ -10,6 +10,28 @@ internal static class MissionRepository
     internal static event Action<string> ProgressSaved;
     internal static event Action<int> LightFragmentRewardGranted;
 
+    internal static long TotalLightFragments
+    {
+        get
+        {
+            long total = PlayerPrefs.GetInt(DroppedLightFragmentCountKey);
+            foreach (var mission in MissionCatalog.All)
+            {
+                total += PlayerPrefs.GetInt(RewardKey(mission.id));
+                if (!mission.collectLightFragments || mission.inspectionObjectives == null)
+                    continue;
+
+                foreach (var objective in mission.inspectionObjectives)
+                {
+                    if (objective != null && HasCollectedLightFragment(mission.id, objective.id))
+                        total++;
+                }
+            }
+
+            return total;
+        }
+    }
+
     internal static bool HasOpenedPage(string missionId, string pageId) =>
         !string.IsNullOrWhiteSpace(pageId) && PlayerPrefs.HasKey(PageKey(missionId, pageId));
 
@@ -109,7 +131,7 @@ internal static class MissionRepository
 
     private static int StoreLightFragmentReward(MissionCatalog.Definition mission)
     {
-        string key = $"mission.{mission.id}.lightFragmentReward";
+        string key = RewardKey(mission.id);
         if (mission.lightFragmentReward <= 0 || PlayerPrefs.HasKey(key))
             return 0;
 
@@ -152,6 +174,7 @@ internal static class MissionRepository
     private static string PageKey(string missionId, string pageId) => $"mission.{missionId}.opened.{pageId}";
     private static string LightFragmentKey(string missionId, string inspectionId) =>
         $"mission.{missionId}.lightFragment.{inspectionId}";
+    private static string RewardKey(string missionId) => $"mission.{missionId}.lightFragmentReward";
     private static string IntroKey(string missionId) => $"mission.{missionId}.introSeen";
     private static string AcceptanceKey(string missionId) => $"mission.{missionId}.accepted";
     private static string CompletionKey(string missionId) => $"mission.{missionId}.completed";

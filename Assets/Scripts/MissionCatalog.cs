@@ -21,6 +21,7 @@ internal static class MissionCatalog
         public string description;
         public int lightFragmentReward;
         public bool collectLightFragments;
+        public bool repeatCombatOnReentry;
         public InspectionObjective[] inspectionObjectives;
         internal Category MissionCategory { get; set; }
         internal int Number { get; set; }

@@ -20,9 +20,10 @@ public sealed class AriMovement : MonoBehaviour
     [SerializeField] private AriTouchControls touchControls;
     [SerializeField, Min(0f)] private float moveSpeed = DefaultMoveSpeed;
 
-    private const int MaxHp = 100;
+    private const int BaseHealth = 100;
+    private const int BaseMana = 50;
     private const int HitDamage = 10;
-    private const int AttackDamage = 10;
+    private const int BaseAttack = 10;
     private const float HurtDuration = .5f;
     private const float KnockbackDuration = .12f;
     private const float KnockbackSpeed = 2.5f;
@@ -35,7 +36,15 @@ public sealed class AriMovement : MonoBehaviour
     private static readonly Vector2 HurtboxSize = new(.52f, 1.12f);
     private static readonly Vector2 TorsoOffset = new(0f, .46f);
     private readonly HashSet<SatanAttack> struckEnemies = new();
-    private int hp = MaxHp;
+    private AriProgression Progression => touchControls ? touchControls.Progression : null;
+    private int maxHealth = BaseHealth;
+    private int maxMana = BaseMana;
+    private int hp = BaseHealth;
+    private int mana = BaseMana;
+    private int requestedSkill = -1;
+    private int activeDamage = BaseAttack;
+    private float activeRadius = AttackRadius;
+    private double nextManaRecoveryTime;
     private double nextRecoveryTime;
     private float hurtUntil;
     private float knockbackUntil;
@@ -72,17 +81,28 @@ public sealed class AriMovement : MonoBehaviour
         facingState = WalkDown;
     }
 
-    private void Start()
+    private void Start() => ApplyGrowth();
+
+    private void ApplyGrowth()
     {
-        if (touchControls)
-            touchControls.SetHealth(hp, MaxHp);
+        int healthCapacity = Progression?.MaxHealth ?? BaseHealth;
+        int manaCapacity = Progression?.MaxMana ?? BaseMana;
+        hp += healthCapacity - maxHealth;
+        mana += manaCapacity - maxMana;
+        maxHealth = healthCapacity;
+        maxMana = manaCapacity;
+        PublishVitals();
     }
 
     private void OnEnable()
     {
         attackAction.performed += OnAttackPerformed;
         if (touchControls)
+        {
             touchControls.AttackPressed += RequestAttack;
+            touchControls.SkillPressed += RequestSkill;
+            Progression.Changed += ApplyGrowth;
+        }
         StopWalking();
     }
 
@@ -90,9 +110,14 @@ public sealed class AriMovement : MonoBehaviour
     {
         attackAction.performed -= OnAttackPerformed;
         if (touchControls)
+        {
             touchControls.AttackPressed -= RequestAttack;
+            touchControls.SkillPressed -= RequestSkill;
+            Progression.Changed -= ApplyGrowth;
+        }
         hurtUntil = knockbackUntil = 0f;
         attackRequested = false;
+        requestedSkill = -1;
         attackState = 0;
         movement = Vector2.zero;
         body.linearVelocity = Vector2.zero;
@@ -100,7 +125,10 @@ public sealed class AriMovement : MonoBehaviour
 
     private void Update()
     {
-        RecoverHealth();
+        if (touchControls && touchControls.IsStatusOpen)
+            return;
+
+        RecoverVitals();
         bool modalOpen = touchControls && touchControls.IsModalOpen;
         Vector2 direction = modalOpen ? Vector2.zero : moveAction.ReadValue<Vector2>();
         if (!modalOpen && touchControls && touchControls.Direction.sqrMagnitude >= 0.01f)
@@ -110,6 +138,7 @@ public sealed class AriMovement : MonoBehaviour
         if (BlocksCombat)
         {
             attackRequested = false;
+            requestedSkill = -1;
             attackState = 0;
             struckEnemies.Clear();
         }
@@ -128,7 +157,7 @@ public sealed class AriMovement : MonoBehaviour
 
         if (attackRequested)
         {
-            PlayAttack(nextState);
+            PlayAttack(nextState, requestedSkill);
             return;
         }
 
@@ -175,7 +204,7 @@ public sealed class AriMovement : MonoBehaviour
 
     private void ResolveAttack()
     {
-        Physics2D.OverlapCircle(AttackCenter, AttackRadius, ContactFilter2D.noFilter, attackContacts);
+        Physics2D.OverlapCircle(AttackCenter, activeRadius, ContactFilter2D.noFilter, attackContacts);
         foreach (var contact in attackContacts)
         {
             if (contact.TryGetComponent<SatanProjectile>(out var shot))
@@ -183,9 +212,9 @@ public sealed class AriMovement : MonoBehaviour
             else if (contact.TryGetComponent<SatanAttack>(out var enemy) && struckEnemies.Add(enemy))
             {
                 Vector3 hitPosition = enemy.transform.position;
-                if (enemy.TryTakeDamage(AttackDamage, FacingDirection) && touchControls)
+                if (enemy.TryTakeDamage(activeDamage, FacingDirection) && touchControls)
                 {
-                    touchControls.ShowDamageNumber(AttackDamage, hitPosition);
+                    touchControls.ShowDamageNumber(activeDamage, hitPosition);
                     if (!enemy.isActiveAndEnabled)
                         touchControls.OnEnemyDefeated(enemy);
                 }
@@ -199,7 +228,7 @@ public sealed class AriMovement : MonoBehaviour
     private Vector2 AttackCenter => body.position + TorsoOffset + FacingDirection * AttackOffset;
 
     internal bool AttackOverlaps(Collider2D other) => attackState != 0 && !BlocksCombat &&
-        (other.ClosestPoint(AttackCenter) - AttackCenter).sqrMagnitude <= AttackRadius * AttackRadius;
+        (other.ClosestPoint(AttackCenter) - AttackCenter).sqrMagnitude <= activeRadius * activeRadius;
 
     private void OnCollisionEnter2D(Collision2D collision) => HandleBodyContact(collision.collider);
     private void OnCollisionStay2D(Collision2D collision) => HandleBodyContact(collision.collider);
@@ -216,9 +245,10 @@ public sealed class AriMovement : MonoBehaviour
         if (!isActiveAndEnabled || BlocksCombat || Time.time < hurtUntil)
             return;
 
-        if (hp == MaxHp)
+        if (hp == maxHealth)
             nextRecoveryTime = Time.timeAsDouble + 1d;
-        SetHealth(Mathf.Max(0, hp - HitDamage));
+        hp = Mathf.Max(0, hp - HitDamage);
+        PublishVitals();
         hurtUntil = Time.time + HurtDuration;
         knockbackUntil = Time.time + KnockbackDuration;
         var away = body.position + TorsoOffset - source;
@@ -227,35 +257,66 @@ public sealed class AriMovement : MonoBehaviour
         body.linearVelocity = knockback;
     }
 
-    private void RecoverHealth()
+    private void RecoverVitals()
     {
         double now = Time.timeAsDouble;
-        if (hp == MaxHp || now < nextRecoveryTime)
+        int healthRecovered = Recover(hp, maxHealth, now, ref nextRecoveryTime);
+        int manaRecovered = Recover(mana, maxMana, now, ref nextManaRecoveryTime);
+        if (healthRecovered == 0 && manaRecovered == 0)
             return;
 
-        int recovered = (int)System.Math.Min(MaxHp - hp, now - nextRecoveryTime + 1d);
-        nextRecoveryTime += recovered;
-        SetHealth(hp + recovered);
+        hp += healthRecovered;
+        mana += manaRecovered;
+        PublishVitals();
     }
 
-    private void SetHealth(int current)
+    private static int Recover(int current, int maximum, double now, ref double nextRecovery)
     {
-        hp = current;
+        if (current >= maximum || now < nextRecovery)
+            return 0;
+
+        int recovered = (int)System.Math.Min(maximum - current, now - nextRecovery + 1d);
+        nextRecovery += recovered;
+        return recovered;
+    }
+
+    private void PublishVitals()
+    {
         if (touchControls)
-            touchControls.SetHealth(hp, MaxHp);
+            touchControls.SetVitals(hp, maxHealth, mana, maxMana);
     }
 
     private void OnAttackPerformed(InputAction.CallbackContext _) => RequestAttack();
 
     private void RequestAttack()
     {
-        if (!BlocksCombat)
-            attackRequested = true;
+        if (BlocksCombat)
+            return;
+
+        requestedSkill = -1;
+        attackRequested = true;
     }
 
-    private void PlayAttack(int directionState)
+    private void RequestSkill(int slot)
+    {
+        if (BlocksCombat || mana < AriProgression.SkillManaCost)
+            return;
+
+        int skill = Progression.Equipped(slot);
+        if (skill < 0)
+            return;
+
+        requestedSkill = skill;
+        attackRequested = true;
+    }
+
+    private void PlayAttack(int directionState, int skill)
     {
         attackRequested = false;
+        requestedSkill = -1;
+        bool useSkill = skill >= 0 && mana >= AriProgression.SkillManaCost;
+        activeDamage = useSkill ? Progression.SkillDamage(skill) : Progression?.Attack ?? BaseAttack;
+        activeRadius = useSkill ? .95f : AttackRadius;
         facingState = directionState;
         lastDirection = FacingDirection;
         struckEnemies.Clear();
@@ -272,6 +333,15 @@ public sealed class AriMovement : MonoBehaviour
         isMoving = false;
         animator.speed = 1f;
         animator.Play(attackState, 0, 0f);
+
+        if (!useSkill)
+            return;
+
+        if (mana == maxMana)
+            nextManaRecoveryTime = Time.timeAsDouble + 1d;
+        mana -= AriProgression.SkillManaCost;
+        PublishVitals();
+        touchControls.ShowSkillEffect(skill, AttackCenter);
     }
 
     private void StopWalking()
