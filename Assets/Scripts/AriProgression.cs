@@ -25,6 +25,8 @@ internal sealed class AriProgression
 
     private readonly State state;
     internal event Action Changed;
+    internal event Action<int> LeveledUp;
+    internal event Action<int> AttackIncreased;
 
     internal AriProgression()
     {
@@ -57,13 +59,16 @@ internal sealed class AriProgression
             return false;
 
         state.experience += ExchangeAmount;
-        if (state.experience >= ExperienceToLevel)
+        bool leveledUp = state.experience >= ExperienceToLevel;
+        if (leveledUp)
         {
             state.experience -= ExperienceToLevel;
             state.level++;
         }
 
         Save(1);
+        if (leveledUp)
+            LeveledUp?.Invoke(Level);
         return true;
     }
 
@@ -74,6 +79,7 @@ internal sealed class AriProgression
 
         state.attack += AttackIncrease;
         Save(1);
+        AttackIncreased?.Invoke(AttackIncrease);
         return true;
     }
 

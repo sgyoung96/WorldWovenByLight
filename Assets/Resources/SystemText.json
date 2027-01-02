@@ -841,6 +841,14 @@
       "text": "다음"
     },
     {
+      "id": "game.notice.levelUp",
+      "text": "레벨업 Lv.{0}"
+    },
+    {
+      "id": "game.notice.attackIncrease",
+      "text": "공격력 증가 +{0}"
+    },
+    {
       "id": "game.notice.lightFragmentCollected",
       "text": "빛의 조각 획득 +{0}"
     },

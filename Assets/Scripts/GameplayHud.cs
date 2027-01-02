@@ -22,7 +22,7 @@ internal sealed class GameplayHud
     private const int MenuButtonCount = 4;
     private const float SystemNoticeTopInset = 46f;
     private const float SystemNoticeRowHeight = 44f;
-    private const float MissionNoticeHoldSeconds = 3f;
+    private const float SystemNoticeHoldSeconds = 3f;
     private static readonly Color MenuButtonColor = new(0.14f, 0.13f, 0.22f, 0.93f);
 
     private RectTransform healthFill, manaFill, experienceFill;
@@ -52,6 +52,8 @@ internal sealed class GameplayHud
     private GameObject missionAcceptanceNotice;
     private GameObject lightFragmentNotice;
     private GameObject missionRewardNotice;
+    private GameObject levelUpNotice;
+    private GameObject attackIncreaseNotice;
 
     internal bool IsModalOpen => statusMenu.IsOpen || settingsMenu.IsOpen || missionJournal.IsOpen || missionDialogue != null || gameOverScreen;
     internal bool CanCompleteMainMission => currentMission?.MissionCategory == MissionCatalog.Category.Main &&
@@ -97,6 +99,8 @@ internal sealed class GameplayHud
     {
         MissionRepository.RestoreCompletionRewards();
         progression.Changed += RefreshGrowth;
+        progression.LeveledUp += ShowLevelUp;
+        progression.AttackIncreased += ShowAttackIncrease;
         RefreshGrowth();
         RefreshStatusBadge();
         MissionRepository.ProgressSaved += OnProgressSaved;
@@ -154,12 +158,16 @@ internal sealed class GameplayHud
         MissionRepository.ProgressSaved -= OnProgressSaved;
         MissionRepository.LightFragmentRewardGranted -= ShowMissionReward;
         progression.Changed -= RefreshGrowth;
+        progression.LeveledUp -= ShowLevelUp;
+        progression.AttackIncreased -= ShowAttackIncrease;
         statusMenu.Close();
         settingsMenu.Close();
         missionJournal.Close();
         UnityEngine.Object.Destroy(missionAcceptanceNotice);
         UnityEngine.Object.Destroy(lightFragmentNotice);
         UnityEngine.Object.Destroy(missionRewardNotice);
+        UnityEngine.Object.Destroy(levelUpNotice);
+        UnityEngine.Object.Destroy(attackIncreaseNotice);
     }
 
     private void TryShowMissionAcceptanceNotice(MissionCatalog.Definition mission)
@@ -169,10 +177,7 @@ internal sealed class GameplayHud
 
         string message = SystemText.Format("game.mission.acceptance",
             MissionCatalog.GetCategoryText(mission.MissionCategory), mission.Number, mission.title);
-        UnityEngine.Object.Destroy(missionAcceptanceNotice);
-        missionAcceptanceNotice = CreateSystemNotice("Mission Acceptance Notice", message);
-        missionAcceptanceNotice.AddComponent<MissionIntroFade>().ShowThenFade(MissionNoticeHoldSeconds);
-        PositionSystemNotices();
+        ShowTimedNotice(ref missionAcceptanceNotice, "Mission Acceptance Notice", message);
     }
 
     internal void ShowLightFragmentCollected()
@@ -188,18 +193,33 @@ internal sealed class GameplayHud
     private void ShowMissionReward(int amount)
     {
         RefreshStatusBadge();
-        UnityEngine.Object.Destroy(missionRewardNotice);
         string reward = SystemText.Format("game.notice.lightFragmentCollected", amount);
-        missionRewardNotice = CreateSystemNotice("Mission Reward Notice",
-            SystemText.Format("game.notice.missionReward", reward));
-        missionRewardNotice.AddComponent<MissionIntroFade>().ShowThenFade(MissionNoticeHoldSeconds);
+        ShowTimedNotice(ref missionRewardNotice, "Mission Reward Notice", SystemText.Format("game.notice.missionReward", reward));
+    }
+
+    private void ShowLevelUp(int level) =>
+        ShowTimedNotice(ref levelUpNotice, "Level Up Notice", SystemText.Format("game.notice.levelUp", level));
+
+    private void ShowAttackIncrease(int amount) =>
+        ShowTimedNotice(ref attackIncreaseNotice, "Attack Increase Notice", SystemText.Format("game.notice.attackIncrease", amount));
+
+    private void ShowTimedNotice(ref GameObject notice, string name, string message)
+    {
+        if (notice)
+        {
+            notice.SetActive(false);
+            UnityEngine.Object.Destroy(notice);
+        }
+
+        notice = CreateSystemNotice(name, message);
+        notice.AddComponent<MissionIntroFade>().ShowThenFade(SystemNoticeHoldSeconds);
         PositionSystemNotices();
     }
 
     private void PositionSystemNotices()
     {
         float topInset = SystemNoticeTopInset;
-        foreach (var notice in new[] { missionAcceptanceNotice, missionRewardNotice, lightFragmentNotice })
+        foreach (var notice in new[] { levelUpNotice, attackIncreaseNotice, missionAcceptanceNotice, missionRewardNotice, lightFragmentNotice })
         {
             if (!notice)
                 continue;
